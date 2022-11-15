@@ -1,0 +1,29 @@
+# Starter pipeline
+# Start with a minimal pipeline that you can customize to build and deploy your code.
+# Add steps that build, run tests, deploy, and more:
+# https://aka.ms/yaml
+
+trigger: none
+
+resources:
+  repositories:
+  - repository: DataSOT
+    type: git
+    name: Dev/DataSOT
+    ref: main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+- checkout: self
+- checkout: git://Dev/DataSOT
+- script: |
+    python -m pip install -r requirements.txt
+    echo "Python dependencies are installed"
+  displayName: 'Install Python Dependencies'
+- task: PythonScript@0
+  inputs:
+    scriptSource: 'filePath'
+    scriptPath: 'code-snippet/Personal/Questions/pl_question_schema_gen_auto_v4.py'
+    arguments:  '-if PL_AUTO/SAGE_MASTER_QUESTION_POOL_PERSONAL_AUTO_v1.25.xlsx -fv 1.25'
