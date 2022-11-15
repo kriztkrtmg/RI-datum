@@ -26,4 +26,4 @@ steps:
   inputs:
     scriptSource: 'filePath'
     scriptPath: 'project-datum/deployment/pl_question_schema_gen_auto_v4.py'
-    arguments:  '-if PL_AUTO/SAGE_MASTER_QUESTION_POOL_PERSONAL_AUTO_v1.25.xlsx -fv 1.25'
+    arguments:  '-if DataSOT/PL_AUTO/SAGE_MASTER_QUESTION_POOL_PERSONAL_AUTO_v1.25.xlsx -fv 1.25'
