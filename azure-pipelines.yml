@@ -19,7 +19,7 @@ steps:
 - checkout: self
 - checkout: git://Dev/DataSOT
 - script: |
-    python -m pip install -r requirements.txt
+    python -m pip install -r project-datum/requirements.txt
     echo "Python dependencies are installed"
   displayName: 'Install Python Dependencies'
 - task: PythonScript@0
