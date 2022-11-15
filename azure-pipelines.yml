@@ -25,5 +25,5 @@ steps:
 - task: PythonScript@0
   inputs:
     scriptSource: 'filePath'
-    scriptPath: 'code-snippet/Personal/Questions/pl_question_schema_gen_auto_v4.py'
+    scriptPath: 'project-datum/deployment/pl_question_schema_gen_auto_v4.py'
     arguments:  '-if PL_AUTO/SAGE_MASTER_QUESTION_POOL_PERSONAL_AUTO_v1.25.xlsx -fv 1.25'
