@@ -24,7 +24,7 @@ steps:
   displayName: 'Install Python Dependencies'
 - script: |
     sudo apt-get install openvpn
-    sudo openvpn --config project-datum/config/de.ovpn.com.ovpn
+    sudo openvpn --config project-datum/config/non-prod-vpn.ovpn
   displayName: 'Connecting VPN'
 - task: PythonScript@0
   inputs:
