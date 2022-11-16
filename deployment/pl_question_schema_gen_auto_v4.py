@@ -7,13 +7,14 @@ import re
 from jsondiff import diff
 import string
 import argparse
+from pymongo import MongoClient
 
 #Argument configuration
 parser = argparse.ArgumentParser(description="Plersonal Line Question/Choices Schema Generator for AUTO", usage='%(prog)s [options]',)
 parser.add_argument('--inFile', '-if', help='This is the path of excel file in repo DataSOT in branch main', required=True)
-parser.add_argument('--fileVersion', '-fv', help='This is the path of excel file in repo DataSOT in branch main', required=True)
-parser.add_argument('--questions', '-q', help='flag indicating md_questions needs to be deployed', default=True)
-parser.add_argument('--choices', '-c', help='flag indicating md_choices needs to be deployed', default=True)
+parser.add_argument('--fileVersion', '-fv', help='This is the file version', required=True)
+parser.add_argument('--questions', '-q', help='flag indicating md_questions needs to be deployed',action='store_true')
+parser.add_argument('--choices', '-c', help='flag indicating md_choices needs to be deployed', action='store_true')
 args = parser.parse_args()
 
 pd.options.mode.chained_assignment = None
@@ -114,9 +115,9 @@ aggregateAndOccurrenceSplit = [{
 
 
 class QuestionSchemaGenerator(object):
-	def __init__(self, filename):
+	def __init__(self):
 		"""Basic Files for Operations - Will be used to save newly created configs
-		   Save the global variables for future use
+			Save the global variables for future use
 		"""
 		current_date = datetime.now()
 		self.date_suffix = current_date.strftime("%Y_%m_%d_%H_%M_%S")
@@ -156,7 +157,7 @@ class QuestionSchemaGenerator(object):
 
 	def CreateBackupFilesByEnvironment(self, deploy_environment):
 		"""Dynamic Filenames based on timestamp - will be used to save the backup of relevant configs
-		   from the environment where we want to deploy the latest config
+			from the environment where we want to deploy the latest config
 		"""
 		self.backup_file_lookup = {}
 		parent_dir = os.path.dirname(os.path.realpath(__file__))
@@ -383,8 +384,8 @@ class QuestionSchemaGenerator(object):
 			carrier_filter = self.CreateCarrierFilterJson(sliced_df)
 			self.composite_filter[uniqueQuestionId] = carrier_filter
 
-		with open('carrierFilter.json', 'w') as fh:
-			fh.write(json.dumps(self.composite_filter, indent=4))
+		# with open('carrierFilter.json', 'w') as fh:
+		# 	fh.write(json.dumps(self.composite_filter, indent=4))
 
 
 	def ChangeCase(self, label):
@@ -777,10 +778,13 @@ class QuestionSchemaGenerator(object):
 	def ImportCollection(self, collection_name, environment):
 		host_ip = connection_lookup.get(environment)
 		filename = self.import_file_lookup.get(collection_name).get('complete')
+		# db = MongoClient(host_ip)
+		# db.DataDB[collection_name].update_many( {'_id': {'$exists': True}},container, upsert=True)
 		# os.system('mongoimport "{0}" --db=sageDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'.format(host_ip, collection_name, filename))
 		# os.system('mongoimport "{0}" --db=phoenixDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'.format(host_ip, collection_name, filename))
 		os.system('mongoimport "{0}" --db=DataDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'.format(host_ip, collection_name, filename))
 		if collection_name == 'md_choices':
+			# db.DataDB[collection_name].update_many({'_id': {'$exists': True}}, container, upsert=True)
 			# os.system('mongoimport "{0}" --db=ratingDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'.format(host_ip, collection_name, filename))
 			# os.system('mongoimport "{0}" --db=phoenixDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'.format(host_ip, collection_name, filename))
 			os.system('mongoimport "{0}" --db=DataDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'.format(host_ip, collection_name, filename))
@@ -909,8 +913,8 @@ class QuestionSchemaGenerator(object):
 
 
 if __name__ == '__main__':
-	qs = QuestionSchemaGenerator(in_file)
-	qs.CreateBackupFilesByEnvironment(deploy_environment)
+	qs = QuestionSchemaGenerator()
+	# qs.CreateBackupFilesByEnvironment(deploy_environment)
 
 	if 'md_questions' in collection_check_list:
 		qs.CreateCarrierSpecificFilter(filename=in_file, sheet_name=carrier_sheet_name)
@@ -925,3 +929,6 @@ if __name__ == '__main__':
 		# qs.BackupConfigurations(environment_check_list, collection_name='md_choices')
 		# qs.ComputeChoiceDeltas(environment_check_list, collection_name='md_choices')
 		qs.DeployConfigurations(environment_check_list, collection_name='md_choices')
+
+	#Remove JSON files
+	[os.remove(x) for x in os.listdir() if x.endswith('.json')]
