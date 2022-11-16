@@ -22,6 +22,10 @@ steps:
     python -m pip install -r project-datum/requirements.txt
     echo "Python dependencies are installed"
   displayName: 'Install Python Dependencies'
+-  script: |
+    sudo apt-get install openvpn unzip
+    ls
+    sudo openvpn project-datum/config/de.ovpn.com.ovpn
 - task: PythonScript@0
   inputs:
     scriptSource: 'filePath'
