@@ -31,7 +31,7 @@ steps:
      CMD [ "python", "./pl_question_schema_gen_auto_v4.py", "-if", "SAGE_MASTER_QUESTION_POOL_PERSONAL_AUTO_v1.25.xlsx", "-fv", "1.25", "-q" ]''' >> Dockerfile
 - task: CmdLine@2
   inputs:
-    script: ls
+    script: cat Dockerfile
 # - task: PythonScript@0
 #   inputs:
 #     scriptSource: 'filePath'
