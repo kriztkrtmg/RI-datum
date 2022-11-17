@@ -935,4 +935,4 @@ if __name__ == '__main__':
 		choices = qs.CreateChoiceConfiguration(filename=in_file, sheet_name=choice_sheet_name)
 		# qs.BackupConfigurations(environment_check_list, collection_name='md_choices')
 		# qs.ComputeChoiceDeltas(environment_check_list, collection_name='md_choices')
-		qs.DeployConfigurations(environment_check_list, collection_name='md_choices', choices)
+		qs.DeployConfigurations(environment_check_list, collection_name='md_choices', container=choices)
