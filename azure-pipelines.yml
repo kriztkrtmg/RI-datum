@@ -18,20 +18,19 @@ pool:
 steps:
 - checkout: self
 - checkout: git://Dev/DataSOT
-- script: |
-    python -m pip install -r project-datum/requirements.txt
-    echo "Python dependencies are installed"
-  displayName: 'Install Python Dependencies'
-- script: |
-    sudo apt-get install openvpn
-    sudo nohup openvpn --config project-datum/config/non-prod-vpn.ovpn &
-  displayName: 'Connecting VPN'
-- task: PythonScript@0
+- task: DownloadSecureFile@1
   inputs:
-    scriptSource: 'filePath'
-    scriptPath: 'project-datum/deployment/pl_question_schema_gen_auto_v4.py'
-    arguments:  '-if DataSOT/PL_AUTO/SAGE_MASTER_QUESTION_POOL_PERSONAL_AUTO_v1.25.xlsx -fv 1.25 -q'
-  displayName: 'Running Deployment'
-- script: |
-    sudo killall openvpn
-  displayName: 'Disconnecting VPN'
+    secureFile: 'https://fastdl.mongodb.org/tools/db/mongodb-database-tools-debian92-x86_64-100.3.1.deb'
+- task: CmdLine@2
+  inputs:
+    script: ls
+# - task: PythonScript@0
+#   inputs:
+#     scriptSource: 'filePath'
+#     scriptPath: 'project-datum/deployment/pl_question_schema_gen_auto_v4.py'
+#     arguments:  '-if DataSOT/PL_AUTO/SAGE_MASTER_QUESTION_POOL_PERSONAL_AUTO_v1.25.xlsx -fv 1.25 -q'
+#   displayName: 'Running Deployment'
+# - task: Docker@2
+#   inputs:
+#     command: 'build'
+#     Dockerfile: '**/Dockerfile'
