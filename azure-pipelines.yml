@@ -23,18 +23,11 @@ steps:
   inputs:
     script: |
      echo '''FROM python:3.7-slim
-     COPY requirements.txt ./
+     COPY project-datum/requirements.txt ./
      RUN pip install --no-cache-dir -r requirements.txt\
      COPY project-datum/PL_AUTO/pl_question_schema_gen_auto_v4.py ./
      COPY ../../DataSOT/PL_AUTO/SAGE_MASTER_QUESTION_POOL_PERSONAL_AUTO_v1.25.xlsx ./
      CMD [ "python", "./pl_question_schema_gen_auto_v4.py", "-if", "SAGE_MASTER_QUESTION_POOL_PERSONAL_AUTO_v1.25.xlsx", "-fv", "1.25", "-q" ]''' >> Dockerfile
-# - task: PythonScript@0
-#   inputs:
-#     scriptSource: 'filePath'
-#     scriptPath: 'project-datum/deployment/pl_question_schema_gen_auto_v4.py'
-#     arguments:  '-if DataSOT/PL_AUTO/SAGE_MASTER_QUESTION_POOL_PERSONAL_AUTO_v1.25.xlsx -fv 1.25 -q'
-#   displayName: 'Running Deployment'
-# 
 - task: Docker@2
   inputs:
     command: 'build'
