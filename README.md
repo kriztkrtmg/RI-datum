@@ -1,5 +1,5 @@
 # Introduction 
-TODO: Give a short introduction of your project. Let this section explain the objectives or the motivation behind this project. 
+This repo contains all the scripts used by data team for deployment and migration. However, This project being in a POC phase, now only contains the script for deploying questions and choices for AUTO.
 
 # Getting Started
 TODO: Guide users through getting your code up and running on their own system. In this section you can talk about:
