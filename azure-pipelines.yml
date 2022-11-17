@@ -35,4 +35,7 @@ steps:
     Dockerfile: '**/Dockerfile'
 - task: CmdLine@2
   inputs:
-    script: ls
+    script: |
+     /usr/bin/docker images
+     cd /var/lib/docker/
+     ls
