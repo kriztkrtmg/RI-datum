@@ -18,15 +18,17 @@ pool:
 steps:
 - checkout: self
 - checkout: git://Dev/DataSOT
-- task: PythonScript@0
-  displayName: 'Download Mongo Tools'
+- task: CmdLine@2
+  displayName: 'Write Docker File'
   inputs:
-    scriptSource: inline
     script: |
-     import urllib.request
-     url = 'https://fastdl.mongodb.org/tools/db/mongodb-database-tools-debian92-x86_64-100.3.1.deb'
-     path = r"mongodb-database-tools-debian92-x86_64-100.3.1.deb"
-     urllib.request.urlretrieve(url, path)
+     echo '''FROM python:3.7-slim
+     FROM ubuntu:16
+     COPY requirements.txt ./
+     RUN pip install --no-cache-dir -r requirements.txt\
+     COPY project-datum/PL_AUTO/pl_question_schema_gen_auto_v4.py ./
+     COPY ../../DataSOT/PL_AUTO/SAGE_MASTER_QUESTION_POOL_PERSONAL_AUTO_v1.25.xlsx ./
+     CMD [ "python", "./pl_question_schema_gen_auto_v4.py", "-if", "SAGE_MASTER_QUESTION_POOL_PERSONAL_AUTO_v1.25.xlsx", "-fv", "1.25", "-q" ]''' >> Dockerfile
 - task: CmdLine@2
   inputs:
     script: ls
