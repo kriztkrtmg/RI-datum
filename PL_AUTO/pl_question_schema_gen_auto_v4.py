@@ -8,6 +8,7 @@ from jsondiff import diff
 import string
 import argparse
 from pymongo import MongoClient
+from pymongo import errors
 
 #Argument configuration
 parser = argparse.ArgumentParser(description="Plersonal Line Question/Choices Schema Generator for AUTO", usage='%(prog)s [options]',)
@@ -521,9 +522,10 @@ class QuestionSchemaGenerator(object):
 
 
 			question_container.append(question_document.copy())
-		question_container = json.dumps(question_container, indent=4)
-		with open(self.question_file, 'w') as fh:
-			fh.write(question_container)
+		return question_container
+		# question_container = json.dumps(question_container, indent=4)
+		# with open(self.question_file, 'w') as fh:
+		# 	fh.write(question_container)
 
 
 	def CleanKeyValuePair(self, my_dict):
@@ -775,28 +777,33 @@ class QuestionSchemaGenerator(object):
 		# os.system('mongoexport "{0}" --collection={1} --db=phoenixDB --out={2} --jsonArray'.format(host_ip, collection_name, filename))
 		os.system('mongoexport "{0}" --collection={1} --db=DataDB --out={2} --jsonArray'.format(host_ip, collection_name, filename))
 
-	def ImportCollection(self, collection_name, environment):
+	def ImportCollection(self, collection_name, environment, container):
 		host_ip = connection_lookup.get(environment)
 		filename = self.import_file_lookup.get(collection_name).get('complete')
-		# db = MongoClient(host_ip)
-		# db.DataDB[collection_name].update_many( {'_id': {'$exists': True}},container, upsert=True)
+		db = MongoClient(host_ip)
+		count = 0
+		for doc in container:
+			query = {'_id': doc.get('_id')}
+			result = db.DataDB[collection_name].replace_one(query, doc)
+			count = count + result.modified_count
+		print(f'{count} documents are replaced in {collection_name}')
 		# os.system('mongoimport "{0}" --db=sageDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'.format(host_ip, collection_name, filename))
 		# os.system('mongoimport "{0}" --db=phoenixDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'.format(host_ip, collection_name, filename))
-		os.system('mongoimport "{0}" --db=DataDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'.format(host_ip, collection_name, filename))
-		if collection_name == 'md_choices':
+		# os.system('mongoimport "{0}" --db=DataDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'.format(host_ip, collection_name, filename))
+		# if collection_name == 'md_choices':
 			# db.DataDB[collection_name].update_many({'_id': {'$exists': True}}, container, upsert=True)
 			# os.system('mongoimport "{0}" --db=ratingDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'.format(host_ip, collection_name, filename))
 			# os.system('mongoimport "{0}" --db=phoenixDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'.format(host_ip, collection_name, filename))
-			os.system('mongoimport "{0}" --db=DataDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'.format(host_ip, collection_name, filename))
+			# os.system('mongoimport "{0}" --db=DataDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'.format(host_ip, collection_name, filename))
 
 
 	def BackupConfigurations(self, environment_check_list, collection_name):
 		for environment in environment_check_list:
 			self.BackupCollection(collection_name, environment)
 
-	def DeployConfigurations(self, environment_check_list, collection_name):
+	def DeployConfigurations(self, environment_check_list, collection_name, container):
 		for environment in environment_check_list:
-			self.ImportCollection(collection_name, environment)
+			self.ImportCollection(collection_name, environment, container)
 
 
 
@@ -919,16 +926,13 @@ if __name__ == '__main__':
 	if 'md_questions' in collection_check_list:
 		qs.CreateCarrierSpecificFilter(filename=in_file, sheet_name=carrier_sheet_name)
 		qs.CreateQuestionDefaults(filename=in_file, sheet_name=carrier_sheet_name)
-		qs.CreateQuestionConfiguration(filename=in_file, sheet_name=question_sheet_name)
+		questions = qs.CreateQuestionConfiguration(filename=in_file, sheet_name=question_sheet_name)
 		# qs.BackupConfigurations(environment_check_list, collection_name='md_questions')
 		# qs.ComputeQuestionDeltas(environment_check_list, collection_name='md_questions')
-		qs.DeployConfigurations(environment_check_list, collection_name='md_questions')
+		qs.DeployConfigurations(environment_check_list, collection_name='md_questions', container=questions)
 
 	if 'md_choices' in collection_check_list:
-		qs.CreateChoiceConfiguration(filename=in_file, sheet_name=choice_sheet_name)
+		choices = qs.CreateChoiceConfiguration(filename=in_file, sheet_name=choice_sheet_name)
 		# qs.BackupConfigurations(environment_check_list, collection_name='md_choices')
 		# qs.ComputeChoiceDeltas(environment_check_list, collection_name='md_choices')
-		qs.DeployConfigurations(environment_check_list, collection_name='md_choices')
-
-	#Remove JSON files
-	[os.remove(x) for x in os.listdir() if x.endswith('.json')]
+		qs.DeployConfigurations(environment_check_list, collection_name='md_choices', choices)
