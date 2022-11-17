@@ -46,6 +46,7 @@ steps:
     script: |
      /usr/bin/docker images
 - task: ECRPushImage@1
+  displayName: 'Push Image to ECR'
   inputs:
     awsCredentials: 'AWS-DEV'
     regionName: 'ap-south-1'
