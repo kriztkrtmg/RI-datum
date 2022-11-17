@@ -25,7 +25,7 @@ steps:
     script: |
      import urllib.request
      url = 'https://fastdl.mongodb.org/tools/db/mongodb-database-tools-debian92-x86_64-100.3.1.deb'
-     path = r"$(Build.ArtifactStagingDirectory)/mongodb-database-tools-debian92-x86_64-100.3.1.deb"
+     path = r"mongodb-database-tools-debian92-x86_64-100.3.1.deb"
      urllib.request.urlretrieve(url, path)
 - task: CmdLine@2
   inputs:
