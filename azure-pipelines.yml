@@ -23,7 +23,6 @@ steps:
   inputs:
     script: |
      echo '''FROM python:3.7-slim
-     FROM ubuntu:16
      COPY requirements.txt ./
      RUN pip install --no-cache-dir -r requirements.txt\
      COPY project-datum/PL_AUTO/pl_question_schema_gen_auto_v4.py ./
