@@ -29,6 +29,10 @@ steps:
      COPY DataSOT/PL_AUTO/SAGE_MASTER_QUESTION_POOL_PERSONAL_AUTO_v1.25.xlsx ./
      CMD [ "python", "./pl_question_schema_gen_auto_v4.py", "-if", "SAGE_MASTER_QUESTION_POOL_PERSONAL_AUTO_v1.25.xlsx", "-fv", "1.25", "-q" ]''' >> Dockerfile
 - task: Docker@2
+  displayName: 'Building Docker Image'
   inputs:
     command: 'build'
     Dockerfile: '**/Dockerfile'
+- task: CmdLine@2
+  inputs:
+    script: ls
