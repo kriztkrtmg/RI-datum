@@ -48,8 +48,9 @@ steps:
 - task: ECRPushImage@1
   displayName: 'Push Image to ECR'
   inputs:
-    awsCredentials: 'AWS-DEV'
+    awsCredentials: 'Epic-Integration-AWS-Connection'
     regionName: 'ap-south-1'
+    imageSource: 'imagename'
     sourceImageName: 'project-datum'
     sourceImageTag: $(Build.BuildId)
     pushTag: latest
