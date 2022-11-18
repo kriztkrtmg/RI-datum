@@ -40,7 +40,7 @@ steps:
     Dockerfile: '$(Build.SourcesDirectory)/Dockerfile'
     buildContext: '$(Build.SourcesDirectory)'
     tags: $(Build.BuildId)
-    repository: 'dataDockerImage'
+    repository: 'project-datum'
 - task: CmdLine@2
   inputs:
     script: |
@@ -50,7 +50,7 @@ steps:
   inputs:
     awsCredentials: 'AWS-DEV'
     regionName: 'ap-south-1'
-    sourceImageName: 'dataDockerImage'
+    sourceImageName: 'project-datum'
     sourceImageTag: $(Build.BuildId)
     pushTag: latest
-    repositoryName: 'dataDockerImage'
+    repositoryName: 'project-datum'
