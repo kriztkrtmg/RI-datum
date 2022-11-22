@@ -1,0 +1,8 @@
+#!/bin/bash
+echo "Installing Python Dependencies..."
+python -m pip install -r ../requirements.tx
+echo "Python Dependencies are Installed"
+
+echo "Running Deployment..."
+python pl_coverage_schema_generator.py
+echo "Deployed"
