@@ -1,0 +1,47 @@
+# Starter pipeline
+# Start with a minimal pipeline that you can customize to build and deploy your code.
+# Add steps that build, run tests, deploy, and more:
+# https://aka.ms/yaml
+
+trigger: none
+
+resources:
+  repositories:
+  - repository: DataSOT
+    type: git
+    name: Dev/DataSOT
+    ref: main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+- checkout: self
+- checkout: git://Dev/DataSOT
+- task: CmdLine@2
+  displayName: 'Assemle files to zip'
+  inputs:
+    script: |
+      echo "Copying Required files"
+      mkdir datum/
+      cp -rf project-datum/PL/pl_schema_generator.py datum/
+      cp -rf DataSOT/PL_HOME/*.xlsx datum/
+      cp -rf project-datum/requirements.txt datum/
+- task: ArchiveFiles@2
+  displayName: 'Archive Files'
+  inputs:
+    rootFolderOrFile: 'datum/'
+    includeRootFolder: false
+    archiveType: 'zip'
+    archiveFile: 'datum.zip'
+    replaceExistingArchive: true
+- task: S3Upload@1
+  inputs:
+    awsCredentials: 'AWS-DEV'
+    regionName: 'ap-south-1'
+    bucketName: 'sage-dev-artifacts'
+    sourceFolder: ''
+    globExpressions: '*.zip'
+    targetFolder: 'datum'
+    logRequest: true
+    logResponse: true
