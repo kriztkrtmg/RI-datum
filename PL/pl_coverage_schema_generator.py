@@ -9,6 +9,7 @@ pd.options.mode.chained_assignment = None  # default='warn'
 
 ###----------------------START OF MANUAL EDITS---------------------------------------------###
 
+lob = "AUTO"
 file_version = "1.26"
 
 DEPLOY = True
