@@ -11,9 +11,8 @@ from pymongo import MongoClient
 from pymongo import errors
 
 #Argument configuration
-parser = argparse.ArgumentParser(description="Plersonal Line Question/Choices Schema Generator for AUTO", usage='%(prog)s [options]',)
-parser.add_argument('--inFile', '-if', help='This is the path of excel file in repo DataSOT in branch main', required=True)
-parser.add_argument('--fileVersion', '-fv', help='This is the file version', required=True)
+parser = argparse.ArgumentParser(description="Plersonal Line Question/Choices Schema Generator", usage='%(prog)s [options]',)
+parser.add_argument('--lob', '-l', default="AUTO", choices=["AUTO", "HOME"], help='This is the name of lob you want to deploy for Personal Line namely HOME or AUTO (default: %(default)s)S')
 parser.add_argument('--questions', '-q', help='flag indicating md_questions needs to be deployed',action='store_true')
 parser.add_argument('--choices', '-c', help='flag indicating md_choices needs to be deployed', action='store_true')
 args = parser.parse_args()
@@ -24,11 +23,12 @@ pd.options.mode.chained_assignment = None
 #########################################################
 ###****-------- Configuration Section ------------****###
 #########################################################
-FILE_VERSION = args.fileVersion
+#versioning will be maintained via git, will be removing code for file versions later on
+FILE_VERSION = "1.25"
 MINOR_VERSION = '.1'
 
 # in_file = 'SAGE_MASTER_QUESTION_POOL_PERSONAL_AUTO_v' + FILE_VERSION + '.xlsx'
-in_file = args.inFile
+in_file = [f for f in os.listdir() if args.lob in f][0]
 
 question_sheet_name = 'Questions'
 carrier_sheet_name = 'carrierSpecificFilter'
@@ -37,7 +37,7 @@ coverage_sheet_name = 'Coverages'
 coverage_default_sheet_name = 'DEFAULT COVERAGES'
 
 
-lobs = ['AUTO'] 
+lobs = [args.lob]
 
 deploy_environment = {
 	'dev': True
