@@ -22,19 +22,15 @@ steps:
   displayName: 'Assemle files to zip'
   inputs:
     script: |
-      echo "Copying project-datum"
-      cp -rf project-datum/. deployment/
-      cd deployment/
-      echo"Copying Excel file
-      cp -rf DataSOT/PL_AUTO/*.xlsx PL_AUTO/
-      echo "Removing unrequired files and folders"
-      rm -rf .git/
-      rm (*.md|*.yml|.gitignore)
-      cd ..
+      echo "Copying Required files"
+      mkdir datum/
+      cp -rf project-datum/PL/pl_schema_generator.py datum/
+      cp -rf DataSOT/PL_AUTO/*.xlsx datum/
+      cp -rf project-datum/requirements.txt datum/
 - task: ArchiveFiles@2
   displayName: 'Archive Files'
   inputs:
-    rootFolderOrFile: 'deployment/'
+    rootFolderOrFile: 'datum/'
     includeRootFolder: false
     archiveType: 'zip'
     archiveFile: 'datum.zip'

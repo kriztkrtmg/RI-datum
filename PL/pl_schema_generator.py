@@ -28,7 +28,7 @@ FILE_VERSION = "1.25"
 MINOR_VERSION = '.1'
 
 # in_file = 'SAGE_MASTER_QUESTION_POOL_PERSONAL_AUTO_v' + FILE_VERSION + '.xlsx'
-in_file = [f for f in os.listdir() if args.lob in f][0]
+in_file = [f for f in os.listdir() if f.endswith('.xlsx')][0]
 
 question_sheet_name = 'Questions'
 carrier_sheet_name = 'carrierSpecificFilter'
