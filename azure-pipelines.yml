@@ -19,39 +19,33 @@ steps:
 - checkout: self
 - checkout: git://Dev/DataSOT
 - task: CmdLine@2
-  displayName: 'Write Docker File'
+  displayName: 'Assemle files to zip'
   inputs:
     script: |
-     echo '''FROM python:3.7-slim
-     COPY project-datum/requirements.txt ./
-     RUN pip install --no-cache-dir -r requirements.txt
-     COPY project-datum/PL_AUTO/pl_question_schema_gen_auto_v4.py ./
-     COPY DataSOT/PL_AUTO/SAGE_MASTER_QUESTION_POOL_PERSONAL_AUTO_v1.25.xlsx ./
-     CMD [ "python", "./pl_question_schema_gen_auto_v4.py", "-if", "SAGE_MASTER_QUESTION_POOL_PERSONAL_AUTO_v1.25.xlsx", "-fv", "1.25", "-q" ]''' >> Dockerfile
-# - task: Docker@2
-#   inputs:
-#     command: 'build'
-#     Dockerfile: '**/Dockerfile'
-#     tags: 'dataImage'
-- task: Docker@2
-  displayName: Build an image
+      echo "Copying project-datum"
+      cp -rf project-datum/. deployment/
+      cd deployment/
+      echo"Copying Excel file
+      cp -rf DataSOT/PL_AUTO/*.xlsx PL_AUTO/
+      echo "Removing unrequired files and folders"
+      rm -rf .git/
+      rm (*.md|*.yml|.gitignore)
+      cd ..
+- task: ArchiveFiles@2
+  displayName: 'Archive Files'
   inputs:
-    command: build
-    Dockerfile: '$(Build.SourcesDirectory)/Dockerfile'
-    buildContext: '$(Build.SourcesDirectory)'
-    tags: $(Build.BuildId)
-    repository: 'project-datum'
-- task: CmdLine@2
+    rootFolderOrFile: 'deployment/'
+    includeRootFolder: false
+    archiveType: 'zip'
+    archiveFile: 'datum.zip'
+    replaceExistingArchive: true
+- task: S3Upload@1
   inputs:
-    script: |
-     /usr/bin/docker images
-- task: ECRPushImage@1
-  displayName: 'Push Image to ECR'
-  inputs:
-    awsCredentials: 'aws-service-connection'
-    regionName: 'us-east-1'
-    imageSource: 'imagename'
-    sourceImageName: 'project-datum'
-    sourceImageTag: $(Build.BuildId)
-    pushTag: latest
-    repositoryName: 'project-datum'
+    awsCredentials: 'AWS-DEV'
+    regionName: 'ap-south-1'
+    bucketName: 'sage-dev-artifacts'
+    sourceFolder: ''
+    globExpressions: '*.zip'
+    targetFolder: 'datum'
+    logRequest: true
+    logResponse: true
