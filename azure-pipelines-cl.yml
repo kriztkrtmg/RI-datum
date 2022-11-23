@@ -27,6 +27,7 @@ steps:
       cp -rf project-datum/CL/cl_schema_generator.py datum/
       cp -rf DataSOT/CL/*.xlsx datum/
       cp -rf project-datum/requirements.txt datum/
+      cp -rf deploy_scripts/deploy_cl.sh datum/
 - task: ArchiveFiles@2
   displayName: 'Archive Files'
   inputs:
