@@ -228,7 +228,6 @@ class QuestionSchemaGenerator(object):
 
 
 	def ProcessEachQuestionsPerCarrier(self, carrier_df, group_fields):
-		carrier_document = {}
 		combined_df = carrier_df.assign(products = lambda r: list(r[['productCode', 'questionCode', 'states', 'excludedStates', 'excludedIndustries','industryCode', 'industryGroup', 'isNCCIDrillDowns', 'isPrimaryClassCodeSpecific', 'ncciCodes', 'carrierQuestionCategory', 'integrationType']].to_dict(orient='records')))
 		combined_df = combined_df.reindex(columns=group_fields + ['products'])
 		combined_df = combined_df.assign(rest = lambda r: r[['bindable', 'carrierCode', 'premiumFactor', 'mapped', 'discount']].to_dict(orient='records'))
@@ -283,10 +282,6 @@ class QuestionSchemaGenerator(object):
 			carrier_filter = self.CreateCarrierFilterJson(sliced_df)
 			self.composite_filter[uniqueQuestionId] = carrier_filter
 
-		# with open('carrierFilter.json', 'w') as fh:
-		# 	fh.write(json.dumps(self.composite_filter, indent=4))
-
-
 	def ChangeCase(self, label):
 		label = label.lower()
 		return string.capwords(label)
@@ -295,19 +290,16 @@ class QuestionSchemaGenerator(object):
 		df_questions = pd.read_excel(filename, sheet_name=sheet_name, dtype=str)
 		columns = df_questions.columns
 		"""Create a list based on which processing of nested configs will be easier"""
-		header_cols = [k for k in columns if k.startswith('header-')]
 		question_cols = [k for k in columns if k.startswith('question-') and k != 'question-carriers']
 		dynamic_cols = [k for k in columns if k.startswith('dynamic-')]
 
 		attributes_cols = [k for k in columns if k.startswith('attributes-')]
-		explanation_cols = [k for k in columns if k.startswith('explanation-')]
 		dependencies_cols = [k for k in columns if k.startswith('dependencies-')]
 		question_container = list()
 
 		df_questions = df_questions[df_questions['Final'].isin(['Yes', 'YES', 'yes'])]
 		df_questions = df_questions[df_questions['question-products'].isin(lobs)]
 		for index, row in df_questions.iterrows():
-			questionId = row['question-_id']
 			qn_label = None
 			question_document = dict()
 			for field in question_cols:
@@ -420,10 +412,6 @@ class QuestionSchemaGenerator(object):
 
 			question_container.append(question_document.copy())
 		return question_container
-		# question_container = json.dumps(question_container, indent=4)
-		# with open(self.question_file, 'w') as fh:
-		# 	fh.write(question_container)
-
 
 	def CleanKeyValuePair(self, my_dict):
 		clean_dict = {}
@@ -542,10 +530,6 @@ class QuestionSchemaGenerator(object):
 			choice_container += choice_documents
 
 		return choice_container
-		# choice_container = json.dumps(choice_container, indent=4)
-		# with open(self.choice_file, 'w') as fh:
-		# 	fh.write(choice_container)
-
 
 	def CleanAndCombineCoverageDocuments(self, json_data):
 		json_data = eval(json_data)
@@ -639,6 +623,7 @@ class QuestionSchemaGenerator(object):
 		with open(self.coverage_file, 'w') as fh:
 			fh.write(coverage_container)
 
+	# We might need this method in future when we include coverages in this script
 	def CreateDefaultCoverages(self, filename, sheet_name):
 		default_cov_df = pd.read_excel(filename, sheet_name=sheet_name, dtype=str)
 		unique_coverage_ids = default_cov_df['elementName'].unique()
@@ -658,11 +643,7 @@ class QuestionSchemaGenerator(object):
 
 			each_doc['defaultCoverages'] = defaultCoverages
 			default_coverages[unique_coverage_id] = each_doc.copy()
-
-
-		default_coverages = json.dumps(default_coverages)
-		with open(self.defualt_coverage_file, 'w') as fh:
-			fh.write(default_coverages)
+		return default_coverages
 
 	def DeployConfigurations(self, collection_name, container):
 		db = MongoClient(dev_connection)
@@ -673,20 +654,15 @@ class QuestionSchemaGenerator(object):
 			count = count + result.modified_count
 		print(f'{count} documents are replaced in {collection_name}')
 
-
-	def JsonDifferenceCalculator(self, master_json, db_json):
-		difference = diff(master_json, db_json, marshal=True)
-		return difference
-
 if __name__ == '__main__':
 	qs = QuestionSchemaGenerator()
-
-	if 'md_questions' in collection_check_list:
-		qs.CreateCarrierSpecificFilter(filename=in_file, sheet_name=carrier_sheet_name)
-		qs.CreateQuestionDefaults(filename=in_file, sheet_name=carrier_sheet_name)
-		questions = qs.CreateQuestionConfiguration(filename=in_file, sheet_name=question_sheet_name)
-		qs.DeployConfigurations(collection_name='md_questions', container=questions)
-
-	if 'md_choices' in collection_check_list:
-		choices = qs.CreateChoiceConfiguration(filename=in_file, sheet_name=choice_sheet_name)
-		qs.DeployConfigurations(collection_name='md_choices', container=choices)
+	collection_names = [collection_name for collection_name, _ in collection_check_list.items() if _]
+	container = []
+	for collection_name in collection_names:
+		if collection_name == 'md_questions':
+			qs.CreateCarrierSpecificFilter(filename=in_file, sheet_name=carrier_sheet_name)
+			qs.CreateQuestionDefaults(filename=in_file, sheet_name=carrier_sheet_name)
+			container = qs.CreateQuestionConfiguration(filename=in_file, sheet_name=question_sheet_name)
+		elif collection_names == 'md_choices':
+			container = qs.CreateChoiceConfiguration(filename=in_file, sheet_name=choice_sheet_name)
+		qs.DeployConfigurations(collection_name=collection_name, container=container)
