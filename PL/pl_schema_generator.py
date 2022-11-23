@@ -47,7 +47,7 @@ collection_to_update = {
 
 dev_connection = 'mongodb+srv://sageProdAdmin:NpHb%21Y%3Ah%2ByxE5%3Bb~@dev-4-2.muwda.mongodb.net'
 
-delta_discard_fields = ['questionVersion', 'insuranceLine', 'choiceVersion', 'coverageVersion']
+delta_discard_fields = ['insuranceLine']
 integer_fields = ['subHeaderPriority', 'row', 'column', 'priority']
 bool_fields = ['display', 'propagation', 'bindable', 'mandatory', 'validation','selected','neglectsOther', 'generateRegexUsingParentAnswer', 'eligiblility', 'checkCarrierIneligibility', 'isArray', 'discount', 'premiumFactor', 'mapped', 'isNCCIDrillDowns', 'isPrimaryClassCodeSpecific', 'displayGroupDisclaimer']
 nested_fields = ['validationCondition', 'propagationCondition', 'subQuestions', 'carriers', 'disclaimers']
@@ -107,101 +107,12 @@ class QuestionSchemaGenerator(object):
 		"""Basic Files for Operations - Will be used to save newly created configs
 			Save the global variables for future use
 		"""
-		current_date = datetime.now()
-		self.date_suffix = current_date.strftime("%Y_%m_%d_%H_%M_%S")
-		self.version = current_date.strftime("%Y-%m-%d") + '-' + FILE_VERSION
-		self.import_file_lookup = {}
-		self.question_file = 'md_questions_v' + FILE_VERSION + MINOR_VERSION + '.json'
-		self.question_delta_file = 'md_questions_delta_v' + FILE_VERSION + MINOR_VERSION + '.json'
-		self.import_file_lookup['md_questions'] = {'delta':self.question_delta_file, 'complete':self.question_file}
-	
-		self.choice_file = 'md_choices_v' + FILE_VERSION + MINOR_VERSION + '.json'
-		self.choice_delta_file = 'md_choices_delta_v' + FILE_VERSION + MINOR_VERSION + '.json'
-		self.import_file_lookup['md_choices'] = {'delta':self.choice_delta_file, 'complete':self.choice_file}
-		
-
-		self.coverage_file = 'md_product_coverages_v' +  FILE_VERSION + MINOR_VERSION + '.json'
-		self.defualt_coverage_file = 'md_defualt_product_coverages_v' +  FILE_VERSION + MINOR_VERSION + '.json'
-		self.coverage_delta_file = 'md_product_coverages_delta_v' +  FILE_VERSION + MINOR_VERSION + '.json'
-		self.import_file_lookup['md_product_coverages'] = {'delta':self.coverage_delta_file, 'complete':self.coverage_file}
-		
 		self.composite_filter = dict()
 		self.carrier_defaults = dict()
 		self.changed_question_ids = list()
 		self.changed_choices_ids = list()
 		self.changed_coverage_ids = list()
 		self.product_lookup = dict()
-
-	def CreateJsonFile(self, json_data, filename):
-		with open(filename, 'w') as fh:
-			fh.write(json_data)
-
-	def ReadJsonFile(self, filename):
-		with open(filename, 'r') as fh:
-			data = json.load(fh)
-
-		return data
-
-
-	def CreateBackupFilesByEnvironment(self, deploy_environment):
-		"""Dynamic Filenames based on timestamp - will be used to save the backup of relevant configs
-			from the environment where we want to deploy the latest config
-		"""
-		self.backup_file_lookup = {}
-		parent_dir = os.path.dirname(os.path.realpath(__file__))
-		backup_dir = os.path.join(parent_dir, 'backup')
-		if not os.path.isdir(backup_dir):
-			os.mkdir(backup_dir)
-
-		environments = [k for k, v in deploy_environment.items() if v]
-		for environment in environments:
-			file_suffix = '_' + environment + '_backup' + '_' + self.date_suffix + '.json'
-			question_file = 'backup_md_questions_' + environment
-		
-			if 'feature' in environment:
-				self.backup_md_questions_feature = os.path.join(backup_dir, 'md_questions' + file_suffix)
-				self.backup_file_lookup[(environment, 'md_questions')] = self.backup_md_questions_feature
-				
-				self.backup_md_choices_feature = os.path.join(backup_dir, 'md_choices' + file_suffix)
-				self.backup_file_lookup[(environment, 'md_choices')] = self.backup_md_choices_feature
-				
-				self.backup_md_product_feature = os.path.join(backup_dir, 'md_product_coverages' + file_suffix)
-				self.backup_file_lookup[(environment, 'md_product_coverages')] = self.backup_md_product_feature
-				
-
-			elif 'dev' in environment:
-				self.backup_md_questions_dev = os.path.join(backup_dir, 'md_questions' + file_suffix)
-				self.backup_file_lookup[(environment, 'md_questions')] = self.backup_md_questions_dev
-				
-
-				self.backup_md_choices_dev = os.path.join(backup_dir, 'md_choices' + file_suffix)
-				self.backup_file_lookup[(environment, 'md_choices')] = self.backup_md_choices_dev
-				
-				self.backup_md_product_dev = os.path.join(backup_dir, 'md_product_coverages' + file_suffix)
-				self.backup_file_lookup[(environment, 'md_product_coverages')] = self.backup_md_product_dev
-				
-
-			elif 'qa' in environment:
-				self.backup_md_questions_qa = os.path.join(backup_dir, 'md_questions' + file_suffix)
-				self.backup_file_lookup[(environment, 'md_questions')] = self.backup_md_questions_qa
-
-				self.backup_md_choices_qa = os.path.join(backup_dir, 'md_choices' + file_suffix)
-				self.backup_file_lookup[(environment, 'md_choices')] = self.backup_md_choices_qa
-
-				self.backup_md_product_qa = os.path.join(backup_dir, 'md_product_coverages' + file_suffix)
-				self.backup_file_lookup[(environment, 'md_product_coverages')] = self.backup_md_product_qa
-
-
-			elif 'uat' in environment:
-				self.backup_md_questions_uat = os.path.join(backup_dir, 'md_questions' + file_suffix)
-				self.backup_file_lookup[(environment, 'md_questions')] = self.backup_md_questions_uat
-
-				self.backup_md_choices_uat = os.path.join(backup_dir, 'md_choices' + file_suffix)
-				self.backup_file_lookup[(environment, 'md_choices')] = self.backup_md_choices_uat
-
-				self.backup_md_product_uat = os.path.join(backup_dir, 'md_product_coverages' + file_suffix)
-				self.backup_file_lookup[(environment, 'md_product_coverages')] = self.backup_md_product_uat
-	
 
 	def booleanEvaluate(self, variable):
 		if variable in ['True', 'true', 'TRUE', '1', 1]:
@@ -419,7 +330,6 @@ class QuestionSchemaGenerator(object):
 					question_document[updated_field] = field_value
 					question_document['insuranceLine'] = insuranceLine
 					question_document['status'] = 'CREATED'
-					question_document['questionVersion'] = self.version
 
 			""" Handle the priority for phoenix"""
 			headerPriority = question_document.get('headerPriority')
@@ -581,7 +491,6 @@ class QuestionSchemaGenerator(object):
 		
 		choice_document['carriers'] = carriers_list
 		choice_document['insuranceLine'] = insuranceLine
-		choice_document['choiceVersion'] = self.version
 
 		
 		if acordDetails:
@@ -632,9 +541,10 @@ class QuestionSchemaGenerator(object):
 			choice_documents = self.CreateChoiceJson(sliced_df)
 			choice_container += choice_documents
 
-		choice_container = json.dumps(choice_container, indent=4)
-		with open(self.choice_file, 'w') as fh:
-			fh.write(choice_container)
+		return choice_container
+		# choice_container = json.dumps(choice_container, indent=4)
+		# with open(self.choice_file, 'w') as fh:
+		# 	fh.write(choice_container)
 
 
 	def CleanAndCombineCoverageDocuments(self, json_data):
@@ -679,7 +589,6 @@ class QuestionSchemaGenerator(object):
 		final_doc.update(refined_coverages)
 		final_doc['_id'] = final_doc.get('coverageName')
 		final_doc['insuranceLine'] = insuranceLine
-		final_doc['coverageVersion'] = self.version
 
 		if final_doc.get('coverageName') in aggregateAndOccurrence:
 			final_doc['splitCoverages'] = aggregateAndOccurrenceSplit
@@ -769,124 +678,15 @@ class QuestionSchemaGenerator(object):
 		difference = diff(master_json, db_json, marshal=True)
 		return difference
 
-
-	def CreateDeltaFile(self, source_file, target_file, changed_document_ids):
-		with open(source_file, 'r') as fh:
-			json_data = json.load(fh)
-		target_delta_dict = {v.get('_id'): v for v in json_data if v.get('_id') in changed_document_ids}
-		target_delta_json = json.dumps(list(target_delta_dict.values()), indent=4)
-		self.CreateJsonFile(target_delta_json, target_file)
-
-
-	def ComputeChoiceDeltas(self, environment_check_list, collection_name):
-		for environment in environment_check_list:
-			print ("Computing Choices Deltas Between Masterpool & {} Database".format(environment))
-			db_choice_file = self.backup_file_lookup.get((environment, collection_name))
-			db_choices = self.ReadJsonFile(db_choice_file)
-			db_choice_dict = {v.get('_id'):v for v in db_choices}
-
-			with open(self.choice_file, 'r') as fh:
-				masterpool_choices = json.load(fh)
-
-			masterpool_choices_dict = {v.get('_id'):v for v in masterpool_choices}
-
-			deltas = list()
-			for key in list(masterpool_choices_dict.keys()):
-				mp_choice = masterpool_choices_dict.get(key)
-				db_choice = db_choice_dict.get(key)
-				for field in delta_discard_fields:
-					if mp_choice:
-						mp_choice.pop(field, None)
-					if db_choice:
-						db_choice.pop(field, None)
-				### Equivalent to Set(mp_question) - Set(db_question)
-				difference = self.JsonDifferenceCalculator(mp_choice, db_choice)
-				if difference:
-					self.changed_choices_ids.append(key)
-					difference['_id'] = key
-					deltas.append(difference)
-
-			self.CreateJsonFile(json.dumps(deltas, indent=4),'md_choices_changes_only.json')
-			self.CreateDeltaFile(source_file=self.choice_file, target_file=self.choice_delta_file, changed_document_ids=self.changed_choices_ids)
-
-
-
-	def ComputeQuestionDeltas(self, environment_check_list, collection_name):
-		for environment in environment_check_list:
-			print ("Computing Questions Deltas Between Masterpool & {} Database".format(environment))
-			db_question_file = self.backup_file_lookup.get((environment, collection_name))
-			db_questions = self.ReadJsonFile(db_question_file)
-			db_question_dict = {v.get('_id'):v for v in db_questions if v}
-
-			with open(self.question_file, 'r') as fh:
-				masterpool_questions = json.load(fh)
-
-			masterpool_question_dict = {v.get('_id'):v for v in masterpool_questions}
-
-			deltas = list()
-			for key in list(masterpool_question_dict.keys()):
-				mp_question = masterpool_question_dict.get(key)
-				db_question = db_question_dict.get(key)
-				for field in delta_discard_fields:
-					if mp_question:
-						mp_question.pop(field, None)
-					if db_question:
-						db_question.pop(field, None)
-				### Equivalent to Set(mp_question) - Set(db_question)
-				difference = self.JsonDifferenceCalculator(db_question, mp_question)
-				if difference:
-					self.changed_question_ids.append(key)
-					difference['_id'] = key
-					deltas.append(difference)
-
-			self.CreateJsonFile(json.dumps(deltas, indent=4),'md_question_changes_only.json')
-			self.CreateDeltaFile(source_file=self.question_file, target_file=self.question_delta_file, changed_document_ids=self.changed_question_ids)
-
-
-	def ComputeCoverageDeltas(self, environment_check_list, collection_name):
-		for environment in environment_check_list:
-			print ("Computing Coverage Deltas Between Masterpool & {} Database".format(environment))
-			db_coverage_file = self.backup_file_lookup.get((environment, collection_name))
-			db_coverages = self.ReadJsonFile(db_coverage_file)
-			db_coverage_dict = {v.get('_id'):v for v in db_coverages}
-
-			with open(self.coverage_file, 'r') as fh:
-				masterpool_coverages = json.load(fh)
-
-			masterpool_coverage_dict = {v.get('_id'):v for v in masterpool_coverages}
-
-			deltas = list()
-			for key in list(masterpool_coverage_dict.keys()):
-				mp_coverage = masterpool_coverage_dict.get(key)
-				db_coverage = db_coverage_dict.get(key)
-				for field in delta_discard_fields:
-					if mp_coverage:
-						mp_coverage.pop(field, None)
-					if db_coverage:
-						db_coverage.pop(field, None)
-				### Equivalent to Set(mp_coverage) - Set(db_coverage)
-				difference = self.JsonDifferenceCalculator(db_coverage, mp_coverage)
-				if difference:
-					self.changed_coverage_ids.append(key)
-					difference['_id'] = key
-					deltas.append(difference)
-
-			self.CreateJsonFile(json.dumps(deltas, indent=4),'md_coverage_changes_only.json')
-			self.CreateDeltaFile(source_file=self.coverage_file, target_file=self.coverage_delta_file, changed_document_ids=self.changed_coverage_ids)
-
-
 if __name__ == '__main__':
 	qs = QuestionSchemaGenerator()
-	# qs.CreateBackupFilesByEnvironment(deploy_environment)
 
 	if 'md_questions' in collection_check_list:
 		qs.CreateCarrierSpecificFilter(filename=in_file, sheet_name=carrier_sheet_name)
 		qs.CreateQuestionDefaults(filename=in_file, sheet_name=carrier_sheet_name)
 		questions = qs.CreateQuestionConfiguration(filename=in_file, sheet_name=question_sheet_name)
-		# qs.ComputeQuestionDeltas(environment_check_list, collection_name='md_questions')
 		qs.DeployConfigurations(collection_name='md_questions', container=questions)
 
 	if 'md_choices' in collection_check_list:
 		choices = qs.CreateChoiceConfiguration(filename=in_file, sheet_name=choice_sheet_name)
-		# qs.ComputeChoiceDeltas(environment_check_list, collection_name='md_choices')
 		qs.DeployConfigurations(collection_name='md_choices', container=choices)
