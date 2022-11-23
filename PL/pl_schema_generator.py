@@ -11,7 +11,7 @@ from pymongo import MongoClient
 from pymongo import errors
 
 #Argument configuration
-parser = argparse.ArgumentParser(description="Plersonal Line Question/Choices Schema Generator", usage='%(prog)s [options]',)
+parser = argparse.ArgumentParser(description="Personal Line Question/Choices Schema Generator", usage='%(prog)s [options]',)
 parser.add_argument('--lob', '-l', default="AUTO", choices=["AUTO", "HOME"], help='This is the name of lob you want to deploy for Personal Line namely HOME or AUTO (default: %(default)s)S')
 parser.add_argument('--questions', '-q', help='flag indicating md_questions needs to be deployed',action='store_true')
 parser.add_argument('--choices', '-c', help='flag indicating md_choices needs to be deployed', action='store_true')
@@ -39,24 +39,13 @@ coverage_default_sheet_name = 'DEFAULT COVERAGES'
 
 lobs = [args.lob]
 
-deploy_environment = {
-	'dev': True
-}
-
 collection_to_update = {
 	'md_questions': args.questions,
 	'md_choices': args.choices,
 	'md_product_coverages': False
 }
 
-
-connection_lookup = {
-	'feature': 'mongodb://172.16.10.40:27017/?serverSelectionTimeoutMS=5000&connectTimeoutMS=10000',
-	'dev': 'mongodb+srv://sageProdAdmin:NpHb%21Y%3Ah%2ByxE5%3Bb~@dev-4-2.muwda.mongodb.net',
-	'qa': 'mongodb+srv://qaAdmin:R%21QA%402022%24@qa-4-2.muwda.mongodb.net',
-	'uat': 'mongodb+srv://uatAdmin:R%21UAT%402022%24@uat-4-2.muwda.mongodb.net',
-}
-
+dev_connection = 'mongodb+srv://sageProdAdmin:NpHb%21Y%3Ah%2ByxE5%3Bb~@dev-4-2.muwda.mongodb.net'
 
 delta_discard_fields = ['questionVersion', 'insuranceLine', 'choiceVersion', 'coverageVersion']
 integer_fields = ['subHeaderPriority', 'row', 'column', 'priority']
@@ -66,8 +55,6 @@ list_fields = ['groupCodes', 'questionIds', 'states', 'excludedStates', 'product
 string_fields = ['subHeaderTitle', 'subHeaderCode', '_id', 'headerId', 'questionNature', 'questionCategory', 'label', 'tooltip', 'parentQuestionId', 'dataType', 'inputType', 'placeHolder', 'elementName', 'validationMessage', 'defaultValue', 'parent', 'path', 'index', 'choiceType', 'choiceUrl']
 
 collection_check_list = [k for k, val in collection_to_update.items() if val]
-environment_check_list = [k for k, val in deploy_environment.items() if val]
-
 
 true = True
 false = False
@@ -306,8 +293,8 @@ class QuestionSchemaGenerator(object):
 				else:
 					print ("Condition Seen: Need to handle this case")
 
-		question_codes = [item.get('questionCode') for item in document.get('products') if item.get('questionCode')]
-		categories = [item.get('carrierQuestionCategory') for item in document.get('products')]
+		# question_codes = [item.get('questionCode') for item in document.get('products') if item.get('questionCode')]
+		# categories = [item.get('carrierQuestionCategory') for item in document.get('products')]
 		# if len(set(categories)) == 1:
 		# 	products = document.get('products')
 		# 	for index, item in enumerate(products):
@@ -768,50 +755,19 @@ class QuestionSchemaGenerator(object):
 		with open(self.defualt_coverage_file, 'w') as fh:
 			fh.write(default_coverages)
 
-
-
-	def BackupCollection(self, collection_name, environment):
-		host_ip = connection_lookup.get(environment)
-		filename = self.backup_file_lookup.get((environment, collection_name))
-		# os.system('mongoexport "{0}" --collection={1} --db=sageDB --out={2} --jsonArray'.format(host_ip, collection_name, filename))
-		# os.system('mongoexport "{0}" --collection={1} --db=phoenixDB --out={2} --jsonArray'.format(host_ip, collection_name, filename))
-		os.system('mongoexport "{0}" --collection={1} --db=DataDB --out={2} --jsonArray'.format(host_ip, collection_name, filename))
-
-	def ImportCollection(self, collection_name, environment, container):
-		host_ip = connection_lookup.get(environment)
-		filename = self.import_file_lookup.get(collection_name).get('complete')
-		db = MongoClient(host_ip)
+	def DeployConfigurations(self, collection_name, container):
+		db = MongoClient(dev_connection)
 		count = 0
 		for doc in container:
 			query = {'_id': doc.get('_id')}
-			result = db.DataDB[collection_name].replace_one(query, doc)
+			result = db.DataDB[collection_name].replace_one(query, doc, upsert=true)
 			count = count + result.modified_count
 		print(f'{count} documents are replaced in {collection_name}')
-		# os.system('mongoimport "{0}" --db=sageDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'.format(host_ip, collection_name, filename))
-		# os.system('mongoimport "{0}" --db=phoenixDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'.format(host_ip, collection_name, filename))
-		# os.system('mongoimport "{0}" --db=DataDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'.format(host_ip, collection_name, filename))
-		# if collection_name == 'md_choices':
-			# db.DataDB[collection_name].update_many({'_id': {'$exists': True}}, container, upsert=True)
-			# os.system('mongoimport "{0}" --db=ratingDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'.format(host_ip, collection_name, filename))
-			# os.system('mongoimport "{0}" --db=phoenixDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'.format(host_ip, collection_name, filename))
-			# os.system('mongoimport "{0}" --db=DataDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'.format(host_ip, collection_name, filename))
-
-
-	def BackupConfigurations(self, environment_check_list, collection_name):
-		for environment in environment_check_list:
-			self.BackupCollection(collection_name, environment)
-
-	def DeployConfigurations(self, environment_check_list, collection_name, container):
-		for environment in environment_check_list:
-			self.ImportCollection(collection_name, environment, container)
-
 
 
 	def JsonDifferenceCalculator(self, master_json, db_json):
 		difference = diff(master_json, db_json, marshal=True)
 		return difference
-
-
 
 
 	def CreateDeltaFile(self, source_file, target_file, changed_document_ids):
@@ -927,12 +883,10 @@ if __name__ == '__main__':
 		qs.CreateCarrierSpecificFilter(filename=in_file, sheet_name=carrier_sheet_name)
 		qs.CreateQuestionDefaults(filename=in_file, sheet_name=carrier_sheet_name)
 		questions = qs.CreateQuestionConfiguration(filename=in_file, sheet_name=question_sheet_name)
-		# qs.BackupConfigurations(environment_check_list, collection_name='md_questions')
 		# qs.ComputeQuestionDeltas(environment_check_list, collection_name='md_questions')
-		qs.DeployConfigurations(environment_check_list, collection_name='md_questions', container=questions)
+		qs.DeployConfigurations(collection_name='md_questions', container=questions)
 
 	if 'md_choices' in collection_check_list:
 		choices = qs.CreateChoiceConfiguration(filename=in_file, sheet_name=choice_sheet_name)
-		# qs.BackupConfigurations(environment_check_list, collection_name='md_choices')
 		# qs.ComputeChoiceDeltas(environment_check_list, collection_name='md_choices')
-		qs.DeployConfigurations(environment_check_list, collection_name='md_choices', container=choices)
+		qs.DeployConfigurations(collection_name='md_choices', container=choices)
