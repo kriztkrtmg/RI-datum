@@ -1,23 +1,14 @@
 #Coverage script for PERSONAL LINE - HOME/AUTO - Scripted by - Christopher Thokar
 import pandas as pd
-import json
-import os
-from datetime import datetime
-from pymongo import MongoClient
 pd.options.mode.chained_assignment = None  # default='warn'
 
 
 ###----------------------START OF MANUAL EDITS---------------------------------------------###
 
-lob = "AUTO"
-file_version = "1.26"
-
-DEPLOY = True
-
-connectionString = 'mongodb+srv://sageProdAdmin:NpHb%21Y%3Ah%2ByxE5%3Bb~@dev-4-2.muwda.mongodb.net'
-client = MongoClient(connectionString)
-db = client.phoenixDB
-collection = db.md_pl_coverage
+# connectionString = 'mongodb+srv://sageProdAdmin:NpHb%21Y%3Ah%2ByxE5%3Bb~@dev-4-2.muwda.mongodb.net'
+# client = MongoClient(connectionString)
+# db = client.phoenixDB
+# collection = db.md_pl_coverage
 
 ###----------------------END OF MANUAL EDITS---------------------------------------------###
 
@@ -25,12 +16,6 @@ ezlynx_common_states = "AL,CT,FL,GA,MD,NC,NJ,NY,OH,PA,SC,TN,TX,VA"
 
 total_states = ['AK', 'AL', 'AR', 'AZ', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA', 'HI', 'IA', 'ID', 'IL', 'IN', 'KS', 'KY', 'LA', 'MA', 'MD', 'ME', 'MI', 'MN', 'MO',
     'MS', 'MT', 'NC', 'ND', 'NE', 'NH', 'NJ', 'NM', 'NV', 'NY', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VA', 'VT', 'WA', 'WI', 'WV', 'WY']
-
-# file_name = "SAGE_MASTER_QUESTION_POOL_PERSONAL_"+lob+"_v"+file_version+".xlsx"
-file_name = [f for f in os.listdir() if f.endswith('.xlsx')][0]
-agencyStandards_df = pd.read_excel(file_name, sheet_name='AgencyStandards', dtype=str)
-coverages_df = pd.read_excel(file_name, sheet_name='Coverages', dtype=str)
-coverages_df['priority'] = [int(d) for d in coverages_df['priority']]
 
 def handleStates(row):
     if row['Remarks'] == "EZLYNX_COMMON":
@@ -40,11 +25,7 @@ def handleStates(row):
     else:
         return row['states']
 
-coverages_df['states'] = coverages_df.apply(handleStates, axis=1)
-coverages_df.drop(columns=['excluded_states','Remarks','Additional Remarks'], inplace=True)
-dataframe_collections = [each_dataframe for elementName, each_dataframe in coverages_df.groupby(by=['elementName'])]
-
-def process_environment():
+def process_environment(agencyStandards_df, dataframe_collections):
     dictionary_list = []
     for each_dataframe in dataframe_collections:
         choice_level_dataframe = [each_choice for elementName, each_choice in each_dataframe.groupby(by=['priority'])]
@@ -118,17 +99,14 @@ def process_environment():
         dictionary_list.append(each_schema)
     return dictionary_list
 
-query = json.dumps(json.dumps({'products':lob})).strip('\"')
-outFile = "md_pl_coverage_dev_backup_"+lob+"_"+datetime.today().strftime('%Y_%m_%d_%H_%M_%S')+".json"
-os.system('mongoexport {} --db=phoenixDB --collection=md_pl_coverage --query="{}" --out="{}" --jsonArray --pretty'.format(connectionString, query ,outFile))
 
-list_schema = process_environment()
-flat_list = [item for sublist in list_schema for item in sublist]
-json_dumps = json.dumps(flat_list, indent=2)
-
-with open('md_pl_coverage_'+lob+'_v'+file_version+'.json', 'w') as writer:
-    writer.write(json_dumps)
-
-if DEPLOY == True:
-    os.system('mongoimport {} --db=phoenixDB --collection=md_pl_coverage --file={} --jsonArray --mode=upsert'.format(connectionString,'md_pl_coverage_'+lob+'_v'+file_version+'.json'))
-    os.system('mongoimport {} --db=sageDB --collection=md_pl_coverage --file={} --jsonArray --mode=upsert'.format(connectionString,'md_pl_coverage_'+lob+'_v'+file_version+'.json'))
+def deploy_coverage(filename, lob):
+    agencyStandards_df = pd.read_excel(filename, sheet_name='AgencyStandards', dtype=str)
+    coverages_df = pd.read_excel(filename, sheet_name='Coverages', dtype=str)
+    coverages_df['priority'] = [int(d) for d in coverages_df['priority']]
+    coverages_df['states'] = coverages_df.apply(handleStates, axis=1)
+    coverages_df.drop(columns=['excluded_states','Remarks','Additional Remarks'], inplace=True)
+    dataframe_collections = [each_dataframe for _, each_dataframe in coverages_df.groupby(by=['elementName'])]
+    list_schema = process_environment(agencyStandards_df, dataframe_collections)
+    flat_list = [item for sublist in list_schema for item in sublist]
+    return flat_list

@@ -2,19 +2,19 @@ import json
 import pandas as pd
 import numpy as np
 import os
-from datetime import datetime
 import re
-from jsondiff import diff
 import string
 import argparse
 from pymongo import MongoClient
 from pymongo import errors
+from coverage import deploy_coverage
 
 #Argument configuration
 parser = argparse.ArgumentParser(description="Personal Line Question/Choices Schema Generator", usage='%(prog)s [options]',)
 parser.add_argument('--lob', '-l', default="AUTO", choices=["AUTO", "HOME"], help='This is the name of lob you want to deploy for Personal Line namely HOME or AUTO (default: %(default)s)S')
 parser.add_argument('--questions', '-q', help='flag indicating md_questions needs to be deployed',action='store_true')
 parser.add_argument('--choices', '-c', help='flag indicating md_choices needs to be deployed', action='store_true')
+parser.add_argument('--coverages', '-co', help='flag indicating md_coverages needs to be deployed', action='store_true')
 args = parser.parse_args()
 
 pd.options.mode.chained_assignment = None
@@ -23,11 +23,7 @@ pd.options.mode.chained_assignment = None
 #########################################################
 ###****-------- Configuration Section ------------****###
 #########################################################
-#versioning will be maintained via git, will be removing code for file versions later on
-FILE_VERSION = "1.25"
-MINOR_VERSION = '.1'
 
-# in_file = 'SAGE_MASTER_QUESTION_POOL_PERSONAL_AUTO_v' + FILE_VERSION + '.xlsx'
 in_file = [f for f in os.listdir() if f.endswith('.xlsx')][0]
 
 question_sheet_name = 'Questions'
@@ -42,7 +38,7 @@ lobs = [args.lob]
 collection_to_update = {
 	'md_questions': args.questions,
 	'md_choices': args.choices,
-	'md_product_coverages': False
+	'md_product_coverages': args.coverages
 }
 
 dev_connection = 'mongodb+srv://sageProdAdmin:NpHb%21Y%3Ah%2ByxE5%3Bb~@dev-4-2.muwda.mongodb.net'
@@ -663,6 +659,8 @@ if __name__ == '__main__':
 			qs.CreateCarrierSpecificFilter(filename=in_file, sheet_name=carrier_sheet_name)
 			qs.CreateQuestionDefaults(filename=in_file, sheet_name=carrier_sheet_name)
 			container = qs.CreateQuestionConfiguration(filename=in_file, sheet_name=question_sheet_name)
-		elif collection_names == 'md_choices':
+		elif collection_name == 'md_choices':
 			container = qs.CreateChoiceConfiguration(filename=in_file, sheet_name=choice_sheet_name)
+		elif collection_name == 'md_product_coverages':
+			container = deploy_coverage(filename=in_file, lob=lobs[0])
 		qs.DeployConfigurations(collection_name=collection_name, container=container)
