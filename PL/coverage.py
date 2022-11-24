@@ -1,4 +1,5 @@
 #Coverage script for PERSONAL LINE - HOME/AUTO - Scripted by - Christopher Thokar
+import sys
 import pandas as pd
 pd.options.mode.chained_assignment = None  # default='warn'
 
@@ -100,13 +101,16 @@ def process_environment(agencyStandards_df, dataframe_collections):
     return dictionary_list
 
 
-def deploy_coverage(filename, lob):
-    agencyStandards_df = pd.read_excel(filename, sheet_name='AgencyStandards', dtype=str)
-    coverages_df = pd.read_excel(filename, sheet_name='Coverages', dtype=str)
-    coverages_df['priority'] = [int(d) for d in coverages_df['priority']]
-    coverages_df['states'] = coverages_df.apply(handleStates, axis=1)
-    coverages_df.drop(columns=['excluded_states','Remarks','Additional Remarks'], inplace=True)
-    dataframe_collections = [each_dataframe for _, each_dataframe in coverages_df.groupby(by=['elementName'])]
-    list_schema = process_environment(agencyStandards_df, dataframe_collections)
-    flat_list = [item for sublist in list_schema for item in sublist]
-    return flat_list
+def deploy_coverage(filename):
+    try:
+        agencyStandards_df = pd.read_excel(filename, sheet_name='AgencyStandards', dtype=str)
+        coverages_df = pd.read_excel(filename, sheet_name='Coverages', dtype=str)
+        coverages_df['priority'] = [int(d) for d in coverages_df['priority']]
+        coverages_df['states'] = coverages_df.apply(handleStates, axis=1)
+        coverages_df.drop(columns=['excluded_states','Remarks','Additional Remarks'], inplace=True)
+        dataframe_collections = [each_dataframe for _, each_dataframe in coverages_df.groupby(by=['elementName'])]
+        list_schema = process_environment(agencyStandards_df, dataframe_collections)
+        flat_list = [item for sublist in list_schema for item in sublist]
+        return flat_list
+    except Exception:
+        raise sys._getframe().f_code.co_name

@@ -3,13 +3,18 @@ import pandas as pd
 import numpy as np
 import os
 import re
+import sys
 import string
 import argparse
+import logging
 from pymongo import MongoClient
-from pymongo import errors
+import pymongo.errors as pyE
 from coverage import deploy_coverage
 
-#Argument configuration
+#########################################################
+###****-------- Argument configuration -----------****###
+#########################################################
+
 parser = argparse.ArgumentParser(description="Personal Line Question/Choices Schema Generator", usage='%(prog)s [options]',)
 parser.add_argument('--lob', '-l', default="AUTO", choices=["AUTO", "HOME"], help='This is the name of lob you want to deploy for Personal Line namely HOME or AUTO (default: %(default)s)S')
 parser.add_argument('--questions', '-q', help='flag indicating md_questions needs to be deployed',action='store_true')
@@ -17,8 +22,19 @@ parser.add_argument('--choices', '-c', help='flag indicating md_choices needs to
 parser.add_argument('--coverages', '-co', help='flag indicating md_coverages needs to be deployed', action='store_true')
 args = parser.parse_args()
 
+#Ignore warning for chained assignment
 pd.options.mode.chained_assignment = None
 
+#########################################################
+###****-------- Configuration Section ------------****###
+#########################################################
+
+logging.basicConfig(stream=sys.stdout,
+					format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+					datefmt='%d-%b-%y %H:%M:%S', 
+					level=logging.INFO)
+logger = logging.getLogger(__name__)
+logger.info('Logger Setup')
 
 #########################################################
 ###****-------- Configuration Section ------------****###
@@ -198,7 +214,7 @@ class QuestionSchemaGenerator(object):
 					document['products'].append(products_copy)
 					final_doc.append(document)
 				else:
-					print ("Condition Seen: Need to handle this case")
+					logger.debug(f"scope={sys._getframe().f_code.co_name} message=New Condition Seen: Need to handle question_id={document['questionId']}")
 
 		# question_codes = [item.get('questionCode') for item in document.get('products') if item.get('questionCode')]
 		# categories = [item.get('carrierQuestionCategory') for item in document.get('products')]
@@ -250,164 +266,172 @@ class QuestionSchemaGenerator(object):
 
 
 	def CreateQuestionDefaults(self, filename=in_file, sheet_name=question_sheet_name):
-		fields_list = ['questionId', 'carrierCode', 'productCode', 'defaultValue']
-		df = pd.read_excel(filename, sheet_name=sheet_name, dtype=str)
-		df = df[~df['defaultValue'].isna()]
-		refined_df = df.reindex(columns=fields_list)
-		uniqueQuestionIds = refined_df['questionId'].unique()
-		for uniqueQuestionId in uniqueQuestionIds:
-			sliced_df = df[df['questionId'] == uniqueQuestionId]
-			products = sliced_df['productCode'].unique().tolist()
-			defaultValues = sliced_df['defaultValue'].unique().tolist()
-			if len(defaultValues) == 1:
-				self.carrier_defaults[uniqueQuestionId] = {'defaultValue':defaultValues[0], 'products':products}
-			else:
-				print ("Same QuestionId {0} has different defaults".format(uniqueQuestionId))
+		try:
+			fields_list = ['questionId', 'carrierCode', 'productCode', 'defaultValue']
+			df = pd.read_excel(filename, sheet_name=sheet_name, dtype=str)
+			df = df[~df['defaultValue'].isna()]
+			refined_df = df.reindex(columns=fields_list)
+			uniqueQuestionIds = refined_df['questionId'].unique()
+			for uniqueQuestionId in uniqueQuestionIds:
+				sliced_df = df[df['questionId'] == uniqueQuestionId]
+				products = sliced_df['productCode'].unique().tolist()
+				defaultValues = sliced_df['defaultValue'].unique().tolist()
+				if len(defaultValues) == 1:
+					self.carrier_defaults[uniqueQuestionId] = {'defaultValue':defaultValues[0], 'products':products}
+				else:
+					logger.warning(f"Same QuestionId {uniqueQuestionId} has different defaults")
+		except Exception:
+			raise sys._getframe().f_code.co_name
 
 
 	def CreateCarrierSpecificFilter(self, filename, sheet_name):
-		df = pd.read_excel(filename, sheet_name=sheet_name, dtype=str)
-		# df.drop('rater', inplace=True, axis=1)
-		uniqueQuestionIds = df['questionId'].unique()
-		for uniqueQuestionId in uniqueQuestionIds:
-			sliced_df = df[df['questionId'] == uniqueQuestionId]
-			"""If we donot have questionCode set it to elementName"""
-			# sliced_df.questionCode.fillna(sliced_df.elementName, inplace=True)
-			products = sliced_df['productCode'].unique()
-			self.product_lookup[uniqueQuestionId] = products.tolist()
-			carrier_filter = self.CreateCarrierFilterJson(sliced_df)
-			self.composite_filter[uniqueQuestionId] = carrier_filter
+		try:
+			df = pd.read_excel(filename, sheet_name=sheet_name, dtype=str)
+			# df.drop('rater', inplace=True, axis=1)
+			uniqueQuestionIds = df['questionId'].unique()
+			for uniqueQuestionId in uniqueQuestionIds:
+				sliced_df = df[df['questionId'] == uniqueQuestionId]
+				"""If we donot have questionCode set it to elementName"""
+				# sliced_df.questionCode.fillna(sliced_df.elementName, inplace=True)
+				products = sliced_df['productCode'].unique()
+				self.product_lookup[uniqueQuestionId] = products.tolist()
+				carrier_filter = self.CreateCarrierFilterJson(sliced_df)
+				self.composite_filter[uniqueQuestionId] = carrier_filter
+		except Exception:
+			raise sys._getframe().f_code.co_name
 
 	def ChangeCase(self, label):
 		label = label.lower()
 		return string.capwords(label)
 
 	def CreateQuestionConfiguration (self, filename, sheet_name):
-		df_questions = pd.read_excel(filename, sheet_name=sheet_name, dtype=str)
-		columns = df_questions.columns
-		"""Create a list based on which processing of nested configs will be easier"""
-		question_cols = [k for k in columns if k.startswith('question-') and k != 'question-carriers']
-		dynamic_cols = [k for k in columns if k.startswith('dynamic-')]
+		try:
+			df_questions = pd.read_excel(filename, sheet_name=sheet_name, dtype=str)
+			columns = df_questions.columns
+			"""Create a list based on which processing of nested configs will be easier"""
+			question_cols = [k for k in columns if k.startswith('question-') and k != 'question-carriers']
+			dynamic_cols = [k for k in columns if k.startswith('dynamic-')]
 
-		attributes_cols = [k for k in columns if k.startswith('attributes-')]
-		dependencies_cols = [k for k in columns if k.startswith('dependencies-')]
-		question_container = list()
+			attributes_cols = [k for k in columns if k.startswith('attributes-')]
+			dependencies_cols = [k for k in columns if k.startswith('dependencies-')]
+			question_container = list()
 
-		df_questions = df_questions[df_questions['Final'].isin(['Yes', 'YES', 'yes'])]
-		df_questions = df_questions[df_questions['question-products'].isin(lobs)]
-		for index, row in df_questions.iterrows():
-			qn_label = None
-			question_document = dict()
-			for field in question_cols:
-				if row[field] and (row[field] is not np.nan):
-					updated_field = field.split('-')[-1]
-					field_value = row[field]						
+			df_questions = df_questions[df_questions['Final'].isin(['Yes', 'YES', 'yes'])]
+			df_questions = df_questions[df_questions['question-products'].isin(lobs)]
+			for index, row in df_questions.iterrows():
+				qn_label = None
+				question_document = dict()
+				for field in question_cols:
+					if row[field] and (row[field] is not np.nan):
+						updated_field = field.split('-')[-1]
+						field_value = row[field]						
 
-					# if updated_field == 'carriers':
-					# 	field_value = self.composite_filter.get(row['question-_id'])
-					# 	if not field_value:
-					# 		print ("Carrier filter not found for questionId={0}".format(row['question-_id']))
-					
-					if updated_field == 'parentQuestionId':
-						updated_field = 'parentQuestionIds'
-						updated_field, field_value = self.EvaluateEachFieldValue(updated_field, field_value)
-					
-					else:
-						updated_field, field_value = self.EvaluateEachFieldValue(updated_field, field_value)
-					
-					question_document[updated_field] = field_value
-					question_document['insuranceLine'] = insuranceLine
-					question_document['status'] = 'CREATED'
-
-			""" Handle the priority for phoenix"""
-			headerPriority = question_document.get('headerPriority')
-			subHeaderPriority = question_document.get('subHeaderPriority')
-			priority = question_document.get('priority')
-			updated_priority = str(headerPriority) + str(subHeaderPriority).zfill(3) + str(priority).zfill(3)
-			question_document['priority'] = int(updated_priority)
-
-			"""Dynamic Fields"""
-			if dynamic:
-				for dynamic_col in dynamic_cols:
-					if row[dynamic_col] and (row[dynamic_col] is not np.nan):
-						updated_field = dynamic_col.split('-')[-1]
-						field_value = row[dynamic_col]
-						updated_field, field_value = self.EvaluateEachFieldValue(updated_field, field_value)
+						# if updated_field == 'carriers':
+						# 	field_value = self.composite_filter.get(row['question-_id'])
+						# 	if not field_value:
+						# 		print ("Carrier filter not found for questionId={0}".format(row['question-_id']))
+						
+						if updated_field == 'parentQuestionId':
+							updated_field = 'parentQuestionIds'
+							updated_field, field_value = self.EvaluateEachFieldValue(updated_field, field_value)
+						
+						else:
+							updated_field, field_value = self.EvaluateEachFieldValue(updated_field, field_value)
+						
 						question_document[updated_field] = field_value
+						question_document['insuranceLine'] = insuranceLine
+						question_document['status'] = 'CREATED'
 
-			
+				""" Handle the priority for phoenix"""
+				headerPriority = question_document.get('headerPriority')
+				subHeaderPriority = question_document.get('subHeaderPriority')
+				priority = question_document.get('priority')
+				updated_priority = str(headerPriority) + str(subHeaderPriority).zfill(3) + str(priority).zfill(3)
+				question_document['priority'] = int(updated_priority)
 
-			if question_document.get('parentQuestionIds'):
-				if len(question_document.get('parentQuestionIds')) == 1:
-					question_document['parentQuestionId'] = question_document.get('parentQuestionIds')[0]
+				"""Dynamic Fields"""
+				if dynamic:
+					for dynamic_col in dynamic_cols:
+						if row[dynamic_col] and (row[dynamic_col] is not np.nan):
+							updated_field = dynamic_col.split('-')[-1]
+							field_value = row[dynamic_col]
+							updated_field, field_value = self.EvaluateEachFieldValue(updated_field, field_value)
+							question_document[updated_field] = field_value
 
-			if question_document.get('questionNature') == 'ADDITIONAL':
-				question_document['products'] = self.product_lookup.get(question_document.get('_id'))
-				carriers = self.composite_filter.get(row['question-_id'])
-				if carriers:
-					question_document['carriers'] = carriers
+				
+
+				if question_document.get('parentQuestionIds'):
+					if len(question_document.get('parentQuestionIds')) == 1:
+						question_document['parentQuestionId'] = question_document.get('parentQuestionIds')[0]
+
+				if question_document.get('questionNature') == 'ADDITIONAL':
+					question_document['products'] = self.product_lookup.get(question_document.get('_id'))
+					carriers = self.composite_filter.get(row['question-_id'])
+					if carriers:
+						question_document['carriers'] = carriers
+					else:
+						logger.warning(f"Carrier Filter Not found for questionId={question_document.get('_id')} whose display={question_document.get('display')}")
 				else:
-					print ("Carrier Filter Not found for questionId={0}".format(question_document.get('_id')))
-			else:
-				field_value = row['question-products']
-				if field_value is not np.nan:
-					products, field_value = self.EvaluateEachFieldValue('products', field_value)
-					question_document['products'] = field_value
+					field_value = row['question-products']
+					if field_value is not np.nan:
+						_, field_value = self.EvaluateEachFieldValue('products', field_value)
+						question_document['products'] = field_value
 
-			if self.carrier_defaults.get(question_document.get('_id')):
-				question_document['defaults'] = self.carrier_defaults.get(question_document.get('_id'))
+				if self.carrier_defaults.get(question_document.get('_id')):
+					question_document['defaults'] = self.carrier_defaults.get(question_document.get('_id'))
 
-			if not question_document.get('index'):
-				if question_document.get('isArray'):
-					question_document['index'] = '0.0'
-				else:
-					question_document['index'] = '0'
+				if not question_document.get('index'):
+					if question_document.get('isArray'):
+						question_document['index'] = '0.0'
+					else:
+						question_document['index'] = '0'
 
-			if qn_label:
-				question_document['label'] = qn_label
+				if qn_label:
+					question_document['label'] = qn_label
 
-			"""Updated Label"""
-			if question_document.get('headerId') == 'SAGE_UNDERWRITING_QUESTIONS_CL':
-				# print (question_document.get('_id'))
-				updated_label = self.ChangeCase(question_document.get('label'))
-				if updated_label:
-					question_document['label'] = updated_label
+				"""Updated Label"""
+				if question_document.get('headerId') == 'SAGE_UNDERWRITING_QUESTIONS_CL':
+					updated_label = self.ChangeCase(question_document.get('label'))
+					if updated_label:
+						question_document['label'] = updated_label
 
-			attributes = dict()
-			for field in attributes_cols:
-				updated_field = field.split('-')[-1]
-				field_value = row[field]
-				if field_value is not np.nan:			
-					updated_field, field_value = self.EvaluateEachFieldValue(updated_field, field_value)
-					attributes[updated_field] = field_value
-			if attributes:
-				question_document['attributes'] = attributes
-			dependencies = dict()
-			for field in dependencies_cols:
-				updated_field = field.split('-')[-1]
-				field_value = row[field]
-				if field_value is not np.nan:			
-					updated_field, field_value = self.EvaluateEachFieldValue(updated_field, field_value)
-					dependencies[updated_field] = field_value
-			if dependencies:
-				question_document['dependencies'] = [dependencies]
+				attributes = dict()
+				for field in attributes_cols:
+					updated_field = field.split('-')[-1]
+					field_value = row[field]
+					if field_value is not np.nan:			
+						updated_field, field_value = self.EvaluateEachFieldValue(updated_field, field_value)
+						attributes[updated_field] = field_value
+				if attributes:
+					question_document['attributes'] = attributes
+				dependencies = dict()
+				for field in dependencies_cols:
+					updated_field = field.split('-')[-1]
+					field_value = row[field]
+					if field_value is not np.nan:			
+						updated_field, field_value = self.EvaluateEachFieldValue(updated_field, field_value)
+						dependencies[updated_field] = field_value
+				if dependencies:
+					question_document['dependencies'] = [dependencies]
 
-			""""Delete some fields for current flow"""
-			remove_fields = ['questionCategory']
-			for field in remove_fields:
-				question_document.pop(field, None)
+				""""Delete some fields for current flow"""
+				remove_fields = ['questionCategory']
+				for field in remove_fields:
+					question_document.pop(field, None)
 
 
-			"""No Inner form inputs configs in Static - PL Side"""
-			if not dynamic:
-				if question_document.get('parentQuestionId'):
-					if not question_document.get('propagationCondition'):
-						question_document.pop('parentQuestionIds')
-						question_document.pop('parentQuestionId')
+				"""No Inner form inputs configs in Static - PL Side"""
+				if not dynamic:
+					if question_document.get('parentQuestionId'):
+						if not question_document.get('propagationCondition'):
+							question_document.pop('parentQuestionIds')
+							question_document.pop('parentQuestionId')
 
 
-			question_container.append(question_document.copy())
-		return question_container
+				question_container.append(question_document.copy())
+			return question_container
+		except Exception:
+			raise sys._getframe().f_code.co_name
 
 	def CleanKeyValuePair(self, my_dict):
 		clean_dict = {}
@@ -513,19 +537,22 @@ class QuestionSchemaGenerator(object):
 
 
 	def CreateChoiceConfiguration(self, filename, sheet_name):
-		df_choices = pd.read_excel(filename, sheet_name=sheet_name, dtype=str)
-		# df_choices = df_choices[df_choices['display'].isin([True, 'TRUE', 'True'])]
-		df_choices = df_choices[df_choices['productCode'].isin(lobs)]
-		df_choices = df_choices[df_choices['Verified'].isin([True, 'TRUE', 'True', 'Yes', 'YES'])]
-		uniqueQuestionIds = df_choices['questionId'].unique()
-		choice_container = list()
-		for uniqueQuestionId in uniqueQuestionIds:
-			"""Testing of Choices"""
-			sliced_df = df_choices[df_choices['questionId'] == uniqueQuestionId]
-			choice_documents = self.CreateChoiceJson(sliced_df)
-			choice_container += choice_documents
+		try:
+			df_choices = pd.read_excel(filename, sheet_name=sheet_name, dtype=str)
+			# df_choices = df_choices[df_choices['display'].isin([True, 'TRUE', 'True'])]
+			df_choices = df_choices[df_choices['productCode'].isin(lobs)]
+			df_choices = df_choices[df_choices['Verified'].isin([True, 'TRUE', 'True', 'Yes', 'YES'])]
+			uniqueQuestionIds = df_choices['questionId'].unique()
+			choice_container = list()
+			for uniqueQuestionId in uniqueQuestionIds:
+				"""Testing of Choices"""
+				sliced_df = df_choices[df_choices['questionId'] == uniqueQuestionId]
+				choice_documents = self.CreateChoiceJson(sliced_df)
+				choice_container += choice_documents
 
-		return choice_container
+			return choice_container
+		except Exception:
+			raise sys._getframe().f_code.co_name
 
 	def CleanAndCombineCoverageDocuments(self, json_data):
 		json_data = eval(json_data)
@@ -642,25 +669,35 @@ class QuestionSchemaGenerator(object):
 		return default_coverages
 
 	def DeployConfigurations(self, collection_name, container):
-		db = MongoClient(dev_connection)
-		count = 0
-		for doc in container:
-			query = {'_id': doc.get('_id')}
-			result = db.DataDB[collection_name].replace_one(query, doc, upsert=true)
-			count = count + result.modified_count
-		print(f'{count} documents are replaced in {collection_name}')
+		try:
+			db = MongoClient(dev_connection)
+			count = 0
+			for doc in container:
+				query = {'_id': doc.get('_id')}
+				try:
+					result = db.DataDB[collection_name].replace_one(query, doc, upsert=true)
+				except pyE.ServerSelectionTimeoutError as e:
+					logger.error(f"PyMongo cannot connect to any server: {pyE.ServerSelectionTimeoutError}")
+					exit(0)
+				count = count + result.modified_count
+		except Exception:
+			raise f"Error when performing mongo operation in {collection_name}. See Below for detailed information"
+		else:
+			logger.info(f'{count} documents are replaced in {collection_name}')
 
 if __name__ == '__main__':
 	qs = QuestionSchemaGenerator()
-	collection_names = [collection_name for collection_name, _ in collection_check_list.items() if _]
 	container = []
-	for collection_name in collection_names:
-		if collection_name == 'md_questions':
-			qs.CreateCarrierSpecificFilter(filename=in_file, sheet_name=carrier_sheet_name)
-			qs.CreateQuestionDefaults(filename=in_file, sheet_name=carrier_sheet_name)
-			container = qs.CreateQuestionConfiguration(filename=in_file, sheet_name=question_sheet_name)
-		elif collection_name == 'md_choices':
-			container = qs.CreateChoiceConfiguration(filename=in_file, sheet_name=choice_sheet_name)
-		elif collection_name == 'md_product_coverages':
-			container = deploy_coverage(filename=in_file, lob=lobs[0])
-		qs.DeployConfigurations(collection_name=collection_name, container=container)
+	try:
+		for collection_name in collection_check_list:
+			if collection_name == 'md_questions':
+				qs.CreateCarrierSpecificFilter(filename=in_file, sheet_name=carrier_sheet_name)
+				qs.CreateQuestionDefaults(filename=in_file, sheet_name=carrier_sheet_name)
+				container = qs.CreateQuestionConfiguration(filename=in_file, sheet_name=question_sheet_name)
+			elif collection_name == 'md_choices':
+				container = qs.CreateChoiceConfiguration(filename=in_file, sheet_name=choice_sheet_name)
+			elif collection_name == 'md_product_coverages':
+				container = deploy_coverage(filename=in_file)
+			qs.DeployConfigurations(collection_name=collection_name, container=container)
+	except Exception as E:
+		logging.exception(f'Error={E}')
