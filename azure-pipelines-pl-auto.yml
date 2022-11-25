@@ -39,9 +39,8 @@ steps:
 - task: S3Upload@1
   inputs:
     awsCredentials: 'AWS-DEV'
-    regionName: 'ap-south-1'
-    bucketName: 'sage-dev-artifacts'
-    sourceFolder: ''
+    regionName: 'us-east-1'
+    bucketName: 'sage-uat-artifacts'
     globExpressions: '*.zip'
     targetFolder: 'datum'
     logRequest: true
