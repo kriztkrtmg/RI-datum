@@ -1,6 +1,7 @@
 #Coverage script for PERSONAL LINE - HOME/AUTO - Scripted by - Christopher Thokar
 import sys
 import pandas as pd
+import pl_schema_generator as pl
 pd.options.mode.chained_assignment = None  # default='warn'
 
 
@@ -111,6 +112,8 @@ def deploy_coverage(filename):
         dataframe_collections = [each_dataframe for _, each_dataframe in coverages_df.groupby(by=['elementName'])]
         list_schema = process_environment(agencyStandards_df, dataframe_collections)
         flat_list = [item for sublist in list_schema for item in sublist]
+    except pl.SGException:
+        raise pl.SGException(scope=sys._getframe().f_code.co_name)
+    else:
+        pl.logger.info('Coverage Configuration Created')
         return flat_list
-    except Exception:
-        raise sys._getframe().f_code.co_name

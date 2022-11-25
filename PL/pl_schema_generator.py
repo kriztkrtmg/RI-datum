@@ -7,23 +7,28 @@ import sys
 import string
 import argparse
 import logging
+import subprocess
+import tempfile
 from pymongo import MongoClient
 import pymongo.errors as pyE
-from coverage import deploy_coverage
+import coverage
 
 #########################################################
 ###****------ Exception CLass Defination ---------****###
 #########################################################
+
 class SGException(Exception):
     '''Raise if anything is wrong '''
+
     def __init__(self, message, scope, *args):
         self.message = message
-        self.scope = scope         
-        super(SGException, self).__init__(message, scope, *args) 
+        self.scope = scope
+        super(SGException, self).__init__(message, scope, *args)
 
 #########################################################
 ###****-------- Argument configuration -----------****###
 #########################################################
+
 
 parser = argparse.ArgumentParser(
     description="Personal Line Question/Choices Schema Generator", usage='%(prog)s [options]',)
@@ -41,7 +46,7 @@ args = parser.parse_args()
 pd.options.mode.chained_assignment = None
 
 #########################################################
-###****-------- Configuration Section ------------****###
+###****-------- Logger Configuration -------------****###
 #########################################################
 
 logging.basicConfig(stream=sys.stdout,
@@ -49,11 +54,12 @@ logging.basicConfig(stream=sys.stdout,
                     datefmt='%d-%b-%y %H:%M:%S',
                     level=logging.INFO)
 logger = logging.getLogger(__name__)
-logger.info('Logger Setup')
+logger.info('Logger Setup Completed')
 
 #########################################################
 ###****-------- Configuration Section ------------****###
 #########################################################
+
 script_path = os.path.dirname(os.path.realpath(__file__))
 file_name = [f for f in os.listdir(script_path) if f.endswith('.xlsx')][0]
 in_file = os.path.join(script_path, file_name)
@@ -311,10 +317,13 @@ class QuestionSchemaGenerator(object):
                     logger.warning(
                         f"Same QuestionId {uniqueQuestionId} has different defaults")
         except SGException:
-            raise SGException(scope=sys._getframe().f_code.co_name) 
+            raise SGException(scope=sys._getframe().f_code.co_name)
+        else:
+            logger.info('Question Defaults Created')
 
     def CreateCarrierSpecificFilter(self, filename, sheet_name):
         try:
+
             df = pd.read_excel(filename, sheet_name=sheet_name, dtype=str)
             # df.drop('rater', inplace=True, axis=1)
             uniqueQuestionIds = df['questionId'].unique()
@@ -328,6 +337,8 @@ class QuestionSchemaGenerator(object):
                 self.composite_filter[uniqueQuestionId] = carrier_filter
         except SGException:
             raise SGException(scope=sys._getframe().f_code.co_name)
+        else:
+            logger.info('Carrier Specific Filter Created')
 
     def ChangeCase(self, label):
         label = label.lower()
@@ -411,7 +422,7 @@ class QuestionSchemaGenerator(object):
                     else:
                         logger.warning(
                             f"Carrier Filter Not found for questionId={question_document.get('_id')} \
-								whose display={question_document.get('display')}")
+whose display={question_document.get('display')}")
                 else:
                     field_value = row['question-products']
                     if field_value is not np.nan:
@@ -473,9 +484,11 @@ class QuestionSchemaGenerator(object):
                             question_document.pop('parentQuestionId')
 
                 question_container.append(question_document.copy())
-            return question_container
         except SGException:
             raise SGException(scope=sys._getframe().f_code.co_name)
+        else:
+            logger.info('Question Configuration Created')
+            return question_container
 
     def CleanKeyValuePair(self, my_dict):
         clean_dict = {}
@@ -607,10 +620,11 @@ class QuestionSchemaGenerator(object):
                                        == uniqueQuestionId]
                 choice_documents = self.CreateChoiceJson(sliced_df)
                 choice_container += choice_documents
-
-            return choice_container
         except SGException:
             raise SGException(scope=sys._getframe().f_code.co_name)
+        else:
+            logger.info('Choice Configuration Created')
+            return choice_container
 
     def CleanAndCombineCoverageDocuments(self, json_data):
         json_data = eval(json_data)
@@ -664,8 +678,9 @@ class QuestionSchemaGenerator(object):
 
     def CreateCoverageJson(self, sliced_df):
         combined_df = sliced_df.assign(carriers=lambda r: list(
-            r[['products', 'carrierId', 'excludedStates', 'states', 'industries', 'excludedIndustries']]
-			.to_dict(orient='records')))
+            r[['products', 'carrierId', 'excludedStates',
+                'states', 'industries', 'excludedIndustries']]
+            .to_dict(orient='records')))
         combined_df = combined_df.assign(coverages=lambda r: list(
             r[['coverageName', 'coverageCategory']].to_dict(orient='records')))
         combined_df = combined_df.assign(coveragesSet=lambda r: list(
@@ -734,28 +749,40 @@ class QuestionSchemaGenerator(object):
 
     def DeployConfigurations(self, collection_name, container):
         try:
-            db = MongoClient(dev_connection)
-            count = 0
-            for doc in container:
-                query = {'_id': doc.get('_id')}
-                try:
-                    result = db.DataDB[collection_name].replace_one(
-                        query, doc, upsert=true)
-                except pyE.ServerSelectionTimeoutError as e:
-                    logger.error(
-                        f"PyMongo cannot connect to any server: {pyE.ServerSelectionTimeoutError}")
-                    exit(0)
-                count = count + result.modified_count
+            logger.info("Pushing changes to Dev Environment")
+            # tmp_json = tempfile.NamedTemporaryFile(mode='w+t', suffix='.json', delete=False)
+            with tempfile.NamedTemporaryFile(mode='w+t', suffix='.json') as tmp_json:
+                json.dump(container, tmp_json)
+                # p = subprocess.Popen()
         except SGException:
-            raise SGException(message=f"Error when performing mongo operation in {collection_name}. \
-                See Below for detailed information", scope=sys._getframe().f_code.co_name)
-        else:
-            logger.info(f'{count} documents are replaced in {collection_name}')
+            raise SGException(message=f"Error when performing mongo import operation for {collection_name}.",
+                              scope=sys._getframe().f_code.co_name)
 
+#'mongoimport "{0}" --db=sageDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'
+#########################################################
+###****------ Functions outside of class ------****###
+#########################################################
+
+def check_mongo(connection, maxServerSelDelay):
+    try:
+        db = MongoClient(
+            connection, serverSelectionTimeoutMS=maxServerSelDelay)
+        db.server_info()
+    except pyE.ServerSelectionTimeoutError as E:
+        logger.error(f'PyMongo cannot connect to any server: {E._message}')
+        exit(0)
+    else:
+        logger.info(f'Mongo Server Status: Ready to acccept Deployment')
+
+def create_temp_json():
+    pass
 
 if __name__ == '__main__':
+    check_mongo(connection=dev_connection, maxServerSelDelay=1000)
     qs = QuestionSchemaGenerator()
     container = []
+    logger.info(
+        f'Transforming Data for Deploying {collection_check_list} for {args.lob}')
     try:
         for collection_name in collection_check_list:
             if collection_name == 'md_questions':
@@ -769,8 +796,10 @@ if __name__ == '__main__':
                 container = qs.CreateChoiceConfiguration(
                     filename=in_file, sheet_name=choice_sheet_name)
             elif collection_name == 'md_product_coverages':
-                container = deploy_coverage(filename=in_file)
+                container = coverage.deploy_coverage(filename=in_file)
             qs.DeployConfigurations(
                 collection_name=collection_name, container=container)
     except SGException as E:
-        logging.exception(f'Error={E}')
+        logging.error(f'Error={E}')
+    else:
+        logger.info('Deployment is completed')
