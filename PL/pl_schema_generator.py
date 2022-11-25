@@ -12,6 +12,16 @@ import pymongo.errors as pyE
 from coverage import deploy_coverage
 
 #########################################################
+###****------ Exception CLass Defination ---------****###
+#########################################################
+class SGException(Exception):
+    '''Raise if anything is wrong '''
+    def __init__(self, message, scope, *args):
+        self.message = message
+        self.scope = scope         
+        super(SGException, self).__init__(message, scope, *args) 
+
+#########################################################
 ###****-------- Argument configuration -----------****###
 #########################################################
 
@@ -44,8 +54,9 @@ logger.info('Logger Setup')
 #########################################################
 ###****-------- Configuration Section ------------****###
 #########################################################
-
-in_file = [f for f in os.listdir() if f.endswith('.xlsx')][0]
+script_path = os.path.dirname(os.path.realpath(__file__))
+file_name = [f for f in os.listdir(script_path) if f.endswith('.xlsx')][0]
+in_file = os.path.join(script_path, file_name)
 
 question_sheet_name = 'Questions'
 carrier_sheet_name = 'carrierSpecificFilter'
@@ -299,8 +310,8 @@ class QuestionSchemaGenerator(object):
                 else:
                     logger.warning(
                         f"Same QuestionId {uniqueQuestionId} has different defaults")
-        except Exception:
-            raise sys._getframe().f_code.co_name
+        except SGException:
+            raise SGException(scope=sys._getframe().f_code.co_name) 
 
     def CreateCarrierSpecificFilter(self, filename, sheet_name):
         try:
@@ -315,8 +326,8 @@ class QuestionSchemaGenerator(object):
                 self.product_lookup[uniqueQuestionId] = products.tolist()
                 carrier_filter = self.CreateCarrierFilterJson(sliced_df)
                 self.composite_filter[uniqueQuestionId] = carrier_filter
-        except Exception:
-            raise sys._getframe().f_code.co_name
+        except SGException:
+            raise SGException(scope=sys._getframe().f_code.co_name)
 
     def ChangeCase(self, label):
         label = label.lower()
@@ -463,8 +474,8 @@ class QuestionSchemaGenerator(object):
 
                 question_container.append(question_document.copy())
             return question_container
-        except Exception:
-            raise sys._getframe().f_code.co_name
+        except SGException:
+            raise SGException(scope=sys._getframe().f_code.co_name)
 
     def CleanKeyValuePair(self, my_dict):
         clean_dict = {}
@@ -598,8 +609,8 @@ class QuestionSchemaGenerator(object):
                 choice_container += choice_documents
 
             return choice_container
-        except Exception:
-            raise sys._getframe().f_code.co_name
+        except SGException:
+            raise SGException(scope=sys._getframe().f_code.co_name)
 
     def CleanAndCombineCoverageDocuments(self, json_data):
         json_data = eval(json_data)
@@ -735,8 +746,9 @@ class QuestionSchemaGenerator(object):
                         f"PyMongo cannot connect to any server: {pyE.ServerSelectionTimeoutError}")
                     exit(0)
                 count = count + result.modified_count
-        except Exception:
-            raise f"Error when performing mongo operation in {collection_name}. See Below for detailed information"
+        except SGException:
+            raise SGException(message=f"Error when performing mongo operation in {collection_name}. \
+                See Below for detailed information", scope=sys._getframe().f_code.co_name)
         else:
             logger.info(f'{count} documents are replaced in {collection_name}')
 
@@ -760,5 +772,5 @@ if __name__ == '__main__':
                 container = deploy_coverage(filename=in_file)
             qs.DeployConfigurations(
                 collection_name=collection_name, container=container)
-    except Exception as E:
+    except SGException as E:
         logging.exception(f'Error={E}')
