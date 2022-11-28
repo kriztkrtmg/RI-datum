@@ -31,6 +31,7 @@ steps:
       cp -rf project-datum/scripts/deploy_pl_auto.sh datum/scripts/deploy.sh
       cp -rf project-datum/scripts/permission.sh datum/scripts/
       cp -rf project-datum/scripts/install*.sh datum/scripts/
+      cp -rf project-datum/appspec.yml datum/
 - task: ArchiveFiles@2
   displayName: 'Archive Files'
   inputs:

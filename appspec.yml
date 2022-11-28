@@ -3,6 +3,7 @@ os: linux
 files:
   - source: /
     destination: /home/ubuntu/
+file_exists_behaviour: OVERWRITE
 permissions:
   - object: /home/ubuntu/
     pattern: "*.py"
