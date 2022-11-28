@@ -24,6 +24,7 @@ steps:
     script: |
       echo "Copying Required files"
       mkdir datum/
+      mkdir datum/scripts/
       cp -rf project-datum/PL/pl_schema_generator.py datum/
       cp -rf project-datum/PL/coverage.py datum/
       cp -rf DataSOT/PL_AUTO/*.xlsx datum/
