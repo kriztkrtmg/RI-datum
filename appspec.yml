@@ -3,7 +3,7 @@ os: linux
 files:
   - source: /pl_schema_generator.py
     destination: /home/ubuntu/datum/
-  - source: /scritps/requirements.txt
+  - source: /requirements.txt
     destination: /home/ubuntu/datum/
 file_exists_behaviour: OVERWRITE
 permissions:
