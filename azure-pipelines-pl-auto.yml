@@ -33,21 +33,22 @@ steps:
       cp -rf project-datum/scripts/permission.sh datum/scripts/
       cp -rf project-datum/scripts/install*.sh datum/scripts/
       cp -rf project-datum/appspec.yml datum/
+      ls -R | grep ":$" | sed -e 's/:$//' -e 's/[^-][^\/]*\//--/g' -e 's/^/   /' -e 's/-/|/'
       echo "Files ready for zipping"
-- task: ArchiveFiles@2
-  displayName: 'Archive Files'
-  inputs:
-    rootFolderOrFile: 'datum/'
-    includeRootFolder: false
-    archiveType: 'zip'
-    archiveFile: 'datum.zip'
-    replaceExistingArchive: true
-- task: S3Upload@1
-  inputs:
-    awsCredentials: 'AWS-DEV'
-    regionName: 'us-east-1'
-    bucketName: 'sage-uat-artifacts'
-    globExpressions: '*.zip'
-    targetFolder: 'datum'
-    logRequest: true
-    logResponse: true
+# - task: ArchiveFiles@2
+#   displayName: 'Archive Files'
+#   inputs:
+#     rootFolderOrFile: 'datum/'
+#     includeRootFolder: false
+#     archiveType: 'zip'
+#     archiveFile: 'datum.zip'
+#     replaceExistingArchive: true
+# - task: S3Upload@1
+#   inputs:
+#     awsCredentials: 'AWS-DEV'
+#     regionName: 'us-east-1'
+#     bucketName: 'sage-uat-artifacts'
+#     globExpressions: '*.zip'
+#     targetFolder: 'datum'
+#     logRequest: true
+#     logResponse: true
