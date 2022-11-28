@@ -1,0 +1,29 @@
+version: 0.0
+os: linux
+files:
+  - source: /
+    destination: /home/ubuntu/
+permissions:
+  - object: /home/ubuntu/
+    pattern: "*.py"
+    owner: ubuntu
+    mode: 744
+    type:
+      - file
+  - object: /home/ubuntu/
+    pattern: "*.xlsx"
+    owner: ubuntu
+    mode: 644
+    type:
+      - file
+hooks:
+  BeforeInstall:
+    - location: /scripts/permission.sh
+      timeout: 300
+    - location: /scripts/install_dependencies.sh
+      timeout: 300
+      runas: ubuntu
+  AfterInstall:
+    - location: /scripts/deploy.sh
+      timeout: 300
+      runas: ubuntu
