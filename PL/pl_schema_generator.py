@@ -80,6 +80,7 @@ collection_to_update = {
 }
 
 dev_connection = 'mongodb+srv://sageProdAdmin:NpHb%21Y%3Ah%2ByxE5%3Bb~@dev-4-2.muwda.mongodb.net'
+#dev_connection = 'mongodb://localhost:27017/'
 
 delta_discard_fields = ['insuranceLine']
 integer_fields = ['subHeaderPriority', 'row', 'column', 'priority']
