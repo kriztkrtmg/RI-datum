@@ -7,4 +7,4 @@ sudo find /opt/codedeploy-agent/deployment-root/ -type f -name *install*.sh -exe
 sudo find /opt/codedeploy-agent/deployment-root/ -type f -name *deploy*.sh -exec chmod 755 {} \;
 sudo find /opt/codedeploy-agent/deployment-root/ -type f -name *.py -exec chmod 755 {} \;
 sudo chown -R ubuntu:ubuntu /home/ubuntu/datum/
-sudo chmod 755 /home/ubuntu/datum
+sudo chmod 755 -R /home/ubuntu/datum
