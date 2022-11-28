@@ -14,6 +14,6 @@ echo "Installing Python Dependencies..."
 while read package
 do
     package_exist $package
-done < requirements.txt
+done < ./requirements.txt
 
 echo "Python Dependencies are Installed"
