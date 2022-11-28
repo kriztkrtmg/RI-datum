@@ -1,20 +1,17 @@
 version: 0.0
 os: linux
 files:
-  - source: /
-    destination: /home/ubuntu/
+  files:
+  - source: /pl_schema_generator.py
+    destination: /home/ubuntu/datum/
+  - source: /scritps/requirements.txt
+    destination: /home/ubuntu/datum/
 file_exists_behaviour: OVERWRITE
 permissions:
-  - object: /home/ubuntu/
-    pattern: "*.py"
+  - object: /home/ubuntu/datum/
+    pattern: "**"
     owner: ubuntu
-    mode: 744
-    type:
-      - file
-  - object: /home/ubuntu/
-    pattern: "*.xlsx"
-    owner: ubuntu
-    mode: 644
+    mode: 755
     type:
       - file
 hooks:
