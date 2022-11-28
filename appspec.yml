@@ -1,7 +1,6 @@
 version: 0.0
 os: linux
 files:
-  files:
   - source: /pl_schema_generator.py
     destination: /home/ubuntu/datum/
   - source: /scritps/requirements.txt
