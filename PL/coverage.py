@@ -78,7 +78,8 @@ def process_environment(agencyStandards_df, dataframe_collections):
         get_agencyStandard = agencyStandards_df[agencyStandards_df['elementName'].isin(each_elementName_df['elementName'])]
 
         if get_agencyStandard.empty:
-            print("AGENCY STANDARD NOT FOUND FOR ELEMENT NAME", each_elementName_df['elementName'].values)
+            elementName = each_elementName_df['elementName'].values
+            pl.logger.warn(f"AGENCY STANDARD NOT FOUND FOR ELEMENT NAME {elementName}")
         else:
             agency_df = get_agencyStandard[['states', 'value']]
             for index, row in agency_df.iterrows():

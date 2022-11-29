@@ -18,6 +18,7 @@ import coverage
 ###****------ Exception CLass Defination ---------****###
 #########################################################
 
+
 class SGException(Exception):
     '''Raise if anything is wrong '''
 
@@ -83,7 +84,7 @@ collection_to_update = {
 
 dev_connection = 'mongodb://rgdadmin:07frSJ47F6WOn8UV@localhost:27017'
 # dev_connection = 'mongodb+srv://sageProdAdmin:NpHb%21Y%3Ah%2ByxE5%3Bb~@dev-4-2.muwda.mongodb.net'
-db = 'DataDB' 
+db = 'DataDB'
 
 delta_discard_fields = ['insuranceLine']
 integer_fields = ['subHeaderPriority', 'row', 'column', 'priority']
@@ -753,27 +754,28 @@ whose display={question_document.get('display')}")
 
     def DeployConfigurations(self, collection_name, container):
         try:
-            logger.info("Pushing changes to Dev Environment")
-            json_file_path = os.path.join(script_path, collection_name + '.json')
+            logger.info(
+                f"Pushing changes to Dev Environment for {collection_name}")
+            json_file_path = os.path.join(
+                script_path, collection_name + '.json')
             with open(json_file_path, 'w') as tmp_json:
                 json.dump(container, tmp_json)
-            p = subprocess.run(['mongoimport', dev_connection, f'--db={db}', f'--collection={collection_name}',
-            '--type=json', '--mode=upsert', f'--file={json_file_path}', '--jsonArray'], capture_output=true, text=true)
+            p = subprocess.run(['mongoimport', f'--uri={dev_connection}', '--authenticationDatabase=admin',
+                                f'--db={db}', f'--collection={collection_name}', '--type=json', '--mode=upsert',
+                                f'--file={json_file_path}', '--jsonArray'], capture_output=true, text=true)
             if p.stdout:
                 logger.info(p.stdout)
-            else:
+            if p.stderr:
                 logger.info(p.stderr)
         except SGException:
             raise SGException(message=f"Error when performing mongo import operation for {collection_name}.",
                               scope=sys._getframe().f_code.co_name)
         finally:
-            pass
-            # os.remove(json_file_path)
+            os.remove(json_file_path)
 
 
-#'mongoimport "{0}" --db=sageDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'
 #########################################################
-###****------ Functions outside of class ------****###
+###****------- Functions outside of class --------****###
 #########################################################
 
 def check_mongo(connection, maxServerSelDelay):
@@ -786,11 +788,14 @@ def check_mongo(connection, maxServerSelDelay):
         exit(0)
     except Exception as e:
         logger.error(f'PyMongo cannot connect to any server: {e}')
+        exit(0)
     else:
         logger.info(f'Mongo Server Status: Ready to acccept Deployment')
 
+
 def create_temp_json():
     pass
+
 
 if __name__ == '__main__':
     check_mongo(connection=dev_connection, maxServerSelDelay=1000)
