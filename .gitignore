@@ -142,3 +142,6 @@ cython_debug/
 
 #VScode file
 .vscode
+
+# JSON File
+*.json
