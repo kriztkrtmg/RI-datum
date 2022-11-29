@@ -1,13 +1,7 @@
 version: 0.0
 os: linux
 files:
-  - source: /pl_schema_generator.py
-    destination: /home/ubuntu/datum/
-  - source: /coverage.py
-    destination: /home/ubuntu/datum/
-  - source: /requirements.txt
-    destination: /home/ubuntu/datum/
-  - source: /infile.xlsx
+  - source: /
     destination: /home/ubuntu/datum/
 file_exists_behaviour: OVERWRITE
 permissions:
