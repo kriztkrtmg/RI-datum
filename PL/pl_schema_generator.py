@@ -754,12 +754,11 @@ whose display={question_document.get('display')}")
     def DeployConfigurations(self, collection_name, container):
         try:
             logger.info("Pushing changes to Dev Environment")
-            json_file_name = collection_name + '.json'
-            os.chmod(json_file_name, 0o777)
-            with open(json_file_name, 'w') as tmp_json:
+            json_file_path = os.path.join(script_path, collection_name + '.json')
+            with open(json_file_path, 'w') as tmp_json:
                 json.dump(container, tmp_json)
             p = subprocess.run(['mongoimport', dev_connection, f'--db={db}', f'--collection={collection_name}',
-            '--type=json', '--mode=upsert', f'--file={json_file_name}', '--jsonArray'], capture_output=true, text=true)
+            '--type=json', '--mode=upsert', f'--file={json_file_path}', '--jsonArray'], capture_output=true, text=true)
             if p.stdout:
                 logger.info(p.stdout)
             else:
@@ -768,7 +767,7 @@ whose display={question_document.get('display')}")
             raise SGException(message=f"Error when performing mongo import operation for {collection_name}.",
                               scope=sys._getframe().f_code.co_name)
         finally:
-            [os.remove(file) for file in os.listdir() if file.endswith('.json')]
+            [os.remove(file) for file in os.listdir(script_path) if file.endswith('.json')]
 
 #'mongoimport "{0}" --db=sageDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'
 #########################################################
