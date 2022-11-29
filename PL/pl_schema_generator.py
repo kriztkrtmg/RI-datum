@@ -755,6 +755,7 @@ whose display={question_document.get('display')}")
         try:
             logger.info("Pushing changes to Dev Environment")
             json_file_name = collection_name + '.json'
+            os.chmod(json_file_name, 0o777)
             with open(json_file_name, 'w') as tmp_json:
                 json.dump(container, tmp_json)
             p = subprocess.run(['mongoimport', dev_connection, f'--db={db}', f'--collection={collection_name}',
