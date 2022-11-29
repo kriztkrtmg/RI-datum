@@ -9,6 +9,7 @@ import argparse
 import logging
 import subprocess
 import tempfile
+import urllib.parse
 from pymongo import MongoClient
 import pymongo.errors as pyE
 import coverage
@@ -20,9 +21,10 @@ import coverage
 class SGException(Exception):
     '''Raise if anything is wrong '''
 
-    def __init__(self, message, scope, *args):
+    def __init__(self, message, scope, error=Exception, *args):
         self.message = message
         self.scope = scope
+        self.error = error
         super(SGException, self).__init__(message, scope, *args)
 
 #########################################################
@@ -79,8 +81,9 @@ collection_to_update = {
     'md_product_coverages': args.coverages
 }
 
-dev_connection = 'mongodb+srv://sageProdAdmin:NpHb%21Y%3Ah%2ByxE5%3Bb~@dev-4-2.muwda.mongodb.net'
-#dev_connection = 'mongodb://localhost:27017/'
+dev_connection = 'mongodb://rgdadmin:07frSJ47F6WOn8UV@localhost:27017'
+# dev_connection = 'mongodb+srv://sageProdAdmin:NpHb%21Y%3Ah%2ByxE5%3Bb~@dev-4-2.muwda.mongodb.net'
+db = 'DataDB' 
 
 delta_discard_fields = ['insuranceLine']
 integer_fields = ['subHeaderPriority', 'row', 'column', 'priority']
@@ -751,13 +754,20 @@ whose display={question_document.get('display')}")
     def DeployConfigurations(self, collection_name, container):
         try:
             logger.info("Pushing changes to Dev Environment")
-            # tmp_json = tempfile.NamedTemporaryFile(mode='w+t', suffix='.json', delete=False)
-            with tempfile.NamedTemporaryFile(mode='w+t', suffix='.json') as tmp_json:
+            json_file_name = collection_name + '.json'
+            with open(json_file_name, 'w') as tmp_json:
                 json.dump(container, tmp_json)
-                # p = subprocess.Popen()
+            p = subprocess.run(['mongoimport', dev_connection, f'--db={db}', f'--collection={collection_name}',
+            '--type=json', '--mode=upsert', f'--file={json_file_name}', '--jsonArray'], capture_output=true, text=true)
+            if p.stdout:
+                logger.info(p.stdout)
+            else:
+                logger.info(p.stderr)
         except SGException:
             raise SGException(message=f"Error when performing mongo import operation for {collection_name}.",
                               scope=sys._getframe().f_code.co_name)
+        finally:
+            [os.remove(file) for file in os.listdir() if file.endswith('.json')]
 
 #'mongoimport "{0}" --db=sageDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'
 #########################################################
@@ -769,7 +779,7 @@ def check_mongo(connection, maxServerSelDelay):
         db = MongoClient(
             connection, serverSelectionTimeoutMS=maxServerSelDelay)
         db.server_info()
-    except pyE.ServerSelectionTimeoutError as E:
+    except (pyE.ServerSelectionTimeoutError, pyE.OperationFailure) as E:
         logger.error(f'PyMongo cannot connect to any server: {E._message}')
         exit(0)
     else:
