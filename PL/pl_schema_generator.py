@@ -767,7 +767,9 @@ whose display={question_document.get('display')}")
             raise SGException(message=f"Error when performing mongo import operation for {collection_name}.",
                               scope=sys._getframe().f_code.co_name)
         finally:
-            [os.remove(file) for file in os.listdir(script_path) if file.endswith('.json')]
+            pass
+            # os.remove(json_file_path)
+
 
 #'mongoimport "{0}" --db=sageDB --collection={1} --type=json --mode=upsert --file={2} --jsonArray'
 #########################################################
@@ -779,9 +781,11 @@ def check_mongo(connection, maxServerSelDelay):
         db = MongoClient(
             connection, serverSelectionTimeoutMS=maxServerSelDelay)
         db.server_info()
-    except (pyE.ServerSelectionTimeoutError, pyE.OperationFailure) as E:
+    except (pyE.ServerSelectionTimeoutError, pyE.OperationFailure, pyE.ConnectionFailure) as E:
         logger.error(f'PyMongo cannot connect to any server: {E._message}')
         exit(0)
+    except Exception as e:
+        logger.error(f'PyMongo cannot connect to any server: {e}')
     else:
         logger.info(f'Mongo Server Status: Ready to acccept Deployment')
 
