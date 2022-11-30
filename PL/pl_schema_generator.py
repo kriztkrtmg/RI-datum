@@ -8,8 +8,6 @@ import string
 import argparse
 import logging
 import subprocess
-import tempfile
-import urllib.parse
 from pymongo import MongoClient
 import pymongo.errors as pyE
 import coverage
