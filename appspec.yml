@@ -24,7 +24,13 @@ hooks:
     - location: /scripts/install_dependencies.sh
       timeout: 300
       runas: ubuntu
+    - location: /scripts/mongo_backup.sh
+      timeout: 300
+      runas: ubuntu
   AfterInstall:
     - location: /scripts/deploy.sh
+      timeout: 300
+      runas: ubuntu
+    - location: /scripts/after_deploy.sh
       timeout: 300
       runas: ubuntu
