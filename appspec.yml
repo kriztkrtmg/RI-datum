@@ -31,6 +31,3 @@ hooks:
     - location: /scripts/deploy.sh
       timeout: 300
       runas: ubuntu
-    - location: /scripts/after_deploy.sh
-      timeout: 300
-      runas: ubuntu
