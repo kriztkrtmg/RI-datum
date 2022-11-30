@@ -24,10 +24,17 @@ steps:
     script: |
       echo "Copying Required files"
       mkdir datum/
+      mkdir datum/scripts/
       cp -rf project-datum/PL/pl_schema_generator.py datum/
-      cp -rf DataSOT/PL_HOME/*.xlsx datum/
+      cp -rf DataSOT/PL_HOME/*.xlsx datum/infile.xlsx
       cp -rf project-datum/requirements.txt datum/
-      cp -rf deploy_scripts/deploy_pl_home.sh datum/
+      cp -rf project-datum/scripts/deploy/deploy_pl_home.sh datum/scripts/deploy.sh
+      cp -rf project-datum/scripts/permission.sh datum/scripts/
+      cp -rf project-datum/scripts/install*.sh datum/scripts/
+      cp -rf project-datum/scripts/mongo_backup.sh datum/scripts/
+      cp -rf project-datum/scripts/after_deploy.sh datum/scripts/
+      cp -rf project-datum/appspec.yml datum/
+      echo "Files ready for zipping"
 - task: ArchiveFiles@2
   displayName: 'Archive Files'
   inputs:
