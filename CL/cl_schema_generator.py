@@ -1,679 +1,752 @@
-import os
-import re
 import json
-from bson import json_util
 import pandas as pd
 import numpy as np
-
+import os
 from datetime import datetime
+import logging
+import sys
+from pymongo import errors as pyE, MongoClient
+import subprocess
+import string
 import argparse
+#########################################################
+###****------ Exception CLass Defination ---------****###
+#########################################################
 
-parser = argparse.ArgumentParser(description="Commercial Line Question/Choices Schema Generator", usage='%(prog)s [options]',)
-parser.add_argument('--questions', '-q', help='flag indicating md_questions needs to be deployed',action='store_true')
-parser.add_argument('--choices', '-c', help='flag indicating md_choices needs to be deployed', action='store_true')
-parser.add_argument('--covergaes', '-c', help='flag indicating md_product_covergaes needs to be deployed', action='store_true')
+
+class SGException(Exception):
+    '''Raise if anything is wrong '''
+
+    def __init__(self, message, scope, error=Exception, *args):
+        self.message = message
+        self.scope = scope
+        self.error = error
+        super(SGException, self).__init__(message, scope, *args)
+
+#########################################################
+###****-------- Argument configuration -----------****###
+#########################################################
+
+
+parser = argparse.ArgumentParser(
+    description="Commercial Line Question/Choices Schema Generator", usage='%(prog)s [options]',)
+parser.add_argument('--questions', '-q',
+                    help='flag indicating md_questions needs to be deployed', action='store_true')
+parser.add_argument(
+    '--choices', '-c', help='flag indicating md_choices needs to be deployed', action='store_true')
+parser.add_argument('--coverages', '-co',
+                    help='flag indicating md_coverages needs to be deployed', action='store_true')
 args = parser.parse_args()
 
+# Ignore warning for chained assignment
+pd.options.mode.chained_assignment = None
 
+#########################################################
+###****-------- Logger Configuration -------------****###
+#########################################################
 
-FILE_VERSION = '1.36'
-MINOR_VERSION = '.2'
-in_file = [f for f in os.listdir() if f.endswith('.xlsx')][0]
-question_file = 'md_questions_v' + FILE_VERSION + MINOR_VERSION + '.json'
-choice_file = 'md_choices_v' + FILE_VERSION + MINOR_VERSION + '.json'
-coverage_file = 'md_product_coverages_v' +  FILE_VERSION + MINOR_VERSION + '.json'
-current_date = datetime.now()
-date_suffix = current_date.strftime("%Y_%m_%d_%H_%M_%S")
-question_version = current_date.strftime("%Y-%m-%d") + '-' + FILE_VERSION
-backup_question_file = 'md_questions' + '_' + date_suffix + '.json' 
-backup_choice_file = 'md_choices' + '_' + date_suffix + '.json'
-backup_coverage_file = 'md_product_coverages' + '_' + date_suffix + '.json'
-true = True
-false = False
+logging.basicConfig(stream=sys.stdout,
+                    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+                    datefmt='%d-%b-%y %H:%M:%S',
+                    level=logging.INFO)
+logger = logging.getLogger(__name__)
+logger.info('Logger Setup Completed')
 
-"""Set the flag to true for the environment you want to deploy"""
-deploy_environment = {
-	'dev': True,
-}
+#########################################################
+###****-------- Configuration Section ------------****###
+#########################################################
 
-"""Set the flag to true for the collections you want to deploy"""
+script_path = os.path.dirname(os.path.realpath(__file__))
+file_name = [f for f in os.listdir(script_path) if f.endswith('.xlsx')][0]
+in_file = os.path.join(script_path, file_name)
+
+question_sheet_name = 'Questions'
+carrier_sheet_name = 'CarrierSpecificFilter'
+choice_sheet_name = 'CL CHOICES'
+coverage_sheet_name = 'CL Coverages'
+coverage_default_sheet_name = 'DEFAULT COVERAGES'
+
 collection_to_update = {
-	'md_questions': True,
-	'md_choices': True,
-	'md_product_coverages': True
+    'md_questions': args.questions,
+    'md_choices': args.choices,
+    'md_product_coverages': args.coverages
 }
 
+# dev_connection = 'mongodb://rgdadmin:07frSJ47F6WOn8UV@localhost:27017'
+dev_connection = 'mongodb+srv://sageProdAdmin:NpHb%21Y%3Ah%2ByxE5%3Bb~@dev-4-2.muwda.mongodb.net'
+db = 'dataDB'
 
-ip_lookup = {
-	'feature': '172.16.10.40',
-	'dev': '172.16.10.243',
-	'qa': '192.168.10.161',
-	'uat': '192.168.26.26'
-}
 
+delta_discard_fields = ['questionVersion',
+                        'insuranceLine', 'choiceVersion', 'coverageVersion']
+integer_fields = ['subHeaderPriority', 'row', 'column', 'priority']
+bool_fields = ['display', 'propagation', 'bindable', 'mandatory', 'validation', 'selected', 'neglectsOther', 'checkCarrierIneligibility',
+               'isArray', 'discount', 'premiumFactor', 'mapped', 'isNCCIDrillDowns', 'isPrimaryClassCodeSpecific', 'displayGroupDisclaimer']
+nested_fields = ['validationCondition', 'propagationCondition',
+                 'subQuestions', 'carriers', 'disclaimers']
+list_fields = ['groupCodes', 'questionIds', 'states', 'excludedStates',
+               'products', 'parentQuestionIds', 'excludedIndustries', 'industries']
+string_fields = ['subHeaderTitle', 'subHeaderCode', '_id', 'headerId', 'questionNature', 'questionCategory', 'label', 'tooltip', 'parentQuestionId',
+                 'dataType', 'inputType', 'placeHolder', 'elementName', 'validationMessage', 'defaultValue', 'parent', 'path', 'index', 'choiceType', 'choiceUrl']
 
 collection_check_list = [k for k, val in collection_to_update.items() if val]
-environment_check_list = [k for k, val in deploy_environment.items() if val]
-
-
-parent_dir = os.path.dirname(os.path.realpath(__file__))
-backup_dir = os.path.join(parent_dir, 'backup')
-if not os.path.isdir(backup_dir):
-	os.mkdir(backup_dir)
-
-
-if 'feature' in environment_check_list:
-	file_suffix = '_' + 'feature' + '_backup' + '_' + date_suffix + '.json'
-	backup_md_questions_feature = os.path.join(backup_dir, 'md_questions' + file_suffix)
-	backup_md_choices_feature = os.path.join(backup_dir, 'md_choices' + file_suffix)
-	backup_md_product_coverages_feature = os.path.join(backup_dir, 'md_product_coverages' + file_suffix)
-
-
-if 'dev' in environment_check_list:
-	file_suffix = '_' + 'dev' + '_backup' + '_' + date_suffix + '.json'
-	backup_md_questions_dev = os.path.join(backup_dir, 'md_questions' + file_suffix)
-	backup_md_choices_dev = os.path.join(backup_dir, 'md_choices' + file_suffix)
-	backup_md_product_coverages_dev = os.path.join(backup_dir, 'md_product_coverages' + file_suffix)
-
-if 'qa' in environment_check_list:
-	file_suffix = '_' + 'qa' + '_backup' + '_' + date_suffix + '.json'
-	backup_md_questions_qa = os.path.join(backup_dir, 'md_questions' + file_suffix)
-	backup_md_choices_qa = os.path.join(backup_dir, 'md_choices' + file_suffix)
-	backup_md_product_coverages_qa = os.path.join(backup_dir, 'md_product_coverages' + file_suffix)
-
-if 'uat' in environment_check_list:
-	file_suffix = '_' + 'uat' + '_backup' + '_' + date_suffix + '.json'
-	backup_md_questions_uat = os.path.join(backup_dir, 'md_questions' + file_suffix)
-	backup_md_choices_uat = os.path.join(backup_dir, 'md_choices' + file_suffix)
-	backup_md_product_coverages_uat = os.path.join(backup_dir, 'md_product_coverages' + file_suffix)
-
-
-
-"""--------------------Questions Generation Part----------------"""
-if 'md_questions' in collection_check_list:
-	dtypes = {	'header-priority': float,
-				'header-products': list,
-				'question-row': float,
-				'question-column': float,
-				'question-priority': float,
-				# 'question-propagation': bool,
-				# 'question-propagationCondition': dict,
-				# 'question-mandatory': bool,
-				# 'question-validation': bool,
-				# 'question-eligibility': bool,
-				'question-display': bool,
-				'question-index': str,
-				'attributes-shouldOpenFormByDefault':bool
-			}
-
-	df_questions = pd.read_excel(in_file, sheet_name='Questions', dtype=dtypes)
-	df_questions = df_questions.where(pd.notnull(df_questions), None)
-
-	columns = df_questions.columns
-	header_cols = [k for k in columns if k.startswith('header-')]
-	question_cols = [k for k in columns if k.startswith('question-')]
-	attributes_cols = [k for k in columns if k.startswith('attributes-')]
-	explanation_cols = [k for k in columns if k.startswith('explanation-')]
-
-
-	header = {}
-	question = {}
-
-	integer_fields = ['subHeaderPriority', 'row', 'column', 'priority']
-	bool_fields = ['display', 'propagation', 'isbindable', 'mandatory', 'validation', 'eligibility', 'isArray']
-
-	for index, row in df_questions.iterrows():
-		verified = row['Verified']
-		if verified:
-			if verified.lower() == 'yes':
-				qn_label = None
-				sage_label = row['SageQuestionLabel']
-				if sage_label:
-					qn_label = sage_label
-
-				common_products = row['header-products']
-				common_products = eval(common_products)
-				"""Extract the questions part"""
-				question_document = {}
-				"""Start: Special Cases for Inner Form Input for FE Side"""
-				question_document['questionVersion'] = question_version
-				attributes = dict()
-				for attribute_col in attributes_cols:
-					field = attribute_col.split('-')[-1]
-					value = row[attribute_col]
-					if value:
-						if field == 'questionIds':
-							attributes[field] = eval(value)
-						else:
-							attributes[field] = value
-
-				if attributes:
-					question_document['attributes'] = attributes.copy()
-				"""End: Special Cases for Inner Form Input for FE Side"""
-
-
-
-				for question_col in question_cols:
-					field = question_col.split('-')[-1]
-					carrierQuestionCategory = None
-					if field == 'carrierQuestionCategory':
-						carrierQuestionCategory = row[question_col]
-
-					if field == 'carriers':
-						value = row[question_col]
-						if not value:
-							value = None
-							question_document[field] = value
-						else:
-							# print (row['question-_id'])
-							carriers_list = eval(value)
-							for index, each_carrier in enumerate(carriers_list):
-								if carrierQuestionCategory:
-									each_carrier['carrierQuestionCategory'] = carrierQuestionCategory 
-								
-								product_list = each_carrier.get('products')
-								for prod_index, products in enumerate(product_list):
-									"""Change productCode to string"""
-									productCode = products.get('productCode')
-									if productCode and isinstance(productCode, list):
-										modified_product_code = productCode[0]
-										if modified_product_code!='WC':
-											products.pop('isAllNCCIValid', None)
-										products['productCode'] = modified_product_code
-									
-									"""Handle issues in ncci"""
-									ncciCode = products.get('ncciCode')
-									if not ncciCode:
-										products.pop('ncciCode', None)
-									else:
-										products['ncciCodes'] = ncciCode
-										products.pop('ncciCode')
-
-									"""Handle Issues in states"""
-									states = products.get('states')
-									if not states:
-										products.pop('states', None)
-
-									excludedStates = products.get('excludedStates')
-									if not excludedStates:
-										products.pop('excludedStates', None)
-									
-									"""Handle Issues in Industries"""
-									industries = products.get('industries')
-									if industries:
-										for i, item in enumerate(industries):
-											copy = {}
-											for key, val in item.items():
-												if val is not None:
-													copy[key] = val
-											industries[i] = copy
-
-										for idx, each_industry in enumerate(industries):
-											if not each_industry.get('industryCode'):
-												if not each_industry.get('states'):
-													industries.pop(idx)
-										
-										if len(industries) == 0:
-											products.pop('industries', None)
-										else:
-											products['industries'] = industries
-
-									###############################
-									product_list[prod_index] = products
-								carriers_list[index]['products'] = product_list
-
-							if carriers_list:
-								if isinstance(carriers_list, list):
-									for index, item in enumerate(carriers_list):
-										copy = item.copy()
-										for k, v in copy.items():
-											if v == False:
-												pass
-											elif not v:
-												item.pop(k, None)
-										carriers_list[index] = item						
-							question_document[field] = carriers_list
-
-					elif field == 'groupCodes':
-						value = row[question_col]
-						if value:
-							question_document[field] = eval(value)
-
-					elif field == 'subQuestions':
-						value = row[question_col]
-						if value:
-							question_document[field] = eval(value)
-					else:
-						value = row[question_col]
-						if value!=value:
-							value = None
-							question_document[field] = value
-						else:
-							question_document[field] = value
-				
-				"""Handle the special cases after questions creation"""
-				if qn_label:
-					# print (qn_label.lower().lower().capitalize().title())
-					question_document['label'] = qn_label
-					print (qn_label.lower().title())
-
-
-				question_document['insuranceLine'] = 'COMMERCIAL'
-				if question_document.get('questionNature') == 'COMMON':
-					if isinstance(common_products, list):
-						question_document['products'] = common_products
-
-				if not question_document.get('validation'):
-					question_document.pop('validationCondition.Operator', None)
-					question_document.pop('validationCondition.constantValue', None)
-				elif question_document.get('validationCondition'):
-					validationCondition = question_document.get('validationCondition')
-					question_document['validationCondition'] = eval(validationCondition)
-				else:
-					Operator = question_document.get('validationCondition.Operator')
-					constantValue = str(question_document.get('validationCondition.constantValue'))
-					if Operator and constantValue:
-						validationCondition = {'Operator':Operator, 'constantValue':constantValue}
-						question_document['validationCondition'] = validationCondition
-						question_document.pop('validationCondition.Operator', None)
-						question_document.pop('validationCondition.constantValue', None)
-
-				if question_document.get('carrierQuestionCategory'):
-					question_document.pop('carrierQuestionCategory')
-				
-				
-				if question_document.get('propagationCondition'):
-					prop_condition = question_document.get('propagationCondition')
-					if isinstance(prop_condition, str):
-						prop_condition = eval(prop_condition)
-					question_document['propagationCondition'] = prop_condition
-
-				if question_document.get('elementName'):
-					question_document['elementName'] = question_document.get('elementName').strip()
-
-				if question_document.get('parentQuestionId'):
-					parentQuestionId = question_document.get('parentQuestionId').split(',')
-					if len(parentQuestionId) > 1:
-						question_document['parentQuestionIds'] = parentQuestionId
-						question_document.pop('parentQuestionId')
-					else:
-						question_document['parentQuestionIds'] = parentQuestionId
-				question_document.pop('isbindable', None)
-				
-				question_document_copy = {}
-				for key, val in question_document.items():
-					if isinstance(val, bool):
-						question_document_copy[key] = val
-					elif (val or val==False):
-						if isinstance(val, float):
-							val = int(val)
-						question_document_copy[key] = val
-				question_document_copy['status'] = 'CREATED'
-				
-				disclaimers = question_document_copy.get('disclaimers')
-				if disclaimers:
-					question_document_copy['disclaimers'] = eval(disclaimers)
-				
-
-				for key, val in question_document_copy.items():
-					if key in bool_fields:
-						if val:
-							if (val == 'TRUE' or val=='True' or val == True or val==1):
-								question_document_copy[key] = True
-							elif (val == 'FALSE' or val== 'False' or val == False or val==0):
-								question_document_copy[key] = False
-						else:
-							question_document_copy[key] = False
-
-				"""Additional Configs Required by Backend"""
-				if not question_document_copy.get('index'):
-					if question_document_copy.get('isArray'):
-						question_document_copy['index'] = '0.0'
-					else:
-						question_document_copy['index'] = '0'
-				
-				question[question_document_copy.get('_id')] = question_document_copy
-
-	question_list = [value for key, value in question.items()]
-	question_json = json.dumps(question_list, indent=4)
-
-
-
-	with open(question_file, 'w') as fh:
-		fh.write(question_json)
-"""--------------------End of Questions Generation Part----------------"""
-
-
-"""-------------------Choices Generation Part----------------------------"""
-if 'md_choices' in collection_check_list:
-	choices_data_types = {
-		'selected': bool,
-		'priority': int,
-		'name': str,
-		'code': str,
-		'neglectsOther':bool
-		}
-
-	df_choices = pd.read_excel(in_file, sheet_name='CL CHOICES',dtype=choices_data_types)
-	df_choices = df_choices.where(pd.notnull(df_choices), None)
-
-
-	temp_carrier = {}
-	for index, row in df_choices.iterrows():
-		each_row_document = {}
-		each_row_document['_id'] = row['_id']
-		
-		questionId = row['questionId']
-		if questionId:
-			each_row_document['questionId'] = questionId
-		else:
-			continue
-
-		elementName = row['elementName']
-		if elementName:
-			each_row_document['elementName'] = elementName
-		else:
-			each_row_document['elementName'] = None
-		
-		name = row['name']
-		each_row_document['name'] = name
-		
-		code = row['code']	
-		selected = row['selected']
-		each_row_document['selected'] = selected
-		
-		priority = row['priority']
-		each_row_document['priority'] = priority
-
-		neglectsOther = row['neglectsOther']
-		each_row_document['neglectsOther'] = neglectsOther
-
-		
-		
-		states = row['states']
-		if states:
-			states = list(set([k.strip() for k in states.split(',')]))
-			if elementName != 'businessType':
-				each_row_document['states'] = states
-		
-		excludedStates = row['excludedStates']
-		if excludedStates:
-			excludedStates = list(set([k.strip() for k in excludedStates.split(',')]))
-			if elementName != 'businessType':
-				each_row_document['excludedStates'] = excludedStates
-
-		neglectsOther = row['neglectsOther']
-		carrierChoiceCode = row['carrierChoiceCode']
-		
-		isCodeAndValueEqual = row['isCodeAndValueEqual']
-		productCode = row['productCode']
-		carrierCode = row['carrierCode']
-
-		
-		
-		if isCodeAndValueEqual:
-			if isCodeAndValueEqual.lower() == 'yes':
-				each_row_document['code'] = name
-			elif isCodeAndValueEqual.lower() =='no':
-				each_row_document['code'] = code
-			else:
-				each_row_document['code'] = re.sub(r'[^A-z0-9,_]+', '', code.upper())
-		else:
-			if isinstance(row['code'], str):
-				each_row_document['code'] = re.sub(r'[^A-z0-9,_]+', '', code.upper())
-			else:
-				each_row_document['code'] = code
-
-		choice_carrier_list = carrierCode.split(',')
-		choice_carrier_list = [k.strip() for k in choice_carrier_list]
-		
-		if len(choice_carrier_list) == 1:
-			product_list = productCode.split(',')
-			products = []
-			for productCode in product_list:
-				if elementName == 'businessType':
-					if states:
-						products.append({'productCode': productCode, 'states':states})
-					elif excludedStates:
-						products.append({'productCode': productCode, 'excludedStates':excludedStates})
-					else:
-						products.append({'productCode': productCode})
-				else:
-					products.append({'productCode': productCode})
-				
-				each_carrier_filter = {'carrierCode': carrierCode, 'products': products}
-				if (carrierChoiceCode == carrierChoiceCode) and carrierChoiceCode:
-					each_carrier_filter['carrierChoiceCode'] = carrierChoiceCode
-			each_row_document['carriers'] = [each_carrier_filter.copy()]	
-		else:
-			temp = []
-			for each_carrier in choice_carrier_list:
-				product_list = productCode.split(',')
-				products = []
-				for item in product_list:
-					if elementName == 'businessType':
-						if states:
-							products.append({'productCode': item, 'states':states})
-						elif excludedStates:
-							products.append({'productCode': item, 'excludedStates':excludedStates})
-						else:
-							products.append({'productCode': item})
-					else:
-						products.append({'productCode': item})
-				temp_doc = {'carrierCode': each_carrier , 'products': [{'productCode': productCode}]}
-				if (carrierChoiceCode == carrierChoiceCode) and carrierChoiceCode:
-					temp_doc['carrierChoiceCode'] = carrierChoiceCode
-
-				temp.append(temp_doc.copy())
-			each_row_document['carriers'] = temp.copy()
-
-		if temp_carrier.get((questionId, name)):
-			current_carrier = each_row_document.get('carriers')
-			carrierFilter = (temp_carrier.get((questionId, name))).get('carriers')
-			for x in current_carrier:
-				match = False
-				for index, y in enumerate(carrierFilter):
-					if x.get('carrierCode') == y.get('carrierCode'):
-						if x.get('carrierChoiceCode') == y.get('carrierChoiceCode'):
-							match = True
-							y['products'] = y['products'] + x['products']
-							products = list(np.unique(np.array(y['products']).astype(str)))
-							temp_products = []
-							for item in products:
-								temp_products.append(eval(item))
-							y['products'] = temp_products
-							carrierFilter[index] = y
-				if not match:
-					carrierFilter.append(x)
-
-		else:
-			temp_carrier[(questionId, name)] = each_row_document
-
-
-	with open(choice_file, 'w') as fh:
-		fh.write(json.dumps(list(temp_carrier.values()), indent=4, default=json_util.default))
-
-"""-------------------End of Choices Generation Part----------------------------"""
-
-
-"""-------------Coverages Generation Part---------------------------------------"""
-if 'md_product_coverages' in collection_check_list:
-	df_coverages = pd.read_excel(in_file, sheet_name='CL Coverages', dtype=str)
-	df_coverages = df_coverages.where(pd.notnull(df_coverages), None)
-
-	final_coverage_schema = []
-	coverage_list = {}
-	carrier_list_per_coverage_value = {}
-
-	accidentPolicyEmployee = ['employerLiabilityLimit', 'stopGapLiability']
-	aggregateAndOccurrence = ['generalLiabilityLlimits']
-
-
-	accidentPolicyEmployeeSplit = [{
-	            "priority": 1,
-	            "name": "perAccident"
-	        },
-	        {
-	            "priority": 2,
-	            "name": "perPolicy"
-	        },
-	        {
-	            "priority": 3,
-	            "name": "perOccurence"
-	        }
-	    ]
-
-
-	aggregateAndOccurrenceSplit = [{
-	                "priority": 1,
-	                "name": "generalAggregate"
-	            },
-	            {
-	                "priority": 2,
-	                "name": "eachOccurrence"
-	            }
-	        ]
-
-
-	for index, row in df_coverages.iterrows():
-		coverageCategory = row['coverageCategory']
-		_id = row['coverageName']
-		coverageName = row['coverageName']
-		carrierId = row['carrierId']
-		excludedIndustries = row['excludedIndustries']
-		excludedStates = row['excludedStates']
-		industries = row['industries']
-		products = row['products']
-		states = row['states']
-		coverageValueSet = row['coverageValueSet']
-		coverageResponse = row['coverageResponse']
-		if coverageResponse:
-			coverageResponse = coverageResponse.strip()
-			coverageResponse = re.sub(r',','',coverageResponse)
-		"""Split the CSV to List"""
-		if products:
-			products = products.split(',')
-			products = [k.strip() for k in products]
-
-		if states:
-			states = states.split(',')
-			states = [k.strip() for k in states]
-
-		if excludedStates:
-			excludedStates = excludedStates.split(',')
-			excludedStates = [k.strip() for k in excludedStates]
-
-
-		if industries:
-			industries = industries.split(',')
-			industries = [k.strip() for k in industries]
-
-		if excludedIndustries:
-			excludedIndustries = excludedIndustries.split(',')
-			excludedIndustries = [k.strip() for k in excludedIndustries]
-
-		if _id:
-			carrier_element_doc = {'carrierId': carrierId, 'excludedIndustries': excludedIndustries, 'excludedStates': excludedStates, 'industries': industries, 'products': products, 'states': states}
-			carrier_element = {key: val for key, val in carrier_element_doc.items() if val}
-			if not carrier_list_per_coverage_value.get((_id, coverageValueSet)):
-				carrier_list_per_coverage_value[(_id,coverageValueSet)] = {'carriers':None, 'coverageResponse':None, 'coverageValueSet':None}
-				carrier_list_per_coverage_value[(_id,coverageValueSet)]['carriers'] = [carrier_element]
-				carrier_list_per_coverage_value[(_id,coverageValueSet)]['coverageResponse'] = coverageResponse
-				carrier_list_per_coverage_value[(_id,coverageValueSet)]['coverageValueSet'] = coverageValueSet
-				carrier_list_per_coverage_value[(_id,coverageValueSet)]['coverage_category'] = coverageCategory
-			else:
-				carrier_list_per_coverage_value[(_id,coverageValueSet)]['carriers'].append(carrier_element)
-			
-
-	for key, val in carrier_list_per_coverage_value.items():
-		coverageCategory = val.get('coverage_category')
-		val.pop('coverage_category', None)
-		if not coverage_list.get(key[0]):
-			coverage_list[key[0]] = {'coverages': [val], 'splitCoverages':None, '_id':key[0], 'coverageName':key[0], 'coverageCategory':coverageCategory}
-		else:
-			coverage_list[key[0]]['coverages'].append(val)
-
-
-	final_coverage_list = []
-	for item in coverage_list:
-		coverage_list[item]['insuranceLine'] = 'COMMERCIAL'
-		if coverage_list[item].get('_id') in aggregateAndOccurrence:
-			coverage_list[item]['splitCoverages'] = aggregateAndOccurrenceSplit
-		elif coverage_list[item].get('_id') in accidentPolicyEmployee:
-			coverage_list[item]['splitCoverages'] = accidentPolicyEmployeeSplit
-		else:
-			coverage_list[item].pop('splitCoverages', None)
-
-		final_coverage_list.append(coverage_list[item])
-
-
-	with open(coverage_file, 'w') as fh:
-		fh.write(json.dumps(final_coverage_list, indent=4))
-"""-------------End of Coverages Generation Part---------------------------------------"""
-
-
-"""Backup and then Update collections in Feature"""
-if 'feature' in environment_check_list:
-	host_ip = ip_lookup.get('feature')
-	if 'md_questions' in collection_check_list:
-		os.system('mongoexport --host={0} --collection=md_questions --db=sageDB --out={1} --jsonArray'.format(host_ip, backup_md_questions_feature))
-		os.system('mongoimport --host={0} --db=sageDB --collection=md_questions --type=json --mode=upsert --file={1} --jsonArray'.format(host_ip, question_file))
-	
-	if 'md_choices' in collection_check_list:
-		os.system('mongoexport --host={0} --collection=md_choices --db=sageDB --out={1} --jsonArray'.format(host_ip, backup_md_choices_feature))
-		os.system('mongoimport --host={0} --db=sageDB --collection=md_choices --type=json --mode=upsert --file={1} --jsonArray'.format(host_ip, choice_file))
-	
-	if 'md_product_coverages' in collection_check_list:
-		os.system('mongoexport --host={0} --collection=md_product_coverages --db=sageDB --out={1} --jsonArray'.format(host_ip, backup_md_product_coverages_feature))
-		os.system('mongoimport --host={0} --db=sageDB --collection=md_product_coverages --type=json --mode=upsert --file={1} --jsonArray'.format(host_ip, coverage_file))
-
-
-
-
-"""Backup and then Update collections in Dev"""
-if 'dev' in environment_check_list:
-	host_ip = ip_lookup.get('dev')
-	if 'md_questions' in collection_check_list:
-		os.system('mongoexport --host={0} --collection=md_questions --db=sageDB --out={1} --jsonArray'.format(host_ip, backup_md_questions_dev))
-		os.system('mongoimport --host={0} --db=sageDB --collection=md_questions --type=json --mode=upsert --file={1} --jsonArray'.format(host_ip, question_file))
-	
-	if 'md_choices' in collection_check_list:
-		os.system('mongoexport --host={0} --collection=md_choices --db=sageDB --out={1} --jsonArray'.format(host_ip, backup_md_choices_dev))
-		os.system('mongoimport --host={0} --db=sageDB --collection=md_choices --type=json --mode=upsert --file={1} --jsonArray'.format(host_ip, choice_file))
-	
-	if 'md_product_coverages' in collection_check_list:
-		os.system('mongoexport --host={0} --collection=md_product_coverages --db=sageDB --out={1} --jsonArray'.format(host_ip, backup_md_product_coverages_dev))
-		os.system('mongoimport --host={0} --db=sageDB --collection=md_product_coverages --type=json --mode=upsert --file={1} --jsonArray'.format(host_ip, coverage_file))
-
-
-
-
-if 'qa' in environment_check_list:
-	host_ip = ip_lookup.get('qa')
-	if 'md_questions' in collection_check_list:
-		os.system('mongoexport --host={0} --collection=md_questions --db=sageDB --out={1} --jsonArray'.format(host_ip, backup_md_questions_qa))
-		os.system('mongoimport --host={0} --db=sageDB --collection=md_questions --type=json --mode=upsert --file={1} --jsonArray'.format(host_ip, question_file))
-	
-	if 'md_choices' in collection_check_list:
-		os.system('mongoexport --host={0} --collection=md_choices --db=sageDB --out={1} --jsonArray'.format(host_ip, backup_md_choices_qa))
-		os.system('mongoimport --host={0} --db=sageDB --collection=md_choices --type=json --mode=upsert --file={1} --jsonArray'.format(host_ip, choice_file))
-	
-	if 'md_product_coverages' in collection_check_list:
-		os.system('mongoexport --host={0} --collection=md_product_coverages --db=sageDB --out={1} --jsonArray'.format(host_ip, backup_md_product_coverages_qa))
-		os.system('mongoimport --host={0} --db=sageDB --collection=md_product_coverages --type=json --mode=upsert --file={1} --jsonArray'.format(host_ip, coverage_file))
-
-
-
-if 'uat' in environment_check_list:
-	host_ip = ip_lookup.get('uat')
-	if 'md_questions' in collection_check_list:
-		os.system('mongoexport --host={0} --collection=md_questions --db=sageDB --out={1} --jsonArray'.format(host_ip, backup_md_questions_uat))
-		os.system('mongoimport --host={0} --db=sageDB --collection=md_questions --type=json --mode=upsert --file={1} --jsonArray'.format(host_ip, question_file))
-	
-	if 'md_choices' in collection_check_list:
-		os.system('mongoexport --host={0} --collection=md_choices --db=sageDB --out={1} --jsonArray'.format(host_ip, backup_md_choices_uat))
-		os.system('mongoimport --host={0} --db=sageDB --collection=md_choices --type=json --mode=upsert --file={1} --jsonArray'.format(host_ip, choice_file))
-	
-	if 'md_product_coverages' in collection_check_list:
-		os.system('mongoexport --host={0} --collection=md_product_coverages --db=sageDB --out={1} --jsonArray'.format(host_ip, backup_md_product_coverages_uat))
-		os.system('mongoimport --host={0} --db=sageDB --collection=md_product_coverages --type=json --mode=upsert --file={1} --jsonArray'.format(host_ip, coverage_file))
+
+true = True
+false = False
+nan = None
+insuranceLine = 'COMMERCIAL'
+status = 'CREATED'
+
+
+accidentPolicyEmployee = ['employerLiabilityLimit', 'stopGapLiability']
+aggregateAndOccurrence = ['generalLiabilityLlimits']
+
+
+accidentPolicyEmployeeSplit = [{
+    "priority": 1,
+    "name": "perAccident"
+},
+    {
+    "priority": 2,
+    "name": "perPolicy"
+},
+    {
+    "priority": 3,
+    "name": "perOccurence"
+}
+]
+
+
+aggregateAndOccurrenceSplit = [{
+    "priority": 1,
+    "name": "generalAggregate"
+},
+    {
+    "priority": 2,
+    "name": "eachOccurrence"
+}
+]
+
+
+###################################################################
+####***-------- End of Configuration Section --------------****####
+###################################################################
+
+
+class QuestionSchemaGenerator(object):
+    def __init__(self):
+        """Basic Files for Operations - Will be used to save newly created configs
+           Save the global variables for future use
+        """
+        self.composite_filter = dict()
+        self.carrier_defaults = dict()
+        self.default_coverages = dict()
+        self.changed_question_ids = list()
+        self.changed_choices_ids = list()
+        self.changed_coverage_ids = list()
+        self.product_lookup = dict()
+        current_date = datetime.now()
+        self.version = current_date.strftime("%Y-%m-%d")
+
+    def CreateJsonFile(self, json_data, filename):
+        with open(filename, 'w') as fh:
+            fh.write(json_data)
+
+    def ReadJsonFile(self, filename):
+        with open(filename, 'r') as fh:
+            data = json.load(fh)
+
+        return data
+
+    def booleanEvaluate(self, variable):
+        if variable in ['True', 'true', 'TRUE', '1', 1]:
+            return True
+        elif variable in ['False', 'false', 'FALSE', '0', 0]:
+            return False
+        else:
+            return None
+
+    def integerEvaluate(self, variable):
+        return int(variable)
+
+    def listEvaluate(self, variable):
+        try:
+            data = eval(variable)
+        except:
+            data = list(set(variable.split(',')))
+
+        return data
+
+    def objectEvaluate(self, variable):
+        return eval(variable)
+
+    def EvaluateEachFieldValue(self, updated_field, field_value):
+        """ Helps to evaluate the fields as per the data types
+
+        """
+        if updated_field in integer_fields:
+            field_value = self.integerEvaluate(field_value)
+
+        elif updated_field in bool_fields:
+            field_value = self.booleanEvaluate(field_value)
+
+        elif updated_field in nested_fields:
+            field_value = self.objectEvaluate(field_value)
+
+        elif updated_field in list_fields:
+            if field_value is not np.nan:
+                field_value = self.listEvaluate(field_value)
+
+        return updated_field, field_value
+
+    def SplitAndUniqueList(self, input_data, separator):
+        """Converts CSV Like data structures to sorted list with unique elements
+        """
+        if input_data is not np.nan and input_data:
+            data = input_data.split(separator)
+            data = [k.strip() for k in data]
+            data = sorted(list(set(data)))
+            return data
+
+    def CleanAndCombineQuestionDocuments(self, json_data):
+        final_doc = []
+        document = {}
+        for item in json.loads(json_data):
+            rest = item.get('rest')
+            rest_copy = {}
+            for key, val in rest.items():
+                if val:
+                    x, y = self.EvaluateEachFieldValue(key, val)
+                    rest_copy[x] = y
+
+            products = item.get('products')
+            products_copy = {}
+            for key, val in products.items():
+                if val:
+                    if key in ['states', 'excludedStates', 'excludedIndustries', 'ncciCodes']:
+                        val = self.SplitAndUniqueList(val, separator=';')
+                        products_copy[key] = val
+                    elif key == 'industryCode':
+                        val = self.SplitAndUniqueList(val, separator=';')
+                        products_copy['industries'] = [{"industryCode": val}]
+                    else:
+                        x, y = self.EvaluateEachFieldValue(key, val)
+                        products_copy[x] = y
+
+            if not document:
+                document.update(rest_copy)
+                document['products'] = [products_copy]
+            else:
+                if document.items() > rest_copy.items():
+                    document['products'].append(products_copy)
+                    final_doc.append(document)
+                else:
+                    logger.debug(
+                        f"scope={sys._getframe().f_code.co_name} message=New Condition Seen: Need to handle \
+						question_id={document['questionId']}")
+        return document.copy()
+
+    def ProcessEachQuestionsPerCarrier(self, carrier_df, group_fields):
+        combined_df = carrier_df.assign(products=lambda r: list(r[['productCode', 'questionCode', 'states', 'excludedStates', 'excludedIndustries', 'industryCode',
+                                        'industryGroup', 'isNCCIDrillDowns', 'isPrimaryClassCodeSpecific', 'ncciCodes', 'carrierQuestionCategory']].to_dict(orient='records')))
+        combined_df = combined_df.reindex(columns=group_fields + ['products'])
+        combined_df = combined_df.assign(rest=lambda r: r[[
+                                         'bindable', 'carrierCode', 'premiumFactor', 'mapped', 'discount']].to_dict(orient='records'))
+        final_df = combined_df[['rest', 'products']]
+        final_df.reset_index(inplace=True, drop=True)
+        final_df.dropna(inplace=True)
+        each_doc = final_df.to_json(orient='records')
+        each_doc = self.CleanAndCombineQuestionDocuments(each_doc)
+        return each_doc.copy()
+
+    def CreateCarrierFilterJson(self, sliced_df):
+        fields_list = ['bindable', 'carrierCode', 'productCode', 'questionCode', 'carrierQuestionCategory', 'states', 'excludedStates', 'industryCode',
+                       'excludedIndustries', 'ncciCodes', 'industryGroup', 'isNCCIDrillDowns', 'isPrimaryClassCodeSpecific', 'premiumFactor', 'mapped', 'discount']
+        group_fields = ['bindable', 'carrierCode',
+                        'premiumFactor', 'mapped', 'discount']
+        refined_df = sliced_df.reindex(columns=fields_list)
+        refined_df = refined_df.drop_duplicates()
+        gb = refined_df.groupby(by=group_fields, axis=0, as_index=True,
+                                sort=True, group_keys=True, observed=False, dropna=True)
+        gb = (dict(list(gb)))
+        combined_filter = list()
+        for _, sub_df in gb.items():
+            document = self.ProcessEachQuestionsPerCarrier(
+                sub_df, group_fields)
+            combined_filter.append(document)
+
+        return combined_filter
+
+    def CreateQuestionDefaults(self, filename=in_file, sheet_name=question_sheet_name):
+        try:
+            fields_list = ['questionId', 'carrierCode',
+                           'productCode', 'defaultValue']
+            df = pd.read_excel(filename, sheet_name=sheet_name, dtype=str)
+            df = df[~df['defaultValue'].isna()]
+            refined_df = df.reindex(columns=fields_list)
+            uniqueQuestionIds = refined_df['questionId'].unique()
+            for uniqueQuestionId in uniqueQuestionIds:
+                sliced_df = df[df['questionId'] == uniqueQuestionId]
+                products = sliced_df['productCode'].unique().tolist()
+                defaultValues = sliced_df['defaultValue'].unique().tolist()
+                if len(defaultValues) == 1:
+                    self.carrier_defaults[uniqueQuestionId] = {
+                        'defaultValue': defaultValues[0], 'products': products}
+                else:
+                    logger.warning(
+                        f"Same QuestionId {uniqueQuestionId} has different defaults")
+        except SGException:
+            raise SGException(scope=sys._getframe().f_code.co_name)
+        else:
+            logger.info('Question Defaults Created')
+
+    def CreateCarrierSpecificFilter(self, filename, sheet_name):
+        try:
+            df = pd.read_excel(filename, sheet_name=sheet_name, dtype=str)
+            uniqueQuestionIds = df['questionId'].unique()
+            for uniqueQuestionId in uniqueQuestionIds:
+                sliced_df = df[df['questionId'] == uniqueQuestionId]
+                """If we donot have questionCode set it to elementName"""
+                # sliced_df.questionCode.fillna(sliced_df.elementName, inplace=True)
+                products = sliced_df['productCode'].unique()
+                self.product_lookup[uniqueQuestionId] = products.tolist()
+                carrier_filter = self.CreateCarrierFilterJson(sliced_df)
+                self.composite_filter[uniqueQuestionId] = carrier_filter
+        except SGException:
+            raise SGException(scope=sys._getframe().f_code.co_name)
+        else:
+            logger.info('Carrier Specific Filter Created')
+
+    def ChangeCase(self, label):
+        label = label.lower()
+        return string.capwords(label)
+
+    def CreateQuestionConfiguration(self, filename, sheet_name):
+        try:
+            df_questions = pd.read_excel(
+                filename, sheet_name=sheet_name, dtype=str)
+            columns = df_questions.columns
+            """Create a list based on which processing of nested configs will be easier"""
+            question_cols = [k for k in columns if k.startswith(
+                'question-') and k != 'question-carriers']
+            attributes_cols = [k for k in columns if k.startswith('attributes-')]
+            dependencies_cols = [
+                k for k in columns if k.startswith('dependencies-')]
+            question_container = list()
+
+            df_questions = df_questions[df_questions['Verified'].isin(
+                ['Yes', 'YES', 'yes'])]
+            for _, row in df_questions.iterrows():
+                qn_label = None
+                # if row['SageQuestionLabel'] is not np.nan:
+                # 	qn_label = row['SageQuestionLabel']
+
+                question_document = dict()
+                for field in question_cols:
+                    if row[field] and (row[field] is not np.nan):
+                        updated_field = field.split('-')[-1]
+                        field_value = row[field]
+
+                        # if updated_field == 'carriers':
+                        # 	field_value = self.composite_filter.get(row['question-_id'])
+                        # 	if not field_value:
+                        # 		print ("Carrier filter not found for questionId={0}".format(row['question-_id']))
+
+                        if updated_field == 'parentQuestionId':
+                            updated_field = 'parentQuestionIds'
+                            updated_field, field_value = self.EvaluateEachFieldValue(
+                                updated_field, field_value)
+
+                        else:
+                            updated_field, field_value = self.EvaluateEachFieldValue(
+                                updated_field, field_value)
+
+                        question_document[updated_field] = field_value
+                        question_document['insuranceLine'] = insuranceLine
+                        question_document['status'] = 'CREATED'
+                        question_document['questionVersion'] = self.version
+
+                if question_document.get('parentQuestionIds'):
+                    if len(question_document.get('parentQuestionIds')) == 1:
+                        question_document['parentQuestionId'] = question_document.get(
+                            'parentQuestionIds')[0]
+
+                if question_document.get('questionNature') == 'ADDITIONAL':
+                    question_document['products'] = self.product_lookup.get(
+                        question_document.get('_id'))
+                    carriers = self.composite_filter.get(row['question-_id'])
+                    if carriers:
+                        question_document['carriers'] = carriers
+                    else:
+                        _id = question_document.get('_id')
+                        logger.info(f'Carrier Filter Not found for questionId={_id}')
+                else:
+                    field_value = row['question-products']
+                    if field_value is not np.nan:
+                        products, field_value = self.EvaluateEachFieldValue(
+                            'products', field_value)
+                        question_document['products'] = field_value
+
+                if self.carrier_defaults.get(question_document.get('_id')):
+                    question_document['defaults'] = self.carrier_defaults.get(
+                        question_document.get('_id'))
+
+                if not question_document.get('index'):
+                    if question_document.get('isArray'):
+                        question_document['index'] = '0.0'
+                    else:
+                        question_document['index'] = '0'
+
+                if qn_label:
+                    question_document['label'] = qn_label
+
+                """Updated Label"""
+                if question_document.get('headerId') == 'SAGE_UNDERWRITING_QUESTIONS_CL':
+                    # print (question_document.get('_id'))
+                    updated_label = self.ChangeCase(question_document.get('label'))
+                    if updated_label:
+                        question_document['label'] = updated_label
+
+                attributes = dict()
+                for field in attributes_cols:
+                    updated_field = field.split('-')[-1]
+                    field_value = row[field]
+                    if field_value is not np.nan:
+                        updated_field, field_value = self.EvaluateEachFieldValue(
+                            updated_field, field_value)
+                        attributes[updated_field] = field_value
+                if attributes:
+                    question_document['attributes'] = attributes
+
+                dependencies = dict()
+                for field in dependencies_cols:
+                    updated_field = field.split('-')[-1]
+                    field_value = row[field]
+                    if field_value is not np.nan:
+                        updated_field, field_value = self.EvaluateEachFieldValue(
+                            updated_field, field_value)
+                        dependencies[updated_field] = field_value
+                if dependencies:
+                    question_document['dependencies'] = [dependencies]
+
+                question_container.append(question_document.copy())
+        except SGException:
+            raise SGException(scope=sys._getframe().f_code.co_name)
+        else:
+            logger.info('Question Configuration Created')
+            return question_container
+
+    def CleanKeyValuePair(self, my_dict):
+        clean_dict = {}
+        for key, val in my_dict.items():
+            if val:
+                if key in list_fields:
+                    val = self.SplitAndUniqueList(val, separator=',')
+                    clean_dict[key] = val
+                else:
+                    updated_key, updated_value = self.EvaluateEachFieldValue(
+                        key, val)
+                    clean_dict[updated_key] = updated_value
+        return clean_dict.copy()
+
+    def CleanAndCombineChoiceDocuments(self, json_data):
+        grouped_data = dict()
+        acord_data = False
+        acordDetails = None
+
+        for item in json.loads(json_data):
+            if not acord_data:
+                acordDetails = item.get('acordDetails')
+            carriers = item.get('carriers')
+            carrierCode = carriers.get('carrierCode')
+            carrierChoiceCode = carriers.get('carrierChoiceCode')
+            grouped_data[(carrierCode, carrierChoiceCode)] = {
+                'choices': {}, 'carriers': []}
+
+        for item in json.loads(json_data):
+            carriers = item.get('carriers')
+            carrierCode = carriers.get('carrierCode')
+            carrierChoiceCode = carriers.get('carrierChoiceCode')
+
+            if not grouped_data.get((carrierCode, carrierChoiceCode)):
+                choices = item.get('choices')
+                products = item.get('products')
+                carriers = item.get('carriers')
+                refined_products = self.CleanKeyValuePair(products)
+                refined_choices = self.CleanKeyValuePair(choices)
+                refined_carriers = self.CleanKeyValuePair(carriers)
+                refined_carriers['products'] = [refined_products]
+                grouped_data[(carrierCode, carrierChoiceCode)
+                             ]['choices'] = refined_choices
+                grouped_data[(carrierCode, carrierChoiceCode)
+                             ]['carriers'] = [refined_carriers]
+            else:
+                choices = item.get('choices')
+                products = item.get('products')
+                refined_products = self.CleanKeyValuePair(products)
+                refined_choices = self.CleanKeyValuePair(choices)
+                refined_carriers = self.CleanKeyValuePair(carriers)
+                refined_carriers['products'] = [refined_products]
+                grouped_data[(carrierCode, carrierChoiceCode)
+                             ]['choices'].update(refined_choices)
+                grouped_data[(carrierCode, carrierChoiceCode)
+                             ]['carriers'].append(refined_carriers)
+
+        carriers_list = []
+        choice_document = {}
+        for carriers_and_choices in list(grouped_data.values()):
+            carriers = carriers_and_choices.get('carriers')
+            carrier_document = {'products': []}
+            for carrier in carriers:
+                for key, val in carrier.items():
+                    if key == 'products':
+                        carrier_document['products'].append(val[0])
+                    else:
+                        carrier_document[key] = val
+            carriers_list.append(carrier_document)
+            choice_document.update(carriers_and_choices.get('choices'))
+
+        choice_document['carriers'] = carriers_list
+        choice_document['insuranceLine'] = insuranceLine
+        choice_document['choiceVersion'] = self.version
+
+        if acordDetails:
+            acordDict = list()
+            acordName = acordDetails.get('acordName')
+            acordChoiceCode = acordDetails.get('acordChoiceCode')
+            if (acordName and acordChoiceCode):
+                acordNameList = acordName.split(',')
+                for name in acordNameList:
+                    each_doc = {}
+                    each_doc['acordName'] = name
+                    each_doc['acordChoiceCode'] = acordChoiceCode
+                    acordDict.append(each_doc.copy())
+                choice_document['acordDetails'] = acordDict
+
+        return choice_document.copy()
+
+    def CreateChoiceJson(self, sliced_df):
+        choice_documents = list()
+        group_fields = ['name', 'code']
+        sliced_df.drop_duplicates(inplace=True)
+        gb = sliced_df.groupby(by=group_fields, axis=0, as_index=True,
+                               sort=True, group_keys=True, observed=False, dropna=True)
+        gb = (dict(list(gb)))
+        for key, val in gb.items():
+            combined_df = val.assign(carriers=lambda r: list(
+                r[['carrierCode', 'carrierChoiceCode']].to_dict(orient='records')))
+            combined_df = combined_df.assign(products=lambda r: list(
+                r[['productCode', 'states', 'excludedStates']].to_dict(orient='records')))
+            combined_df = combined_df.assign(choices=lambda r: list(
+                r[['questionId', 'elementName', 'name', 'code', 'priority', '_id', 'selected', 'neglectsOther']].to_dict(orient='records')))
+            combined_df = combined_df.assign(acordDetails=lambda r: list(
+                r[['acordName', 'acordChoiceCode']].to_dict(orient='records')))
+            final_df = combined_df[['carriers',
+                                    'choices', 'products', 'acordDetails']]
+            final_df.reset_index(inplace=True, drop=True)
+            final_df.dropna(inplace=True)
+            each_doc = final_df.to_json(orient='records')
+            each_doc = self.CleanAndCombineChoiceDocuments(each_doc)
+            choice_documents.append(each_doc.copy())
+        return choice_documents
+
+    def CreateChoiceConfiguration(self, filename, sheet_name):
+        try:
+            df_choices = pd.read_excel(filename, sheet_name=sheet_name, dtype=str)
+            uniqueQuestionIds = df_choices['questionId'].unique()
+            choice_container = list()
+            for uniqueQuestionId in uniqueQuestionIds:
+                sliced_df = df_choices[df_choices['questionId']
+                                    == uniqueQuestionId]
+                choice_documents = self.CreateChoiceJson(sliced_df)
+                choice_container += choice_documents
+        except SGException:
+            raise SGException(scope=sys._getframe().f_code.co_name)
+        else:
+            logger.info('Choice Configuration Created')
+            return choice_container
+
+    def CleanAndCombineCoverageDocuments(self, json_data):
+        json_data = eval(json_data)
+        carriers_list = []
+        coverages = list()
+        coverage_documents = {}
+        final_doc = {'coverages': []}
+        for item in json_data:
+            coveragesSet = eval(item.get('coveragesSet'))
+            refined_coveragesSet = self.CleanKeyValuePair(coveragesSet)
+            name = refined_coveragesSet.get('coverageValueSet')
+            code = refined_coveragesSet.get('coverageResponse')
+            name, code = ''.join(name.split('\\')), ''.join(code.split('\\'))
+            coverage_documents[(name, code)] = {
+                'carriers': [], 'coverageValueSet': None, 'coverageResponse': None}
+
+        for item in json_data:
+            carriers = eval(item.get('carriers'))
+            refined_carriers = self.CleanKeyValuePair(carriers)
+            carriers_list.append(refined_carriers)
+
+            coverages = eval(item.get('coverages'))
+            refined_coverages = self.CleanKeyValuePair(coverages)
+
+            coveragesSet = eval(item.get('coveragesSet'))
+            refined_coveragesSet = self.CleanKeyValuePair(coveragesSet)
+
+            name = refined_coveragesSet.get('coverageValueSet')
+            code = refined_coveragesSet.get('coverageResponse')
+            name, code = ''.join(name.split('\\')), ''.join(code.split('\\'))
+
+            if coverage_documents.get((name, code)):
+                coverage_documents[(name, code)]['carriers'].append(
+                    refined_carriers)
+                coverage_documents[(name, code)]['coverageValueSet'] = name
+                coverage_documents[(name, code)]['coverageResponse'] = code
+
+        for value in list(coverage_documents.values()):
+            final_doc['coverages'].append(value)
+
+        final_doc.update(refined_coverages)
+        final_doc['_id'] = final_doc.get('coverageName')
+        final_doc['insuranceLine'] = insuranceLine
+        final_doc['coverageVersion'] = self.version
+
+        if final_doc.get('coverageName') in aggregateAndOccurrence:
+            final_doc['splitCoverages'] = aggregateAndOccurrenceSplit
+        elif final_doc.get('coverageName') in accidentPolicyEmployee:
+            final_doc['splitCoverages'] = accidentPolicyEmployeeSplit
+
+        return final_doc
+
+    def CreateCoverageJson(self, sliced_df):
+        combined_df = sliced_df.assign(carriers=lambda r: list(
+            r[['products', 'carrierId', 'excludedStates', 'states', 'industries', 'excludedIndustries']].to_dict(orient='records')))
+        combined_df = combined_df.assign(coverages=lambda r: list(
+            r[['coverageName', 'coverageCategory']].to_dict(orient='records')))
+        combined_df = combined_df.assign(coveragesSet=lambda r: list(
+            r[['coverageValueSet', 'coverageResponse']].to_dict(orient='records')))
+        final_df = combined_df[['carriers', 'coverages', 'coveragesSet']]
+        final_df['carriers'] = final_df['carriers'].astype(str)
+        final_df['coverages'] = final_df['coverages'].astype(str)
+        final_df['coveragesSet'] = final_df['coveragesSet'].astype(str)
+        final_df.drop_duplicates(inplace=True)
+        final_df.reset_index(inplace=True, drop=True)
+        final_df.dropna(inplace=True)
+        each_doc = final_df.to_json(orient='records')
+        each_doc = self.CleanAndCombineCoverageDocuments(each_doc)
+        return each_doc
+
+    def CreateCoverageConfiguration(self, filename, sheet_name):
+        try:
+            df_coverages = pd.read_excel(
+                filename, sheet_name=sheet_name, dtype=str)
+            uniquecoverageNames = df_coverages['coverageName'].unique()
+            coverage_container = list()
+            for uniquecoverageName in uniquecoverageNames:
+                sliced_df = df_coverages[df_coverages['coverageName']
+                                        == uniquecoverageName]
+                coverage_documents = self.CreateCoverageJson(sliced_df)
+                defaultCoverages = self.default_coverages.get(
+                    coverage_documents.get('_id'))
+                if defaultCoverages:
+                    coverage_documents['defaultCoverages'] = defaultCoverages['defaultCoverages']
+
+                coverage_container.append(coverage_documents)
+        except SGException:
+            raise SGException(scope=sys._getframe().f_code.co_name)
+        else:
+            logger.info('Coverage Configuration Created')
+            return coverage_container
+
+    def CreateDefaultCoverages(self, filename, sheet_name):
+        default_cov_df = pd.read_excel(
+            filename, sheet_name=sheet_name, dtype=str)
+        unique_coverage_ids = default_cov_df['elementName'].unique()
+        for unique_coverage_id in unique_coverage_ids:
+            temp_df = default_cov_df[default_cov_df['elementName']
+                                     == unique_coverage_id]
+            defaultCoverages = list()
+            each_doc = {}
+            for _, row in temp_df.iterrows():
+                products = list(set([k.strip()
+                                for k in row['productCode'].split(',')]))
+                coverageResponse = row['coverageResponse']
+                coverageValue = row['coverageValue']
+                carrierCode = row['carrierCode']
+                states = sorted(
+                    list(set([k.strip() for k in row['states'].split(',')])))
+                document = {'products': products, 'coverageResponse': coverageResponse,
+                            'coverageValue': coverageValue, 'carrierCode': carrierCode, 'states': states}
+                defaultCoverages.append(document.copy())
+
+            each_doc['defaultCoverages'] = defaultCoverages
+            self.default_coverages[unique_coverage_id] = each_doc.copy()
+
+    def DeployConfigurations(self, collection_name, container):
+        try:
+            logger.info(
+                f"Pushing changes to Dev Environment for {collection_name}")
+            json_file_path = os.path.join(
+                script_path, collection_name + '.json')
+            with open(json_file_path, 'w') as tmp_json:
+                json.dump(container, tmp_json)
+            p = subprocess.run(['mongoimport', f'--uri={dev_connection}', '--authenticationDatabase=admin',
+                                f'--db={db}', f'--collection={collection_name}', '--type=json', '--mode=upsert',
+                                f'--file={json_file_path}', '--jsonArray'], capture_output=true, text=true)
+            if p.stdout:
+                logger.info(p.stdout)
+            if p.stderr:
+                logger.info(p.stderr)
+        except SGException:
+            raise SGException(message=f"Error when performing mongo import operation for {collection_name}.",
+                            scope=sys._getframe().f_code.co_name)
+        finally:
+            os.remove(json_file_path)
+
+
+#########################################################
+###****------- Functions outside of class --------****###
+#########################################################
+
+def check_mongo(connection, maxServerSelDelay):
+    try:
+        db = MongoClient(
+            connection, serverSelectionTimeoutMS=maxServerSelDelay)
+        db.server_info()
+    except (pyE.ServerSelectionTimeoutError, pyE.OperationFailure, pyE.ConnectionFailure) as E:
+        logger.error(f'PyMongo cannot connect to any server: {E._message}')
+        exit(0)
+    except Exception as e:
+        logger.error(f'PyMongo cannot connect to any server: {e}')
+        exit(0)
+    else:
+        logger.info(f'Mongo Server Status: Ready to acccept Deployment')
+
+
+if __name__ == '__main__':
+    check_mongo(connection=dev_connection, maxServerSelDelay=1000)
+    qs = QuestionSchemaGenerator()
+    container = []
+    logger.info(
+        f'Transforming Data for Deploying {collection_check_list} for Commercial Line')
+    try:
+        for collection_name in collection_check_list:
+            if collection_name == 'md_questions':
+                qs.CreateCarrierSpecificFilter(
+                    filename=in_file, sheet_name=carrier_sheet_name)
+                qs.CreateQuestionDefaults(
+                    filename=in_file, sheet_name=carrier_sheet_name)
+                container = qs.CreateQuestionConfiguration(
+                    filename=in_file, sheet_name=question_sheet_name)
+            elif collection_name == 'md_choices':
+                container = qs.CreateChoiceConfiguration(
+                    filename=in_file, sheet_name=choice_sheet_name)
+            elif collection_name == 'md_product_coverages':
+                qs.CreateDefaultCoverages(filename=in_file, sheet_name=coverage_default_sheet_name)
+                container = qs.CreateCoverageConfiguration(
+                    filename=in_file, sheet_name=coverage_sheet_name)
+            qs.DeployConfigurations(
+                collection_name=collection_name, container=container)
+    except SGException as E:
+        logging.error(f'Error={E}')
+    else:
+        logger.info('Deployment is completed')
