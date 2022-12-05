@@ -63,14 +63,14 @@ logger.info('Logger Setup Completed')
 #########################################################
 
 script_path = os.path.dirname(os.path.realpath(__file__))
-file_name = [f for f in os.listdir(script_path) if f.endswith('.xlsx')][0]
-in_file = os.path.join(script_path, file_name)
+csv_path = os.path.join(script_path, 'csv')
 
 question_sheet_name = 'Questions'
 carrier_sheet_name = 'carrierSpecificFilter'
 choice_sheet_name = 'Choices'
 coverage_sheet_name = 'Coverages'
 coverage_default_sheet_name = 'DEFAULT COVERAGES'
+agency_standard_sheet_name = 'AgencyStandards'
 
 
 lobs = [args.lob]
@@ -81,8 +81,8 @@ collection_to_update = {
     'md_product_coverages': args.coverages
 }
 
-dev_connection = 'mongodb://rgdadmin:07frSJ47F6WOn8UV@localhost:27017'
-# dev_connection = 'mongodb+srv://sageProdAdmin:NpHb%21Y%3Ah%2ByxE5%3Bb~@dev-4-2.muwda.mongodb.net'
+# dev_connection = 'mongodb://rgdadmin:07frSJ47F6WOn8UV@localhost:27017'
+dev_connection = 'mongodb+srv://sageProdAdmin:NpHb%21Y%3Ah%2ByxE5%3Bb~@dev-4-2.muwda.mongodb.net'
 db = 'dataDB'
 
 delta_discard_fields = ['insuranceLine']
@@ -167,7 +167,7 @@ class QuestionSchemaGenerator(object):
             return None
 
     def integerEvaluate(self, variable):
-        return int(variable)
+        return int(float(variable))
 
     def listEvaluate(self, variable):
         try:
@@ -304,11 +304,12 @@ class QuestionSchemaGenerator(object):
 
         return combined_filter
 
-    def CreateQuestionDefaults(self, filename=in_file, sheet_name=question_sheet_name):
+    def CreateQuestionDefaults(self, filename):
         try:
             fields_list = ['questionId', 'carrierCode',
                            'productCode', 'defaultValue']
-            df = pd.read_excel(filename, sheet_name=sheet_name, dtype=str)
+            csv_file_path = os.path.join(csv_path, filename + '.csv')
+            df = pd.read_csv(csv_file_path, dtype=str)
             df = df[~df['defaultValue'].isna()]
             refined_df = df.reindex(columns=fields_list)
             uniqueQuestionIds = refined_df['questionId'].unique()
@@ -327,10 +328,10 @@ class QuestionSchemaGenerator(object):
         else:
             logger.info('Question Defaults Created')
 
-    def CreateCarrierSpecificFilter(self, filename, sheet_name):
+    def CreateCarrierSpecificFilter(self, filename):
         try:
-
-            df = pd.read_excel(filename, sheet_name=sheet_name, dtype=str)
+            csv_file_path = os.path.join(csv_path, filename + '.csv')
+            df = pd.read_csv(csv_file_path, dtype=str)
             # df.drop('rater', inplace=True, axis=1)
             uniqueQuestionIds = df['questionId'].unique()
             for uniqueQuestionId in uniqueQuestionIds:
@@ -350,10 +351,10 @@ class QuestionSchemaGenerator(object):
         label = label.lower()
         return string.capwords(label)
 
-    def CreateQuestionConfiguration(self, filename, sheet_name):
+    def CreateQuestionConfiguration(self, filename):
         try:
-            df_questions = pd.read_excel(
-                filename, sheet_name=sheet_name, dtype=str)
+            csv_file_path = os.path.join(csv_path, filename + '.csv')
+            df_questions = pd.read_csv(csv_file_path, dtype=str)
             columns = df_questions.columns
             """Create a list based on which processing of nested configs will be easier"""
             question_cols = [k for k in columns if k.startswith(
@@ -612,10 +613,10 @@ whose display={question_document.get('display')}")
             choice_documents.append(each_doc.copy())
         return choice_documents
 
-    def CreateChoiceConfiguration(self, filename, sheet_name):
+    def CreateChoiceConfiguration(self, filename):
         try:
-            df_choices = pd.read_excel(
-                filename, sheet_name=sheet_name, dtype=str)
+            csv_file_path = os.path.join(csv_path, filename + '.csv')
+            df_choices = pd.read_csv(csv_file_path, dtype=str)
             # df_choices = df_choices[df_choices['display'].isin([True, 'TRUE', 'True'])]
             df_choices = df_choices[df_choices['productCode'].isin(lobs)]
             df_choices = df_choices[df_choices['Verified'].isin(
@@ -706,8 +707,8 @@ whose display={question_document.get('display')}")
         return each_doc
 
     def CreateCoverageConfiguration(self, filename, sheet_name):
-        df_coverages = pd.read_excel(
-            filename, sheet_name=sheet_name, dtype=str)
+        csv_file_path = os.path.join(csv_path, filename + '.csv')
+        df_coverages = pd.read_csv(csv_file_path, dtype=str)
         uniquecoverageNames = df_coverages['coverageName'].unique()
         coverage_container = list()
 
@@ -730,9 +731,9 @@ whose display={question_document.get('display')}")
             fh.write(coverage_container)
 
     # We might need this method in future when we include coverages in this script
-    def CreateDefaultCoverages(self, filename, sheet_name):
-        default_cov_df = pd.read_excel(
-            filename, sheet_name=sheet_name, dtype=str)
+    def CreateDefaultCoverages(self, filename):
+        csv_file_path = os.path.join(csv_path, filename + '.csv')
+        default_cov_df = pd.read_csv(csv_file_path, dtype=str)
         unique_coverage_ids = default_cov_df['elementName'].unique()
         default_coverages = dict()
         for unique_coverage_id in unique_coverage_ids:
@@ -810,17 +811,16 @@ if __name__ == '__main__':
     try:
         for collection_name in collection_check_list:
             if collection_name == 'md_questions':
-                qs.CreateCarrierSpecificFilter(
-                    filename=in_file, sheet_name=carrier_sheet_name)
-                qs.CreateQuestionDefaults(
-                    filename=in_file, sheet_name=carrier_sheet_name)
+                qs.CreateCarrierSpecificFilter(filename=carrier_sheet_name)
+                qs.CreateQuestionDefaults(filename=carrier_sheet_name)
                 container = qs.CreateQuestionConfiguration(
-                    filename=in_file, sheet_name=question_sheet_name)
+                    filename=question_sheet_name)
             elif collection_name == 'md_choices':
                 container = qs.CreateChoiceConfiguration(
-                    filename=in_file, sheet_name=choice_sheet_name)
+                    filename=choice_sheet_name)
             elif collection_name == 'md_product_coverages':
-                container = coverage.deploy_coverage(filename=in_file)
+                container = coverage.deploy_coverage(
+                    coverage_filename=coverage_sheet_name, ags_filename=agency_standard_sheet_name)
             qs.DeployConfigurations(
                 collection_name=collection_name, container=container)
     except SGException as E:

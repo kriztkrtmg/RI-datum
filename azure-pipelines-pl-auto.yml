@@ -25,9 +25,10 @@ steps:
       echo "Copying Required files"
       mkdir datum/
       mkdir datum/scripts/
+      mkdir datum/csv
       cp -rf project-datum/PL/pl_schema_generator.py datum/
       cp -rf project-datum/PL/coverage.py datum/
-      cp -rf DataSOT/PL_AUTO/*.xlsx datum/infile.xlsx
+      cp -rf DataSOT/PL_AUTO/csv/*.csv datum/csv/
       cp -rf project-datum/requirements.txt datum/
       cp -rf project-datum/scripts/deploy/deploy_pl_auto.sh datum/scripts/deploy.sh
       cp -rf project-datum/scripts/permission.sh datum/scripts/

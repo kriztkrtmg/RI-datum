@@ -1,4 +1,5 @@
 #Coverage script for PERSONAL LINE - HOME/AUTO - Scripted by - Christopher Thokar
+import os
 import sys
 import pandas as pd
 import pl_schema_generator as pl
@@ -35,7 +36,10 @@ def process_environment(agencyStandards_df, dataframe_collections):
         for each_choice in choice_level_dataframe:
             carrier_section_df = each_choice[['priority','enabled','carrierChoiceCode','carrierCode','integrationType','products','states']]
             carrier_section_df['products'] = [d.split(',') for d in carrier_section_df['products']]
-            carrier_section_df['states'] = [d.split(',') for d in carrier_section_df['states']]
+            try:
+                carrier_section_df['states'] = [d.split(',') for d in carrier_section_df['states']]
+            except AttributeError as E:
+                pl.logger.warn(f"scope={sys._getframe().f_code.co_name} message=Both states and Exclued states are empty")
             carrier_df = carrier_section_df[['enabled','carrierChoiceCode','carrierCode','integrationType','products','states']]
             carrier_df['carrierChoiceCode'] = [None if type(d) == float else d for d in carrier_df['carrierChoiceCode']]
             carrier_df['enabled'] = [None if type(d) == float else True if d.lower() == 'true' else False for d in carrier_df['enabled']]
@@ -103,10 +107,12 @@ def process_environment(agencyStandards_df, dataframe_collections):
     return dictionary_list
 
 
-def deploy_coverage(filename):
+def deploy_coverage(coverage_filename, ags_filename):
     try:
-        agencyStandards_df = pd.read_excel(filename, sheet_name='AgencyStandards', dtype=str)
-        coverages_df = pd.read_excel(filename, sheet_name='Coverages', dtype=str)
+        cov_csv_file_path = os.path.join(pl.csv_path, coverage_filename + '.csv')
+        ags_csv_file_path = os.path.join(pl.csv_path, ags_filename + '.csv')
+        coverages_df = pd.read_csv(cov_csv_file_path, dtype=str)
+        agencyStandards_df = pd.read_csv(ags_csv_file_path, dtype=str)
         coverages_df['priority'] = [int(d) for d in coverages_df['priority']]
         coverages_df['states'] = coverages_df.apply(handleStates, axis=1)
         coverages_df.drop(columns=['excluded_states','Remarks','Additional Remarks'], inplace=True)
