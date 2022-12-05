@@ -8,6 +8,7 @@ import string
 import argparse
 import logging
 import subprocess
+from datetime import datetime
 from pymongo import MongoClient
 import pymongo.errors as pyE
 import coverage
@@ -154,6 +155,8 @@ class QuestionSchemaGenerator(object):
         self.changed_choices_ids = list()
         self.changed_coverage_ids = list()
         self.product_lookup = dict()
+        current_date = datetime.now()
+        self.version = current_date.strftime(f"%Y-%m-%d")
 
     def booleanEvaluate(self, variable):
         if variable in ['True', 'true', 'TRUE', '1', 1]:
@@ -392,6 +395,7 @@ class QuestionSchemaGenerator(object):
                         question_document[updated_field] = field_value
                         question_document['insuranceLine'] = insuranceLine
                         question_document['status'] = 'CREATED'
+                        question_document['questionVersion'] = self.version
 
                 """ Handle the priority for phoenix"""
                 headerPriority = question_document.get('headerPriority')
@@ -565,6 +569,7 @@ whose display={question_document.get('display')}")
 
         choice_document['carriers'] = carriers_list
         choice_document['insuranceLine'] = insuranceLine
+        choice_document['choiceVersion'] = self.version
 
         if acordDetails:
             acordDict = list()
@@ -671,6 +676,7 @@ whose display={question_document.get('display')}")
         final_doc.update(refined_coverages)
         final_doc['_id'] = final_doc.get('coverageName')
         final_doc['insuranceLine'] = insuranceLine
+        final_doc['coverageVersion'] = self.version
 
         if final_doc.get('coverageName') in aggregateAndOccurrence:
             final_doc['splitCoverages'] = aggregateAndOccurrenceSplit
