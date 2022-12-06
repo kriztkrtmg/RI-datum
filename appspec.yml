@@ -17,12 +17,6 @@ permissions:
     mode: 755
     type:
       - directory
-  - object: /home/ubuntu/datum/csv/
-    pattern: "**"
-    owner: ubuntu
-    mode: 755
-    type:
-      - file
   - object: /home/ubuntu/datum
     pattern: "*csv*"
     owner: ubuntu
