@@ -17,7 +17,7 @@ pool:
 
 steps:
 - checkout: self
-- checkout: git://Dev/DataSOT
+- checkout: DataSOT
 - task: CmdLine@2
   displayName: 'Assemle files to zip'
   inputs:
