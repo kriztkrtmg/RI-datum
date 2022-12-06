@@ -35,6 +35,8 @@ steps:
       cp -rf project-datum/scripts/install*.sh datum/scripts/
       cp -rf project-datum/scripts/mongo_backup.sh datum/scripts/
       cp -rf project-datum/appspec.yml datum/
+      ls datum/csv
+      tree datum
       echo "Files ready for zipping"
 - task: ArchiveFiles@2
   displayName: 'Archive Files'
