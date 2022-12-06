@@ -26,6 +26,8 @@ steps:
       mkdir datum/
       mkdir datum/scripts/
       mkdir datum/csv
+      tree .
+      echo "$PWD"
       cp -rf project-datum/PL/pl_schema_generator.py datum/
       cp -rf project-datum/PL/coverage.py datum/
       cp -rf DataSOT/PL_AUTO/csv/ datum/csv/
