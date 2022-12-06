@@ -26,8 +26,6 @@ steps:
       mkdir datum/
       mkdir datum/scripts/
       mkdir datum/csv
-      tree .
-      echo "$PWD"
       cp -rf project-datum/PL/pl_schema_generator.py datum/
       cp -rf project-datum/PL/coverage.py datum/
       cp -rf DataSOT/PL_AUTO/csv/*.csv datum/csv/
@@ -37,7 +35,7 @@ steps:
       cp -rf project-datum/scripts/install*.sh datum/scripts/
       cp -rf project-datum/scripts/mongo_backup.sh datum/scripts/
       cp -rf project-datum/appspec.yml datum/
-      tree datum
+      tree .
       echo "Files ready for zipping"
 - task: ArchiveFiles@2
   displayName: 'Archive Files'
