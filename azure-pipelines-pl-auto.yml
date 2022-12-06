@@ -10,7 +10,7 @@ resources:
   - repository: DataSOT
     type: git
     name: Dev/DataSOT
-    ref: main
+    ref: develop
 
 pool:
   vmImage: ubuntu-latest
@@ -28,14 +28,13 @@ steps:
       mkdir datum/csv
       cp -rf project-datum/PL/pl_schema_generator.py datum/
       cp -rf project-datum/PL/coverage.py datum/
-      cp -rf DataSOT/PL_AUTO/csv/*.csv datum/csv/
+      cp -rf DataSOT/PL_AUTO/csv/* datum/csv/
       cp -rf project-datum/requirements.txt datum/
       cp -rf project-datum/scripts/deploy/deploy_pl_auto.sh datum/scripts/deploy.sh
       cp -rf project-datum/scripts/permission.sh datum/scripts/
       cp -rf project-datum/scripts/install*.sh datum/scripts/
       cp -rf project-datum/scripts/mongo_backup.sh datum/scripts/
       cp -rf project-datum/appspec.yml datum/
-      ls datum/csv
       tree datum
       echo "Files ready for zipping"
 - task: ArchiveFiles@2
