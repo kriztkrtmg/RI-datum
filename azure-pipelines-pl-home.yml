@@ -10,30 +10,32 @@ resources:
   - repository: DataSOT
     type: git
     name: Dev/DataSOT
-    ref: main
+    ref: develop
 
 pool:
   vmImage: ubuntu-latest
 
 steps:
 - checkout: self
-- checkout: git://Dev/DataSOT
+- checkout: DataSOT
 - task: CmdLine@2
-  displayName: 'Assemle files to zip'
+  displayName: 'Assemble files to zip'
   inputs:
     script: |
       echo "Copying Required files"
       mkdir datum/
       mkdir datum/scripts/
+      mkdir datum/csv
       cp -rf project-datum/PL/pl_schema_generator.py datum/
       cp -rf project-datum/PL/coverage.py datum/
-      cp -rf DataSOT/PL_HOME/*.xlsx datum/infile.xlsx
+      cp -rf DataSOT/PL_HOME/csv/*.csv datum/csv/
       cp -rf project-datum/requirements.txt datum/
       cp -rf project-datum/scripts/deploy/deploy_pl_home.sh datum/scripts/deploy.sh
       cp -rf project-datum/scripts/permission.sh datum/scripts/
       cp -rf project-datum/scripts/install*.sh datum/scripts/
       cp -rf project-datum/scripts/mongo_backup.sh datum/scripts/
       cp -rf project-datum/appspec.yml datum/
+      tree .
       echo "Files ready for zipping"
 - task: ArchiveFiles@2
   displayName: 'Archive Files'
