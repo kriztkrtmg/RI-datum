@@ -19,7 +19,7 @@ steps:
 - checkout: self
 - checkout: DataSOT
 - task: CmdLine@2
-  displayName: 'Assemle files to zip'
+  displayName: 'Assemble files to zip'
   inputs:
     script: |
       echo "Copying Required files"
