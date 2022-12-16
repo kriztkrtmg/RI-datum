@@ -310,6 +310,7 @@ class QuestionSchemaGenerator(object):
                            'productCode', 'defaultValue']
             csv_file_path = os.path.join(csv_path, filename + '.csv')
             df = pd.read_csv(csv_file_path, dtype=str)
+            df.replace(r" ", "", inplace=True)
             df = df[~df['defaultValue'].isna()]
             refined_df = df.reindex(columns=fields_list)
             uniqueQuestionIds = refined_df['questionId'].unique()
@@ -333,6 +334,7 @@ class QuestionSchemaGenerator(object):
             csv_file_path = os.path.join(csv_path, filename + '.csv')
             df = pd.read_csv(csv_file_path, dtype=str)
             # df.drop('rater', inplace=True, axis=1)
+            df.replace(r" ", "", inplace=True)
             uniqueQuestionIds = df['questionId'].unique()
             for uniqueQuestionId in uniqueQuestionIds:
                 sliced_df = df[df['questionId'] == uniqueQuestionId]
@@ -355,6 +357,7 @@ class QuestionSchemaGenerator(object):
         try:
             csv_file_path = os.path.join(csv_path, filename + '.csv')
             df_questions = pd.read_csv(csv_file_path, dtype=str)
+            df_questions.replace(r" ", "", inplace=True)
             columns = df_questions.columns
             """Create a list based on which processing of nested configs will be easier"""
             question_cols = [k for k in columns if k.startswith(
@@ -617,6 +620,7 @@ whose display={question_document.get('display')}")
         try:
             csv_file_path = os.path.join(csv_path, filename + '.csv')
             df_choices = pd.read_csv(csv_file_path, dtype=str)
+            df_choices.replace(r" ", "", inplace=True)
             # df_choices = df_choices[df_choices['display'].isin([True, 'TRUE', 'True'])]
             df_choices = df_choices[df_choices['productCode'].isin(lobs)]
             df_choices = df_choices[df_choices['Verified'].isin(
@@ -709,6 +713,7 @@ whose display={question_document.get('display')}")
     def CreateCoverageConfiguration(self, filename, sheet_name):
         csv_file_path = os.path.join(csv_path, filename + '.csv')
         df_coverages = pd.read_csv(csv_file_path, dtype=str)
+        df_coverages.replace(r" ", "", inplace=True)
         uniquecoverageNames = df_coverages['coverageName'].unique()
         coverage_container = list()
 
@@ -734,6 +739,7 @@ whose display={question_document.get('display')}")
     def CreateDefaultCoverages(self, filename):
         csv_file_path = os.path.join(csv_path, filename + '.csv')
         default_cov_df = pd.read_csv(csv_file_path, dtype=str)
+        default_cov_df.replace(r" ", "", inplace=True)
         unique_coverage_ids = default_cov_df['elementName'].unique()
         default_coverages = dict()
         for unique_coverage_id in unique_coverage_ids:
