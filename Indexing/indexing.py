@@ -24,6 +24,7 @@ collectionMapping = {
 dbList = ["dataDB"]
 
 
+
 class DataMigration:
     def __init__(self, mongoUri: str):
         # Establish connection
