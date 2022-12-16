@@ -14,7 +14,7 @@ collectionMapping = {
                     "md_default_coverages": ["elementName", "insuranceLine", "defaultCoverages.products", "defaultCoverages.states", "defaultCoverages.carrierCode"], 
                     "md_lookup_api_configurations": ["headerId", "identifier", "questionId"], 
                     "md_pl_coverage": ["elementName", "products", "choices.carriers.carrierCode", "choices.carriers.integrationType", "choices.carriers.products", "choices.carriers.states"],
-                    "md_product_coverage": ["elementName", "products", "choices.carriers.carrierCode", "choices.carriers.products", "choices.carriers.states"],
+                    "md_product_coverage": ["coverageName", "choices.carriers.carrierId", "choices.carriers.products", "choices.carriers.states"],
                     "md_line_of_business": ["code", "broadLineBusinessCode", "carrierCode"]
                 }
         },
