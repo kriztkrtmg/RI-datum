@@ -78,7 +78,7 @@ lobs = [args.lob]
 collection_to_update = {
     'md_questions': args.questions,
     'md_choices': args.choices,
-    'md_pl_coverages': args.coverages
+    'md_pl_coverage': args.coverages
 }
 
 dev_connection = 'mongodb://rgdadmin:07frSJ47F6WOn8UV@localhost:27017'
