@@ -11,8 +11,11 @@ FILE=backup-"`date "+%F-%T"`"
 # Backup directory
 DEST=/home/ubuntu/mongo_dump
 
-# Dump mongo
-mongodump --uri=$URI --authenticationDatabase=admin --db=$DB --out=$DEST --gzip
+collections=(md_questions md_pl_coverage md_choices)
+for collection in $collections; do
+    # Dump mongo
+    mongodump --uri=$URI --authenticationDatabase=admin --db=$DB --collection=$collection --out=$DEST --gzip
+done
 
 # Upload to s3
 aws s3 cp $DEST/$DB/ s3://$BUCKET/$FILE/ --recursive --acl public-read
