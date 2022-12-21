@@ -5,7 +5,7 @@ from collections import defaultdict
 
 collectionMapping = {
         "create": {
-            "dataDB": {
+            "devPhoenixDB": {
                     "md_questions": ["questionNature", "headerId", "parentQuestionId", "carriers.bindable", "carriers.carrierCode", "carriers.products", "carriers.products.productCode", "parentQuestionIds", "display", "questionNature", "insuranceLine", "status", "propagationCondition", "dependentQuestionIds", "acordPath"], 
                     "md_choices": ["questionId", "elementName", "carriers.carrierCode", "carriers.products.productCode"], 
                     "md_choice_api_configurations": ["questionIds", "identifier"], 
@@ -21,7 +21,7 @@ collectionMapping = {
         "drop": {}
     }
 
-dbList = ["dataDB"]
+dbList = ["devPhoenixDB"]
 
 
 
