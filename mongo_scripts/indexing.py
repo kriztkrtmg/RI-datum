@@ -14,14 +14,38 @@ collectionMapping = {
                     "md_default_coverages": ["elementName", "insuranceLine", "defaultCoverages.products", "defaultCoverages.states", "defaultCoverages.carrierCode"], 
                     "md_lookup_api_configurations": ["headerId", "identifier", "questionId"], 
                     "md_pl_coverage": ["elementName", "products", "choices.carriers.carrierCode", "choices.carriers.integrationType", "choices.carriers.products", "choices.carriers.states"],
-                    "md_product_coverage": ["coverageName", "choices.carriers.carrierId", "choices.carriers.products", "choices.carriers.states"],
+                    # "md_product_coverage": ["coverageName", "choices.carriers.carrierId", "choices.carriers.products", "choices.carriers.states"],
+                    "md_line_of_business": ["code", "broadLineBusinessCode", "carrierCode"]
+                },
+            "qaPhoenixDB": {
+                    "md_questions": ["questionNature", "headerId", "parentQuestionId", "carriers.bindable", "carriers.carrierCode", "carriers.products", "carriers.products.productCode", "parentQuestionIds", "display", "questionNature", "insuranceLine", "status", "propagationCondition", "dependentQuestionIds", "acordPath"], 
+                    "md_choices": ["questionId", "elementName", "carriers.carrierCode", "carriers.products.productCode"], 
+                    "md_choice_api_configurations": ["questionIds", "identifier"], 
+                    "md_carrierInformation": ["carrierCode", "productType", "stateConfig.state"], 
+                    "md_choice_conditions": ["carriers.carrierCode", "carriers.products.productCode", "elementName", "questionId"], 
+                    "md_default_coverages": ["elementName", "insuranceLine", "defaultCoverages.products", "defaultCoverages.states", "defaultCoverages.carrierCode"], 
+                    "md_lookup_api_configurations": ["headerId", "identifier", "questionId"], 
+                    "md_pl_coverage": ["elementName", "products", "choices.carriers.carrierCode", "choices.carriers.integrationType", "choices.carriers.products", "choices.carriers.states"],
+                    # "md_product_coverage": ["coverageName", "choices.carriers.carrierId", "choices.carriers.products", "choices.carriers.states"],
+                    "md_line_of_business": ["code", "broadLineBusinessCode", "carrierCode"]
+                },
+            "uatPhoenixDB": {
+                    "md_questions": ["questionNature", "headerId", "parentQuestionId", "carriers.bindable", "carriers.carrierCode", "carriers.products", "carriers.products.productCode", "parentQuestionIds", "display", "questionNature", "insuranceLine", "status", "propagationCondition", "dependentQuestionIds", "acordPath"], 
+                    "md_choices": ["questionId", "elementName", "carriers.carrierCode", "carriers.products.productCode"], 
+                    "md_choice_api_configurations": ["questionIds", "identifier"], 
+                    "md_carrierInformation": ["carrierCode", "productType", "stateConfig.state"], 
+                    "md_choice_conditions": ["carriers.carrierCode", "carriers.products.productCode", "elementName", "questionId"], 
+                    "md_default_coverages": ["elementName", "insuranceLine", "defaultCoverages.products", "defaultCoverages.states", "defaultCoverages.carrierCode"], 
+                    "md_lookup_api_configurations": ["headerId", "identifier", "questionId"], 
+                    "md_pl_coverage": ["elementName", "products", "choices.carriers.carrierCode", "choices.carriers.integrationType", "choices.carriers.products", "choices.carriers.states"],
+                    # "md_product_coverage": ["coverageName", "choices.carriers.carrierId", "choices.carriers.products", "choices.carriers.states"],
                     "md_line_of_business": ["code", "broadLineBusinessCode", "carrierCode"]
                 }
         },
         "drop": {}
     }
 
-dbList = ["devPhoenixDB"]
+dbList = ["devPhoenixDB", "qaPhoenixDB", "uatPhoenixDB"]
 
 
 
