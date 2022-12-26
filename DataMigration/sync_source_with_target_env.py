@@ -8,8 +8,8 @@ from datetime import datetime
 import argparse
 
 parser = argparse.ArgumentParser(description="Data migration to Higher environ", usage='%(prog)s [options]',)
-parser.add_argument('--source', '-s', default="dev", choices=["dev", "qa", "uat"], help='Source environment to be migrated: "dev", "qa", "uat" (default: %(default)s)S')
-parser.add_argument('--destination', '-d', default="qa", choices=["qa", "uat", "prod"], help='Destination environment to be migrated: "dev", "qa", "uat" (default: %(default)s)S')
+parser.add_argument('--source', '-s', default="dev", choices=["dev", "qa"], help='Source environment to be migrated: "dev", "qa", "uat" (default: %(default)s)S')
+parser.add_argument('--destination', '-d', default="qa", choices=["qa", "uat"], help='Destination environment to be migrated: "qa", "uat" (default: %(default)s)S')
 args = parser.parse_args()
 
 current_date = datetime.now()
@@ -27,19 +27,33 @@ Configuration Section
 target_environment = args.source
 source_environment = args.destination
 
-
 os_system = platform.system()
 
 carrier_configs = {
-					'BRWE':['AUTO'],
-					'ENCOMPASS':['AUTO'],
-					'FOREMOST':['AUTO'],
-					'TRAVELERS':['AUTO'],
-					'ASSURANCE':['AUTO'],
-					'NATIONWIDE':['AUTO']
+					# 'ASSURANCE': ['AUTO'],
+					# 'BRWE': ['AUTO'],
+					# 'NATIONWIDE': ['AUTO', 'HOME'],
+					# 'SAFECO': ['AUTO', 'HOME'],
+					# 'TRAVELERS': ['AUTO', 'HOME'],
+					# 'DAIRYLAND': ['AUTO'],
+					# 'ENCOMPASS': ['AUTO', 'HOME'],
+					# 'STILLWATER': ['AUTO'],
+					# 'FOREMOST': ['AUTO'],
+					# 'KEMPER': ['AUTO'],
+					# 'ELEPHANT': ['AUTO'],
+					# 'UNPR2': ['HOME'],
+					# 'HERITAGE': ['HOME'],
+					# 'PROGRESSIVE': ['HOME'],
+					# 'STILLWATER': ['HOME'],
+					# 'GAINSCO': ['AUTO']
+					'CLEARCOVER': ['AUTO'],
+					'ENCOMPASS': ['AUTO'],
+					'KEMPER': ['AUTO'],
+					'SAFECO': ['AUTO'],
+					'AMWINS': ['AUTO'],
+					'DAIRYLAND': ['AUTO'],
+					'NATIONALGENERAL': ['AUTO']
 				}
-
-
 
 direct_carriers = {
 		'AMTRUST': ['WC'],
@@ -57,34 +71,35 @@ direct_carriers = {
 }	
 
 migrate_collection_config = {
-								'md_questions' : True,
-								'md_choices' : True,
-								'md_carrierInformation' : True,
-								'md_carriers' : True,
-								'md_products' : True,
-								'md_pl_coverage' : True,
-								'md_product_coverages' : False,
-								'md_ncci_drilldowns' : False,
-								'md_appetite_guides' : False,
-								'md_payroll_guides' : False,
-								'md_default_coverages' : False,
-								'md_ineligibility_conditions': False,
-								'md_choice_conditions':False,
-								'cl_choice_api_configurations' : False,
-								'md_choice_api_configurations': False,
-								'md_acord_configurations': False,
-								'md_acord_mapping': False,
-								'md_crm_filters': False,
-								'md_industry_filter_applicable_carriers': False,
-								'md_industry_occupation_mapping': False,
-								'md_boolean_maps': False,
-								'md_headers': False,
-								'rating_template': True,
-								'md_ezlynx_templates': False,
-								'rating_authorization_config': False,
-								'rating_fetch_quotes_config': False,
-								'rating_post_processing_config': False,
-								'rating_pre_processing_config': False,
+				'cl_choice_api_configurations' : False,
+				'md_acord_configurations': False,
+				'md_acord_mapping': False,
+				'md_appetite_guides' : False,
+				'md_boolean_maps': False,
+				'md_carrierInformation' : False,
+				'md_carriers' : False,
+				'md_choice_api_configurations': False,
+				'md_choice_conditions':False,
+				'md_choices' : False,
+				'md_crm_filters': False,
+				'md_default_coverages' : False,
+				'md_ezlynx_templates': False,
+				'md_headers': False,
+				'md_industry_filter_applicable_carriers': False,
+				'md_industry_occupation_mapping': False,
+				'md_ineligibility_conditions': False,
+				'md_line_of_business': True,
+				'md_ncci_drilldowns' : False,
+				'md_payroll_guides' : False,
+				'md_pl_coverage' : False,
+				'md_product_coverages' : False,
+				'md_products' : False,
+				'md_questions' : False,
+				'rating_authorization_config': False,
+				'rating_fetch_quotes_config': False,
+				'rating_post_processing_config': False,
+				'rating_pre_processing_config': False,
+				'rating_template': False,
 }
 
 
@@ -104,42 +119,39 @@ donot_migrate_collections = [
 
 db_name_lookup = {
 
-					'md_questions' : 'sageDB',
-					'md_choices' : ['ratingDB', 'sageDB'],
-					'md_product_coverages' : 'sageDB',
-					'md_carrierInformation' : 'sageDB',
-					'md_pl_coverage' : 'sageDB',
+					'md_questions' : 'phoenixDB',
+					'md_choices' : ['ratingDB', 'phoenixDB'],
+					'md_product_coverages' : 'phoenixDB',
+					'md_carrierInformation' : ['phoenixDB', 'ratingDB'],
+					'md_pl_coverage' : 'phoenixDB',
 					'md_carriers' : 'ambrosiaDB',
 					'md_products' : 'ambrosiaDB',
-					'md_ncci_drilldowns' : 'sageDB',
+					'md_ncci_drilldowns' : 'phoenixDB',
 					'cl_industries' : 'ambrosiaDB',
 					'md_appetite_guides' : 'ambrosiaDB',
 					'md_payroll_guides' : 'ambrosiaDB',
-					'md_default_coverages' : 'sageDB',
-					'cl_choice_api_configurations' : 'sageDB',
-					'md_choice_api_configurations': 'sageDB',
-					'md_acord_configurations': 'sageDB',
-					'md_acord_mapping': 'sageDB',
-					'md_ineligibility_conditions': 'sageDB',
-					'md_choice_conditions': 'sageDB',
-					'md_carriers_specific_defaults': 'sageDB',
-					'md_crm_filters': 'sageDB',
+					'md_default_coverages' : 'phoenixDB',
+					'cl_choice_api_configurations' : 'phoenixDB',
+					'md_choice_api_configurations': 'phoenixDB',
+					'md_line_of_business':'phoenixDB',
+					'md_acord_configurations': 'phoenixDB',
+					'md_acord_mapping': 'phoenixDB',
+					'md_ineligibility_conditions': 'phoenixDB',
+					'md_choice_conditions': 'phoenixDB',
+					'md_carriers_specific_defaults': 'phoenixDB',
+					'md_crm_filters': 'phoenixDB',
 					'md_industry_filter_applicable_carriers': 'ambrosiaDB',
 					'md_ezlynx_templates': 'ratingDB',
 					'md_industry_occupation_mapping': 'ratingDB',
 					'md_boolean_maps': 'ratingDB',
-					'md_headers': 'sageDB',
+					'md_headers': 'phoenixDB',
 					'rating_authorization_config': 'ratingDB',
 					'rating_fetch_quotes_config': 'ratingDB',
 					'rating_post_processing_config': 'ratingDB',
 					'rating_pre_process_state_config': 'ratingDB',
 					'rating_pre_processing_config': 'ratingDB',
 					'rating_template': 'ratingDB'
-
 }
-
-
-
 
 """"--------------------------End of Dynamic Configurations----------------------------------------------"""
 direct_carriers_list = list(direct_carriers.keys())
@@ -233,6 +245,10 @@ for carrierCode, lobCds in carrier_configs.items():
 query_filter_by_collection['md_choices'] = {'$or': md_choices_filter}
 
 
+"""Generate Filter For md_line_of_business"""
+md_line_of_business_filter = {'_id':{'$in':carriers_info_ids}}
+print (md_line_of_business_filter)
+query_filter_by_collection['md_line_of_business_filter'] = md_line_of_business_filter
 """
 	Custom Data Migration ----- Disable this when not needed
 """
@@ -242,7 +258,7 @@ query_filter_by_collection['md_choices'] = {'$or': md_choices_filter}
 # query_filter_by_collection['md_carrierInformation'] = {'_id':{'$in':['RENEGADE_AUTO_PRCH', 'RENEGADE_AUTO_ENCOMPASS2', 'RENEGADE_AUTO_ENCOMPASS', 'RENEGADE_AUTO_PROGRESSIVE', 'RENEGADE_AUTO_KEMPERECO', 'RENEGADE_AUTO_GAINSCO', 'RENEGADE_AUTO_METLIFE', 'RENEGADE_AUTO_STILLWATER', 'RENEGADE_AUTO_KEMPERDELUXE', 'RENEGADE_AUTO_SOUTHERNGENERAL', 'RENEGADE_AUTO_ARROWHEAD', 'RENEGADE_AUTO_CLEARCOVER', 'RENEGADE_AUTO_KEMPERSTANDARD', 'RENEGADE_AUTO_TRAVELERS', 'RENEGADE_AUTO_BRWE', 'RENEGADE_AUTO_SAFECO', 'RENEGADE_AUTO_STATEAUTO', 'RENEGADE_AUTO_MERCURY', 'RENEGADE_AUTO_ASSURANCE', 'RENEGADE_AUTO_EMBARK', 'RENEGADE_AUTO_DAIRYLAND', 'RENEGADE_AUTO_NATIONALGENERAL', 'RENEGADE_AUTO_ALLSTATE', 'RENEGADE_AUTO_UAIC', 'RENEGADE_AUTO_AMWINS', 'RENEGADE_AUTO_NATIONWIDE', 'RENEGADE_AUTO_INSUREMAX', 'RENEGADE_AUTO_FOREMOST']}}
 # query_filter_by_collection['md_pl_coverage'] = {'_id': 'biLiability'}
 # query_filter_by_collection['md_choices'] = {'questionId':'SAGEPLHOME0131'}
-
+query_filter_by_collection['md_carriers'] = {'_id':{'$in':['SKISAFE', 'AXISINCO']}}
 
 if target_environment != 'prod':
 	migrate_collection = [k for k, val in migrate_collection_config.items() if val]
@@ -255,19 +271,14 @@ else:
 	print ("\n\n\n")
 
 
-
-connection_lookup = {
-	'feature': 'mongodb://172.16.10.40:27017/?serverSelectionTimeoutMS=5000&connectTimeoutMS=10000',
-	'dev': 'mongodb+srv://sageProdAdmin:NpHb%21Y%3Ah%2ByxE5%3Bb~@dev-4-2.muwda.mongodb.net',
-	'qa': 'mongodb+srv://qaAdmin:R%21QA%402022%24@qa-4-2.muwda.mongodb.net',
-	'uat': 'mongodb+srv://uatAdmin:R%21UAT%402022%24@uat-4-2.muwda.mongodb.net',
-	'prod': 'mongodb+srv://prodDataAdmin:xaC3xaEC7Z&byH6y@prod-4-2.e5unt.mongodb.net'
-}
-
-
-
-target_connection = connection_lookup.get(target_environment)
-source_connection = connection_lookup.get(source_environment)
+connectionUri = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
+# connection_lookup = {
+# 	'feature': 'mongodb://172.16.10.40:27017/?serverSelectionTimeoutMS=5000&connectTimeoutMS=10000',
+# 	'dev': 'mongodb+srv://sageProdAdmin:NpHb%21Y%3Ah%2ByxE5%3Bb~@dev-4-2.muwda.mongodb.net',
+# 	'qa': 'mongodb+srv://qaAdmin:R%21QA%402022%24@qa-4-2.muwda.mongodb.net',
+# 	'uat': 'mongodb+srv://uatAdmin:R%21UAT%402022%24@uat-4-2.muwda.mongodb.net',
+# 	'prod': 'mongodb+srv://prodDataAdmin:xaC3xaEC7Z&byH6y@prod-4-2.e5unt.mongodb.net'
+# }
 
 """Create a backup directory within script directory"""
 parent_dir = os.path.dirname(os.path.realpath(__file__))
@@ -299,7 +310,6 @@ for collection in migrate_collection:
 
 
 def ExportCollection(database, collection, filename, environment):
-	connectionUri = connection_lookup.get(environment)
 	queryFilter = json.dumps(query_filter_by_collection.get(collection))
 	if queryFilter and queryFilter!= 'null':
 		if os_system == 'Windows':
@@ -316,7 +326,6 @@ def ExportCollection(database, collection, filename, environment):
 
 
 def ImportCollection(database, collection, filename, environment):
-	connectionUri = connection_lookup.get(environment)
 	import_string = 'mongoimport "{0}" --db={1} --collection={2} --type=json --mode=upsert --file={3} --jsonArray'.format(connectionUri, database, collection, filename)
 	os.system(import_string)
 
@@ -369,8 +378,7 @@ for source in source_filenames:
 
 """-------Transformation Specific to UAT Migrations-----------------------------"""
 if target_environment == 'uat':
-	client = pymongo.MongoClient(connection_lookup.get(target_environment))
-	db = client.sageDB
+	client = pymongo.MongoClient(connectionUri)
+	db = client.phoenixDB
 	db.md_carrierInformation.update_many({"exportTransformationTemplate":"template-auto-itc-request-dev-test"},{"$set":{"exportTransformationTemplate":"template-auto-itc-request"}})
 """-------End of Transformation Specific to UAT Migrations-----------------------------"""
-
