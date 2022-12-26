@@ -30,7 +30,7 @@ hooks:
     - location: /scripts/install_dependencies.sh
       timeout: 300
       runas: ubuntu
-    - location: /scripts/mongo_backup.sh
+    - location: /scripts/backup.sh
       timeout: 300
       runas: ubuntu
   AfterInstall:
