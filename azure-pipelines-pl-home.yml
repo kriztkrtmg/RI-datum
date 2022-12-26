@@ -11,10 +11,6 @@ resources:
     type: git
     name: Dev/DataSOT
     ref: develop
-    trigger:
-      branches:
-        include:
-          - develop
 
 pool:
   vmImage: ubuntu-latest
