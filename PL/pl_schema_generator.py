@@ -81,9 +81,11 @@ collection_to_update = {
     'md_pl_coverage': args.coverages
 }
 
-dev_connection = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
+dev_connection = "mongodb://rgdadmin:07frSJ47F6WOn8UV@localhost:27017"
+# dev_connection = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
 # dev_connection = 'mongodb+srv://sageProdAdmin:NpHb%21Y%3Ah%2ByxE5%3Bb~@dev-4-2.muwda.mongodb.net'
-db = 'devPhoenixDB'
+# db = 'devPhoenixDB'
+db = 'dataDB'
 
 delta_discard_fields = ['insuranceLine']
 integer_fields = ['subHeaderPriority', 'row', 'column', 'priority']
