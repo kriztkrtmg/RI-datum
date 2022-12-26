@@ -33,7 +33,8 @@ steps:
       cp -rf project-datum/scripts/deploy/deploy_pl_auto.sh datum/scripts/deploy.sh
       cp -rf project-datum/scripts/permission.sh datum/scripts/
       cp -rf project-datum/scripts/install*.sh datum/scripts/
-      cp -rf project-datum/scripts/mongo_backup.sh datum/scripts/
+      cp -rf project-datum/scripts/backup/backup_dev.sh datum/scripts/backup.sh
+      cp -rf project-datum/scripts/backup/mongo_backup.sh datum/scripts/
       cp -rf project-datum/appspec.yml datum/
       tree .
       echo "Files ready for zipping"
