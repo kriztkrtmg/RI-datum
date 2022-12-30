@@ -1,3 +1,3 @@
 #!/bin/bash
 
-./mongo_backup qaPhoenixDB
+./mongo_backup qaPhoenixDB qa_backup

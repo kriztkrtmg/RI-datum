@@ -3,6 +3,7 @@
 # Mongo config to backup
 URI="mongodb://rgdadmin:07frSJ47F6WOn8UV@localhost:27017"
 DB=$1
+BACKUP_FOLDER=$2
 
 # S3 config
 BUCKET=uat-mongodb-snapshot
@@ -19,7 +20,7 @@ do
 done
 
 # Upload to s3
-aws s3 cp $DEST/$DB/ s3://$BUCKET/dev_backup/$FILE/ --recursive --acl public-read
+aws s3 cp $DEST/$DB/ s3://$BUCKET/$BACKUP_FOLDER/$FILE/ --recursive --acl public-read
 
 # Remove backup directory
 rm -rf $DEST
