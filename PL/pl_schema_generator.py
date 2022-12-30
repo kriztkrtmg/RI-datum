@@ -598,22 +598,25 @@ whose display={question_document.get('display')}")
                                sort=True, group_keys=True, observed=False, dropna=True)
         gb = (dict(list(gb)))
         for key, val in gb.items():
-            combined_df = val.assign(carriers=lambda r: list(
-                r[['carrierCode', 'carrierChoiceCode']].to_dict(orient='records')))
-            combined_df = combined_df.assign(products=lambda r: list(
-                r[['productCode', 'states', 'integrationType']].to_dict(orient='records')))
-            combined_df = combined_df.assign(choices=lambda r: list(
-                r[['questionId', 'elementName', 'name', 'code',
-                    'priority', '_id', 'selected', 'neglectsOther']]
-                .to_dict(orient='records')))
-            # combined_df = combined_df.assign(acordDetails = lambda r: list(r[['acordName', 'acordChoiceCode']]
-            # .to_dict(orient='records')))
-            final_df = combined_df[['carriers', 'choices', 'products']]
-            final_df.reset_index(inplace=True, drop=True)
-            final_df.dropna(inplace=True)
-            each_doc = final_df.to_json(orient='records')
-            each_doc = self.CleanAndCombineChoiceDocuments(each_doc)
-            choice_documents.append(each_doc.copy())
+            carrierCode = val['carrierCode']
+            if not carrierCode.isnull().values.any():
+                combined_df = val.assign(carriers = lambda r: list(r[['carrierCode', 'carrierChoiceCode']].to_dict(orient='records')))
+                combined_df = combined_df.assign(products = lambda r: list(r[['productCode', 'states', 'integrationType']].to_dict(orient='records')))
+                combined_df = combined_df.assign(choices = lambda r: list(r[['questionId', 'elementName','name', 'code', 'priority', '_id', 'selected', 'neglectsOther']].to_dict(orient='records')))
+                # combined_df = combined_df.assign(acordDetails = lambda r: list(r[['acordName', 'acordChoiceCode']].to_dict(orient='records')))
+                final_df = combined_df[['carriers', 'choices', 'products']]
+                final_df.reset_index(inplace=True, drop=True)
+                final_df.dropna(inplace=True)
+                each_doc = final_df.to_json(orient='records')
+                each_doc = self.CleanAndCombineChoiceDocuments(each_doc)
+                choice_documents.append(each_doc.copy())
+            else:
+                combined_df = val.assign(choices = lambda r: list(r[['questionId', 'elementName','name', 'code', 'priority', '_id', 'selected', 'neglectsOther']].to_dict(orient='records')))
+                combined_df.reset_index(inplace=True, drop=True)
+                choices_block = combined_df['choices']
+                common_choice_block = choices_block[0]
+                common_choice_block = self.CleanKeyValuePair(common_choice_block)
+                choice_documents.append(common_choice_block.copy())
         return choice_documents
 
     def CreateChoiceConfiguration(self, filename):
