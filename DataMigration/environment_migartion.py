@@ -1,6 +1,7 @@
 """This module is used to migrate data dev environment to higher environment"""
 # Standard library imports
 import argparse
+import json
 import logging
 import os
 import subprocess
@@ -148,6 +149,7 @@ class Migrate():
         """
             This method is used to get only the collections that needs to be migrated for\
             the give destination environment
+
         Returns:
             dict: A dictionary containing collections to migrate and its db location
         """
@@ -161,14 +163,16 @@ class Migrate():
         return collection_db_mapping
 
     def get_collection_db_mapping(self, collections) -> dict:
-        """_summary_
+        """
+            This method is used to get only collection and its db mappig for a given environment\
+            from migrate_collection_config
 
         Args:
-            collections (_type_): _description_
+            collections (list): list of collections obatined from arguments
 
         Returns:
-            dict: _description_
-        """    
+            dict: A dictionary containing collections to migrate and its db location
+        """
         collection_db_mapping = {
             collection: migrate_collection_config.get(collection).get('db')
             for collection in collections}
@@ -183,17 +187,20 @@ class Migrate():
         Returns:
             bool: status showing if the provided mongo query is valid or not
         """
-        status = True
-        print(query)
-        return status
+        try:
+            _ = json.loads(query)
+        except json.decoder.JSONDecodeError as error:
+            self.logger.error(f"The query: {self.query} is not a valid json, error: {error}")
+            SystemExit(0)
 
     def mongo_export(self, source_database, collection_name, json_file):
-        """_summary_
+        """
+            method using mongoexport command to export documents form source databse
 
         Args:
-            source_database (_type_): _description_
-            collection_name (_type_): _description_
-            json_file (_type_): _description_
+            source_database (str): source database to read data to migrate
+            collection_name (str): name of the collection that is to be migrated
+            json_file (str): the path of temporary json file to be created
         """
         result = subprocess.run(['mongoexport', f'--uri="{self.__connection_uri}"',
                                 '--authenticationDatabase=admin', f'--db={source_database}',
@@ -206,13 +213,15 @@ class Migrate():
             self.logger.info(result.stdout.replace('\n', '  '))
 
     def mongo_export_with_query(self, source_database, collection_name, json_file):
-        """_summary_
+        """
+            method using mongoexport command to export documents form source databse based on a query
 
         Args:
-            source_database (_type_): _description_
-            collection_name (_type_): _description_
-            json_file (_type_): _description_
+            source_database (str): source database to read data to migrate
+            collection_name (str): name of the collection that is to be migrated
+            json_file (str): the path of temporary json file to be created
         """
+        self.validate_mongo_query(self.query)
         result = subprocess.run(['mongoexport', f'--uri="{self.__connection_uri}"',
                                 '--authenticationDatabase=admin', f'--db={source_database}',
                                 f'--collection={collection_name}', '--type=json',
@@ -224,12 +233,13 @@ class Migrate():
             self.logger.info(result.stdout.replace('\n', '  '))
 
     def mongo_import(self, destination_database, collection_name, json_file):
-        """_summary_
+        """
+            method using mongoimport command to import documents to destination databse
 
         Args:
-            destination_database (_type_): _description_
-            collection_name (_type_): _description_
-            json_file (_type_): _description_
+            destination_database (str): destination database to read data to migrate
+            collection_name (str): name of the collection that is to be migrated
+            json_file (str): the path of temporary json file to be read
         """
         result = subprocess.run(['mongoimport', f'--uri="{self.__connection_uri}"',
                                 '--authenticationDatabase=admin',f'--db={destination_database}',
@@ -242,13 +252,11 @@ class Migrate():
             self.logger.info(result.stdout.replace('\n', '  '))
 
     def migrate_collection(self, collections, query_flag=FALSE):
-        """_summary_
+        """
+            method responsible for migrating the data
 
         Args:
-            collections (_type_): _description_
-
-        Raises:
-            subprocess.CalledProcessError: _description_
+            collections (dict): dictionary contaning collections and their respective dbs
         """
         for collection, dbs in collections.items():
             json_file_path = os.path.join(
