@@ -24,9 +24,18 @@ steps:
     script: |
       echo "Copying Required files"
       mkdir datum/
-      cp -rf project-datum/DataMigration/sync_source_with_target_env.py datum/
+      mkdir datum/scripts/
+      cp -rf project-datum/DataMigration/environment_migration.py datum/
       cp -rf project-datum/requirements.txt datum/
-      cp -rf deploy_scripts/migrate.sh datum/
+      cp -rf project-datum/scripts/deploy/migrate_to_qa.sh datum/scripts/deploy.sh
+      cp -rf project-datum/scripts/permission.sh datum/scripts/
+      cp -rf project-datum/scripts/install*.sh datum/scripts/
+      echo '''#!/bin/bash
+      ./mongo_backup qaPhoenixDB qa_backup''' >> datum/scripts/backup.sh
+      cp -rf project-datum/scripts/mongo_backup.sh datum/scripts/
+      cp -rf project-datum/appspec.yml datum/
+      tree .
+      echo "Files ready for zipping"
 - task: ArchiveFiles@2
   displayName: 'Archive Files'
   inputs:
