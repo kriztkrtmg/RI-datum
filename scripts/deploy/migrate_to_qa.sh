@@ -1,5 +1,5 @@
 #!/bin/bash
 
 echo "Running Migartion..."
-python pl_schema_generator.py -l HOME -q -c
+python environment_migration.py --destination=qa
 echo "Migration Complete"
