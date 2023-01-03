@@ -2,8 +2,8 @@
 
 # Mongo config to backup
 URI="mongodb://rgdadmin:07frSJ47F6WOn8UV@localhost:27017"
-DB=$1
-BACKUP_FOLDER=$2
+DB=devPhoenixDB
+BACKUP_FOLDER=dev_backup
 
 # S3 config
 BUCKET=uat-mongodb-snapshot
