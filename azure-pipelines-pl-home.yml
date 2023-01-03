@@ -34,7 +34,7 @@ steps:
       cp -rf project-datum/scripts/permission.sh datum/scripts/
       cp -rf project-datum/scripts/install*.sh datum/scripts/
       echo '''#!/bin/bash
-      ./mongo_backup.sh devPhoenixDB dev_backup''' >> datum/scripts/backup.sh
+      scripts/mongo_backup.sh devPhoenixDB dev_backup''' >> datum/scripts/backup.sh
       cp -rf project-datum/scripts/backup/mongo_backup.sh datum/scripts/
       cp -rf project-datum/appspec.yml datum/
       tree .

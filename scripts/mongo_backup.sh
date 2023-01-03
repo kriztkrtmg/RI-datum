@@ -10,13 +10,13 @@ BUCKET=uat-mongodb-snapshot
 FILE=backup-"`date "+%F-%T"`"
 
 # Backup directory
-DEST=/home/ubuntu/mongo_dump
+DEST=/home/ubuntu/mongo_dump/$BACKUP_FOLDER
 
 collections=('md_questions' 'md_pl_coverage' 'md_choices', 'md_line_of_business', 'md_choice_api_configurations')
 for collection in "${collections[@]}"
 do
     # Dump mongo
-    mongodump --uri=$URI --authenticationDatabase=admin --db=$DB --collection=$collection --out=$DEST --gzip --dumpDbUsersAndRoles
+    mongodump --uri=$URI --authenticationDatabase=admin --db=$DB --collection=$collection --out=$DEST --gzip
 done
 
 # Upload to s3
