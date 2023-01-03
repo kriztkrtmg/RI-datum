@@ -1,4 +1,13 @@
-"""This module is used to migrate data dev environment to higher environment"""
+#!/usr/bin python
+# -*-coding:utf-8 -*-
+'''
+@File    :   environment_migartion.py
+@Time    :   2023/01/03 09:47:04
+@Author  :   Kushal Gajurel
+@Version :   1.0
+@Contact :   kushal.gajurel@renegadeinsurance.com
+@Desc    :   This module is used to migrate data dev environment to higher environment
+'''
 # Standard library imports
 import argparse
 import json
