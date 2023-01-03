@@ -17,6 +17,7 @@ steps:
       echo "Copying Required files"
       mkdir datum/
       mkdir datum/scripts/
+      ls
       cp -rf project-datum/DataMigration/environment_migration.py datum/
       cp -rf project-datum/requirements.txt datum/
       cp -rf project-datum/scripts/deploy/migrate_to_qa.sh datum/scripts/deploy.sh
