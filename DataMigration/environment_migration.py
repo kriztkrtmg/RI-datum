@@ -299,7 +299,7 @@ class Migrate():
 
 if __name__ == "__main__":
     destination, collection_list, query_string = args.destination, args.collections, args.query
-    if not set(collection_list).issubset(set(migrate_collection_config.keys())):
+    if not collection_list is None and  not set(collection_list).issubset(set(migrate_collection_config.keys())):
         raise Exception('no such collections to migrate')
     migrate = Migrate(destination, collection_list, query_string)
     if not collection_list and not query_string:
