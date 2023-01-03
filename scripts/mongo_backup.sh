@@ -23,7 +23,7 @@ done
 aws s3 cp $DEST/$DB/ s3://$BUCKET/$BACKUP_FOLDER/$FILE/ --recursive --acl public-read
 
 # Remove backup directory
-rm -rf $DEST
+rm -rf /home/ubuntu/mongo_dump/
 
 # All done
 echo "Backup available at https://s3.amazonaws.com/$BUCKET/"
