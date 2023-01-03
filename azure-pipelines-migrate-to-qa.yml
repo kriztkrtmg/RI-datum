@@ -5,19 +5,11 @@
 
 trigger: none
 
-resources:
-  repositories:
-  - repository: DataSOT
-    type: git
-    name: Dev/DataSOT
-    ref: main
-
 pool:
   vmImage: ubuntu-latest
 
 steps:
 - checkout: self
-- checkout: git://Dev/DataSOT
 - task: CmdLine@2
   displayName: 'Assemle files to zip'
   inputs:
