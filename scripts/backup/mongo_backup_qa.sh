@@ -2,7 +2,7 @@
 
 # Mongo config to backup
 URI="mongodb://rgdadmin:07frSJ47F6WOn8UV@localhost:27017"
-DB=dqaPhoenixDB
+DB=qaPhoenixDB
 BACKUP_FOLDER=qa_backup
 
 # S3 config
