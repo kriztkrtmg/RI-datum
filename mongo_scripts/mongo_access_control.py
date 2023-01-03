@@ -1,5 +1,14 @@
-"""This modules is used to manage mongo access control"""
-
+#!/usr/bin/env python
+#!/usr/bin python
+# -*-coding:utf-8 -*-
+'''
+@File    :   mongo_access_control.py
+@Time    :   2023/01/03 09:51:23
+@Author  :   Kushal Gajurel 
+@Version :   1.0
+@Contact :   kushal.gajurel@renegadeinsurance.com
+@Desc    :   This modules is used to manage mongo access control
+'''
 # Standard Library imports
 import argparse
 import logging
