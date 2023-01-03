@@ -1,4 +1,4 @@
 #!/bin/bash
 
 echo "Running Migartion..."
-python environment_migration.py --destination=qa
+python /home/ubuntu/datum/environment_migration.py --destination=qa
