@@ -23,7 +23,7 @@ steps:
       cp -rf scripts/permission.sh datum/scripts/
       cp -rf scripts/install*.sh datum/scripts/
       echo '''#!/bin/bash
-      scripts/mongo_backup.sh qaPhoenixDB qa_backup''' >> datum/scripts/backup.sh
+      ./scripts/mongo_backup.sh qaPhoenixDB qa_backup''' >> datum/scripts/backup.sh
       cp -rf scripts/mongo_backup.sh datum/scripts/
       cp -rf appspec.yml datum/
       tree .
