@@ -3,6 +3,9 @@ os: linux
 files:
   - source: /
     destination: /home/ubuntu/datum/
+files:
+  - source: /scripts/mongo_backup.sh
+    destination: /home/ubuntu/datum/scripts/mongo_backup.sh
 file_exists_behaviour: OVERWRITE
 permissions:
   - object: /home/ubuntu/datum/
