@@ -4,8 +4,6 @@
 # https://aka.ms/yaml
 
 trigger: none
-variables:
-  collectionsToMigrate: ${env:COLLECTIONS}
 
 pool:
   vmImage: ubuntu-latest
@@ -25,7 +23,7 @@ steps:
       #!/bin/bash
 
       echo "Running Migartion..."
-      python /home/ubuntu/datum/environment_migration.py --destination=uat --collections=$(collectionsToMigrate)
+      python /home/ubuntu/datum/environment_migration.py --destination=uat --collections=$env:COLLECTIONS
       ''' >> datum/scripts/deploy.sh
       cat datum/scripts/deploy.sh
       cp -rf scripts/permission.sh datum/scripts/
