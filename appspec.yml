@@ -3,9 +3,6 @@ os: linux
 files:
   - source: /
     destination: /home/ubuntu/datum/
-files:
-  - source: /scripts/mongo_backup.sh
-    destination: /home/ubuntu/datum/scripts/mongo_backup.sh
 file_exists_behaviour: OVERWRITE
 permissions:
   - object: /home/ubuntu/datum/
@@ -33,7 +30,7 @@ hooks:
     - location: /scripts/install_dependencies.sh
       timeout: 300
       runas: ubuntu
-    - location: /scripts/backup.sh
+    - location: /scripts/mongo_backup.sh
       timeout: 300
       runas: ubuntu
   AfterInstall:
