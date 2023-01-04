@@ -19,11 +19,11 @@ steps:
       mkdir datum/scripts/
       cp -rf DataMigration/environment_migration.py datum/
       cp -rf requirements.txt datum/
-      echo "Pipeline for migrating to $(DESTINATION for Collection: $(COLLECTION) with query: '$(QUERY)')"
+      echo "Pipeline for migrating to $(DESTINATION) for Collection: $(COLLECTION) with query: '$(QUERY)')"
       echo '''
       #!/bin/bash
       echo "Running Migartion..."
-      python /home/ubuntu/datum/environment_migration.py --destination=$(DESTINATION) --collections=$(COLLECTION) -q '$(QUERY)'
+      python /home/ubuntu/datum/environment_migration.py --destination=$(DESTINATION) --collections=$(COLLECTION) -q \'$(QUERY)\'
       ''' >> datum/scripts/deploy.sh
       cat datum/scripts/deploy.sh
       cp -rf scripts/permission.sh datum/scripts/
