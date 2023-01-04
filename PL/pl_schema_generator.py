@@ -800,10 +800,10 @@ def check_mongo(connection, maxServerSelDelay):
             connection, serverSelectionTimeoutMS=maxServerSelDelay)
         db.server_info()
     except (pyE.ServerSelectionTimeoutError, pyE.OperationFailure, pyE.ConnectionFailure) as E:
-        logger.error(f'PyMongo cannot connect to any server: {E._message}')
+        logger.exception(f'PyMongo cannot connect to any server: {E._message}')
         exit(0)
     except Exception as e:
-        logger.error(f'PyMongo cannot connect to any server: {e}')
+        logger.exception(f'PyMongo cannot connect to any server: {e}')
         exit(0)
     else:
         logger.info(f'Mongo Server Status: Ready to acccept Deployment')
@@ -835,6 +835,6 @@ if __name__ == '__main__':
             qs.DeployConfigurations(
                 collection_name=collection_name, container=container)
     except SGException as E:
-        logging.error(f'Error={E}')
+        logging.exception(f'Error={E}')
     else:
         logger.info('Deployment is completed')
