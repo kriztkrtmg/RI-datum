@@ -19,12 +19,12 @@ steps:
       mkdir datum/scripts/
       cp -rf DataMigration/environment_migration.py datum/
       cp -rf requirements.txt datum/
-      echo '''
+      echo "Pipeline for migrating to $(DESTINATION) for Collection: $(COLLECTION) with query: '$(QUERY)')"
+      echo """
       #!/bin/bash
-      echo "Pipeline for migrating to $(DESTINATION for Collection: $(COLLECTION) with query: '$(QUERY)')"
-      echo "Running Migartion..."
+      echo 'Running Migartion...'
       python /home/ubuntu/datum/environment_migration.py --destination=$(DESTINATION) --collections=$(COLLECTION) -q '$(QUERY)'
-      ''' >> datum/scripts/deploy.sh
+      """ >> datum/scripts/deploy.sh
       cp -rf scripts/permission.sh datum/scripts/
       cp -rf scripts/install*.sh datum/scripts/
       cp -rf scripts/backup/mongo_backup_qa.sh datum/scripts/mongo_backup.sh
