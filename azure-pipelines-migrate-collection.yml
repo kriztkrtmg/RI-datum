@@ -23,7 +23,7 @@ steps:
       #!/bin/bash
 
       echo "Running Migartion..."
-      python /home/ubuntu/datum/environment_migration.py --destination=qa -c $(COLLECTIONS)
+      python /home/ubuntu/datum/environment_migration.py --destination=$(DESTINATION_ENVIRONMENT) -c $(SPACE_SEPARATED_COLLECTIONS)
       ''' >> datum/scripts/deploy.sh
       cp -rf scripts/permission.sh datum/scripts/
       cp -rf scripts/install*.sh datum/scripts/
