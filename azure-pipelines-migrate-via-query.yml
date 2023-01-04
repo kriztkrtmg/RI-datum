@@ -21,9 +21,9 @@ steps:
       cp -rf requirements.txt datum/
       echo '''
       #!/bin/bash
-      echo "Pipeline for migrating to $(DESTINATION for Collection: $(COLLECTIONS) with query: $(QUERY))"
+      echo "Pipeline for migrating to $(DESTINATION for Collection: $(COLLECTION) with query: $(QUERY))"
       echo "Running Migartion..."
-      python /home/ubuntu/datum/environment_migration.py --destination=$(DESTINATION) --collections=$(COLLECTIONS) --query=$(QUERY)
+      python /home/ubuntu/datum/environment_migration.py --destination=$(DESTINATION) --collections=$(COLLECTION) --query=$(QUERY)
       ''' >> datum/scripts/deploy.sh
       cp -rf scripts/permission.sh datum/scripts/
       cp -rf scripts/install*.sh datum/scripts/
