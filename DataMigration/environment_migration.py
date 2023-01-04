@@ -135,9 +135,9 @@ class Migrate():
     """
 
     __slots__ = "destination_environment", "source_environment", "collections", "query", "logger"
-    # __connection_uri = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
+    __connection_uri = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
     # __connection_uri = r"mongodb://dataServAcc:NU,,XwLHZG2.gvK'@192.168.23.129:27017"
-    __connection_uri = r"mongodb://rgdadmin:07frSJ47F6WOn8UV@192.168.23.129:27017"
+    # __connection_uri = r"mongodb://rgdadmin:07frSJ47F6WOn8UV@192.168.23.129:27017"
     script_path = os.path.dirname(os.path.realpath(__file__))
 
     def __init__(self, destination_environment: str, collections: list, query: str) -> None:
@@ -272,9 +272,8 @@ class Migrate():
                 self.script_path, collection+'.json')
             for db_name in dbs:
                 source_db = self.source_environment + db_name
-                print(source_db)
-                # destination_db = self.destination_environment + db_name
-                destination_db = self.destination_environment + 'MigrationDB'
+                destination_db = self.destination_environment + db_name
+                # destination_db = self.destination_environment + 'MigrationDB'
                 try:
                     if not query_flag:
                         self.logger.info(
