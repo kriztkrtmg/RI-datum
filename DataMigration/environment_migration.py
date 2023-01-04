@@ -199,7 +199,7 @@ class Migrate():
         try:
             _ = json.loads(query)
         except json.decoder.JSONDecodeError as error:
-            self.logger.error(f"The query: {self.query} is not a valid json, error: {error}")
+            self.logger.exception(f"The query: {self.query} is not a valid json, error: {error}")
             SystemExit(0)
 
     def mongo_export(self, source_database, collection_name, json_file):
