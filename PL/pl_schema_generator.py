@@ -81,11 +81,11 @@ collection_to_update = {
     'md_pl_coverage': args.coverages
 }
 
-dev_connection = "mongodb://rgdadmin:07frSJ47F6WOn8UV@localhost:27017"
-# dev_connection = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
+# dev_connection = "mongodb://rgdadmin:07frSJ47F6WOn8UV@localhost:27017"
+dev_connection = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
 # dev_connection = 'mongodb+srv://sageProdAdmin:NpHb%21Y%3Ah%2ByxE5%3Bb~@dev-4-2.muwda.mongodb.net'
-# db = 'devPhoenixDB'
-db = 'dataDB'
+db = 'devPhoenixDB'
+# db = 'dataDB'
 
 delta_discard_fields = ['insuranceLine']
 integer_fields = ['subHeaderPriority', 'row', 'column', 'priority']
@@ -783,6 +783,7 @@ whose display={question_document.get('display')}")
                 logger.info(p.stdout)
             if p.stderr:
                 logger.info(p.stderr)
+            if collection_name == 'md_choices':
         except SGException:
             raise SGException(message=f"Error when performing mongo import operation for {collection_name}.",
                               scope=sys._getframe().f_code.co_name)
