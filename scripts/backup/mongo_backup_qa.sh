@@ -2,7 +2,6 @@
 
 # Mongo config to backup
 URI="mongodb://rgdadmin:07frSJ47F6WOn8UV@localhost:27017"
-DB=qaPhoenixDB
 BACKUP_FOLDER=qa_backup
 
 # S3 config
@@ -12,15 +11,24 @@ FILE=backup-"`date "+%F-%T"`"
 # Backup directory
 DEST=/home/ubuntu/mongo_dump/$BACKUP_FOLDER
 
-collections=('md_questions' 'md_pl_coverage' 'md_choices', 'md_line_of_business', 'md_choice_api_configurations')
-for collection in "${collections[@]}"
+phoenix_collections=('md_carrierInformation' 'md_choice_api_configurations' 'md_choice_conditions' 'md_choices' 'md_default_coverages' 'md_headers' 'md_line_of_business' 'md_lookup_api_configurations' 'md_ncci_drilldowns' 'md_pl_coverage' 'md_questions' 'vehicle_attribute')
+
+rating_collection=('md_carrierInformation' 'md_choices' 'md_ezlynx_templates' 'md_industry_occupation_mapping' 'rating_authorization_config' 'rating_fetch_quotes_config' 'rating_post_processing_config' 'rating_pre_processing_config' 'rating_template' 'rating_tx' 'rating_tx_fetch_quotes_output' 'rating_tx_group' 'rating_tx_pre_process_output' 'rating_tx_result' 'rating_tx_stage_state')
+
+for collection in "${phoenix_collections[@]}"
 do
     # Dump mongo
-    mongodump --uri=$URI --authenticationDatabase=admin --db=$DB --collection=$collection --out=$DEST --gzip
+    mongodump --uri=$URI --authenticationDatabase=admin --db=qaPhoenixDB --collection=$collection --out=$DEST --gzip
+done
+
+for collection in "${rating_collection[@]}"
+do
+    # Dump mongo
+    mongodump --uri=$URI --authenticationDatabase=admin --db=qaRatingDB --collection=$collection --out=$DEST --gzip
 done
 
 # Upload to s3
-aws s3 cp $DEST/$DB/ s3://$BUCKET/$BACKUP_FOLDER/$FILE/ --recursive --acl public-read
+aws s3 cp $DEST/ s3://$BUCKET/$BACKUP_FOLDER/$FILE --recursive --acl public-read
 
 # Remove backup directory
 rm -rf /home/ubuntu/mongo_dump/
