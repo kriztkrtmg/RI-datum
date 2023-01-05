@@ -768,7 +768,7 @@ whose display={question_document.get('display')}")
             default_coverages[unique_coverage_id] = each_doc.copy()
         return default_coverages
 
-    def DeployConfigurations(self, collection_name, container):
+    def DeployConfigurations(self, collection_name, container, database=db):
         try:
             logger.info(
                 f"Pushing changes to Dev Environment for {collection_name}")
@@ -777,7 +777,7 @@ whose display={question_document.get('display')}")
             with open(json_file_path, 'w') as tmp_json:
                 json.dump(container, tmp_json)
             p = subprocess.run(['mongoimport', f'--uri={dev_connection}', '--authenticationDatabase=admin',
-                                f'--db={db}', f'--collection={collection_name}', '--type=json', '--mode=upsert',
+                                f'--db={database}', f'--collection={collection_name}', '--type=json', '--mode=upsert',
                                 f'--file={json_file_path}', '--jsonArray'], capture_output=true, text=true)
             if p.stdout:
                 logger.info(p.stdout)
@@ -830,6 +830,8 @@ if __name__ == '__main__':
             elif collection_name == 'md_choices':
                 container = qs.CreateChoiceConfiguration(
                     filename=choice_sheet_name)
+                qs.DeployConfigurations(
+                    collection_name=collection_name, container=container, database='devRatingDB')
             elif collection_name == 'md_pl_coverage':
                 container = coverage.deploy_coverage(
                     coverage_filename=coverage_sheet_name, ags_filename=agency_standard_sheet_name)
