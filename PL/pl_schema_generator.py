@@ -81,9 +81,11 @@ collection_to_update = {
     'md_pl_coverage': args.coverages
 }
 
+# dev_connection = "mongodb://rgdadmin:07frSJ47F6WOn8UV@localhost:27017"
 dev_connection = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
 # dev_connection = 'mongodb+srv://sageProdAdmin:NpHb%21Y%3Ah%2ByxE5%3Bb~@dev-4-2.muwda.mongodb.net'
 db = 'devPhoenixDB'
+# db = 'dataDB'
 
 delta_discard_fields = ['insuranceLine']
 integer_fields = ['subHeaderPriority', 'row', 'column', 'priority']
@@ -766,7 +768,7 @@ whose display={question_document.get('display')}")
             default_coverages[unique_coverage_id] = each_doc.copy()
         return default_coverages
 
-    def DeployConfigurations(self, collection_name, container):
+    def DeployConfigurations(self, collection_name, container, database=db):
         try:
             logger.info(
                 f"Pushing changes to Dev Environment for {collection_name}")
@@ -775,12 +777,13 @@ whose display={question_document.get('display')}")
             with open(json_file_path, 'w') as tmp_json:
                 json.dump(container, tmp_json)
             p = subprocess.run(['mongoimport', f'--uri={dev_connection}', '--authenticationDatabase=admin',
-                                f'--db={db}', f'--collection={collection_name}', '--type=json', '--mode=upsert',
+                                f'--db={database}', f'--collection={collection_name}', '--type=json', '--mode=upsert',
                                 f'--file={json_file_path}', '--jsonArray'], capture_output=true, text=true)
             if p.stdout:
                 logger.info(p.stdout)
             if p.stderr:
                 logger.info(p.stderr)
+            if collection_name == 'md_choices':
         except SGException:
             raise SGException(message=f"Error when performing mongo import operation for {collection_name}.",
                               scope=sys._getframe().f_code.co_name)
@@ -798,10 +801,10 @@ def check_mongo(connection, maxServerSelDelay):
             connection, serverSelectionTimeoutMS=maxServerSelDelay)
         db.server_info()
     except (pyE.ServerSelectionTimeoutError, pyE.OperationFailure, pyE.ConnectionFailure) as E:
-        logger.error(f'PyMongo cannot connect to any server: {E._message}')
+        logger.exception(f'PyMongo cannot connect to any server: {E._message}')
         exit(0)
     except Exception as e:
-        logger.error(f'PyMongo cannot connect to any server: {e}')
+        logger.exception(f'PyMongo cannot connect to any server: {e}')
         exit(0)
     else:
         logger.info(f'Mongo Server Status: Ready to acccept Deployment')
@@ -827,12 +830,14 @@ if __name__ == '__main__':
             elif collection_name == 'md_choices':
                 container = qs.CreateChoiceConfiguration(
                     filename=choice_sheet_name)
+                qs.DeployConfigurations(
+                    collection_name=collection_name, container=container, database='devRatingDB')
             elif collection_name == 'md_pl_coverage':
                 container = coverage.deploy_coverage(
                     coverage_filename=coverage_sheet_name, ags_filename=agency_standard_sheet_name)
             qs.DeployConfigurations(
                 collection_name=collection_name, container=container)
     except SGException as E:
-        logging.error(f'Error={E}')
+        logging.exception(f'Error={E}')
     else:
         logger.info('Deployment is completed')

@@ -5,28 +5,27 @@
 
 trigger: none
 
-resources:
-  repositories:
-  - repository: DataSOT
-    type: git
-    name: Dev/DataSOT
-    ref: main
-
 pool:
   vmImage: ubuntu-latest
 
 steps:
 - checkout: self
-- checkout: git://Dev/DataSOT
 - task: CmdLine@2
   displayName: 'Assemle files to zip'
   inputs:
     script: |
       echo "Copying Required files"
       mkdir datum/
-      cp -rf project-datum/DataMigration/sync_source_with_target_env.py datum/
-      cp -rf project-datum/requirements.txt datum/
-      cp -rf deploy_scripts/migrate.sh datum/
+      mkdir datum/scripts/
+      cp -rf DataMigration/environment_migration.py datum/
+      cp -rf requirements.txt datum/
+      cp -rf scripts/deploy/migrate_to_qa.sh datum/scripts/deploy.sh
+      cp -rf scripts/permission.sh datum/scripts/
+      cp -rf scripts/install*.sh datum/scripts/
+      cp -rf scripts/backup/mongo_backup_qa.sh datum/scripts/mongo_backup.sh
+      cp -rf appspec.yml datum/
+      tree .
+      echo "Files ready for zipping"
 - task: ArchiveFiles@2
   displayName: 'Archive Files'
   inputs:
@@ -38,9 +37,8 @@ steps:
 - task: S3Upload@1
   inputs:
     awsCredentials: 'AWS-DEV'
-    regionName: 'ap-south-1'
-    bucketName: 'sage-dev-artifacts'
-    sourceFolder: ''
+    regionName: 'us-east-1'
+    bucketName: 'sage-uat-artifacts'
     globExpressions: '*.zip'
     targetFolder: 'datum'
     logRequest: true
