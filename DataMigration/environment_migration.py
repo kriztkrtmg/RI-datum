@@ -55,47 +55,6 @@ args = parser.parse_args()
 ### Argument Parser Configuration Section ###
 #############################################
 
-carrier_configs = {
-    # 'ASSURANCE': ['AUTO'],
-    # 'BRWE': ['AUTO'],
-    # 'NATIONWIDE': ['AUTO', 'HOME'],
-    # 'SAFECO': ['AUTO', 'HOME'],
-    # 'TRAVELERS': ['AUTO', 'HOME'],
-    # 'DAIRYLAND': ['AUTO'],
-    # 'ENCOMPASS': ['AUTO', 'HOME'],
-    # 'STILLWATER': ['AUTO'],
-    # 'FOREMOST': ['AUTO'],
-    # 'KEMPER': ['AUTO'],
-    # 'ELEPHANT': ['AUTO'],
-    # 'UNPR2': ['HOME'],
-    # 'HERITAGE': ['HOME'],
-    # 'PROGRESSIVE': ['HOME'],
-    # 'STILLWATER': ['HOME'],
-    # 'GAINSCO': ['AUTO'],
-    'CLEARCOVER': ['AUTO'],
-    'ENCOMPASS': ['AUTO'],
-    'KEMPER': ['AUTO'],
-    'SAFECO': ['AUTO'],
-    'AMWINS': ['AUTO'],
-    'DAIRYLAND': ['AUTO'],
-    'NATIONALGENERAL': ['AUTO']
-}
-
-direct_carriers = {
-    'AMTRUST': ['WC'],
-    'ATBAY': ['CYBER'],
-    'CLEARCOVER': ['AUTO'],
-    'CNINCO': ['WC', 'BOP'],
-    'COALITION': ['CYBER'],
-    'COTERIE': ['GL', 'PL', 'BOP'],
-    'COWBELL': ['CYBER'],
-    'EMPLOYERS': ['WC'],
-    'HIPPO': ['HOME'],
-    'LMIC': ['WC', 'GL', 'BOP'],
-    'MARKEL': ['WC', 'BOP'],
-    'THIMBLE': ['GL']
-}
-
 migrate_collection_config = {
     'md_choice_api_configurations': {"env_status": (True, True, True), "db": ["PhoenixDB"]},
     # 'md_acord_configurations': {"env_status": (True, True, True), "db": ["PhoenixDB"]},
