@@ -27,24 +27,25 @@ steps:
       ''' >> datum/scripts/deploy.sh
       cp -rf scripts/permission.sh datum/scripts/
       cp -rf scripts/install*.sh datum/scripts/
-      cp -rf scripts/backup/mongo_backup_qa.sh datum/scripts/mongo_backup.sh
+      cp -rf scripts/backup/mongo_backup_$(DESTINATION).sh datum/scripts/mongo_backup.sh
+      cat datum/scripts/mongo_backup.sh
       cp -rf appspec.yml datum/
       tree .
       echo "Files ready for zipping"
-- task: ArchiveFiles@2
-  displayName: 'Archive Files'
-  inputs:
-    rootFolderOrFile: 'datum/'
-    includeRootFolder: false
-    archiveType: 'zip'
-    archiveFile: 'datum.zip'
-    replaceExistingArchive: true
-- task: S3Upload@1
-  inputs:
-    awsCredentials: 'AWS-DEV'
-    regionName: 'us-east-1'
-    bucketName: 'sage-uat-artifacts'
-    globExpressions: '*.zip'
-    targetFolder: 'datum'
-    logRequest: true
-    logResponse: true
+# - task: ArchiveFiles@2
+#   displayName: 'Archive Files'
+#   inputs:
+#     rootFolderOrFile: 'datum/'
+#     includeRootFolder: false
+#     archiveType: 'zip'
+#     archiveFile: 'datum.zip'
+#     replaceExistingArchive: true
+# - task: S3Upload@1
+#   inputs:
+#     awsCredentials: 'AWS-DEV'
+#     regionName: 'us-east-1'
+#     bucketName: 'sage-uat-artifacts'
+#     globExpressions: '*.zip'
+#     targetFolder: 'datum'
+#     logRequest: true
+#     logResponse: true
