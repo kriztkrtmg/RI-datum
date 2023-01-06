@@ -19,7 +19,7 @@ steps:
       mkdir datum/scripts/
       cp -rf DataMigration/environment_migration.py datum/
       cp -rf requirements.txt datum/
-      echo "Pipeline for migrating to $(DESTINATION for Collections: $(COLLECTIONS))"
+      echo "Pipeline for migrating to $(DESTINATION) for Collections: $(COLLECTIONS))"
       echo '''
       #!/bin/bash
       echo "Running Migartion..."
