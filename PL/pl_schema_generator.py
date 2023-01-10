@@ -827,6 +827,8 @@ if __name__ == '__main__':
                 qs.CreateQuestionDefaults(filename=carrier_sheet_name)
                 container = qs.CreateQuestionConfiguration(
                     filename=question_sheet_name)
+                qs.DeployConfigurations(
+                    collection_name=collection_name, container=container, database='devRatingDB')
             elif collection_name == 'md_choices':
                 container = qs.CreateChoiceConfiguration(
                     filename=choice_sheet_name)

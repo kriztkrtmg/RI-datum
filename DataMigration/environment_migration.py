@@ -76,7 +76,7 @@ migrate_collection_config = {
     'md_pl_coverage': {"env_status": (True, True, True), "db": ["PhoenixDB"]},
     # 'md_product_coverages': {"env_status": (True, True, True), "db": ["PhoenixDB"]},
     # 'md_products': {"env_status": (True, True, True), "db": ["ambrosiaDB"]},
-    'md_questions': {"env_status": (True, True, True), "db": ["PhoenixDB"]},
+    'md_questions': {"env_status": (True, True, True), "db": ["PhoenixDB", "RatingDB"]},
     'Rating_authorization_config': {"env_status": (True, True, False), "db": ["RatingDB"]},
     'Rating_fetch_quotes_config': {"env_status": (True, True, False), "db": ["RatingDB"]},
     'Rating_post_processing_config': {"env_status": (True, True, False), "db": ["RatingDB"]},
