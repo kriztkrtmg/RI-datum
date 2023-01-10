@@ -1,20 +1,168 @@
 # Introduction 
-This repo contains all the scripts used by data team for deployment and migration.
+This repo contains all the scripts used by data team for deployment and migration. It also contains yml files for data pipelines. The following sections describes the usage of each of the pipeline.
 
-# Getting Started
-TODO: Guide users through getting your code up and running on their own system. In this section you can talk about:
-1.	Installation process
-2.	Software dependencies
-3.	Latest releases
-4.	API references
+# Project Datum Pipelines
+We have a total of 6 pipelines implemented for deployment and migration. They are named as follows
+1.	**project-datum-deploy-pl-auto**
+2.	**project-datum-deploy-pl-home**
+3.	**project-datum-qa-migration**
+4.	**project-datum-uat-migration**
+5.  **project-datum-migrate-collection**
+6.  **project-datum-migrate-collection-via-query**
 
-# Build and Test
-TODO: Describe and show how to build your code and run the tests. 
+## project-datum-deploy-pl-auto
+This pipeline is responsible for deploying *questions*, *choices* and *coverages* for Personal Line, **AUTO**. It takes the required csvs form **DataSOT** repo and required scripts from **project-datum** repo, zips them into **datum.zip** and uploads it to S3 bucket for execution. The directory structure for **datum** for this pipeline looks as follows:\
+**Tree**:
+ ```
+├── datum
+   ├── appspec.yml
+   ├── coverage.py
+   ├── csv
+   │   ├── AgencyStandards.csv
+   │   ├── Choices.csv
+   │   ├── Coverages.csv
+   │   ├── DEFAULT COVERAGES.csv
+   │   ├── Questions.csv
+   │   └── carrierSpecificFilter.csv
+   ├── pl_schema_generator.py
+   ├── requirements.txt
+   └── scripts
+       ├── deploy.sh
+       ├── install_dependencies.sh
+       ├── mongo_backup.sh
+       └── permission.sh
+```
+\
+**Trigger**: *Manual*
+## project-datum-deploy-pl-home
+This pipeline is responsible for deploying *questions*, *choices* and *coverages* for Personal Line, **HOME**. It takes the required csvs form **DataSOT** repo and required scripts from **project-datum** repo, zips them into **datum.zip** and uploads it to S3 bucket for execution. The directory structure for **datum** for this pipeline looks as follows:\
+**Tree**:
+ ```
+├── datum
+   ├── appspec.yml
+   ├── coverage.py
+   ├── csv
+   │   ├── AgencyStandards.csv
+   │   ├── Choices.csv
+   │   ├── Coverages.csv
+   │   ├── DEFAULT COVERAGES.csv
+   │   ├── Questions.csv
+   │   └── carrierSpecificFilter.csv
+   ├── pl_schema_generator.py
+   ├── requirements.txt
+   └── scripts
+       ├── deploy.sh
+       ├── install_dependencies.sh
+       ├── mongo_backup.sh
+       └── permission.sh
+```
+\
+**Trigger**: *Manual*
 
-# Contribute
-TODO: Explain how other users and developers can contribute to make your code better. 
+## project-datum-qa-migartion
+This pipeline is responsible for migrating collections from *DEV* environment to *QA* environment. The collections it will migrate has been provided as a dictionary configuration in the script *environment_migration.py*. The collections includes:
+1. *md_choice_api_configurations* -> ['qaPhoenixDB']
+2. *md_carrierInformation* -> ['qaPhoenixDB', 'qaRatingDB']
+3. *md_choice_conditions* -> ['qaPhoenixDB']
+4. *md_choices* -> ['qaPhoenixDB', 'qaRatingDB']
+5. *md_default_coverages* -> ['qaPhoenixDB']
+6. *md_ezlynx_templates* -> ['qaRatingDB']
+7. *md_headers* -> ['qaPhoenixDB']
+8. *md_industry_occupation_mapping* -> ['qaRatingDB']
+9. *md_line_of_business* -> ['qaPhoenixDB']
+10. *md_pl_coverage* -> ['qaPhoenixDB']
+11. *md_questions* -> ['qaPhoenixDB']
+12. *Rating_authorization_config* -> ['qaRatingDB']
+13. *Rating_fetch_quotes_config* -> ['qaRatingDB']
+14. *Rating_post_processing_config* -> ['qaRatingDB']
+15. *Rating_pre_processing_config* -> ['qaRatingDB']
+16. *Rating_template* -> ['qaRatingDB']
 
-If you want to learn more about creating good readme files then refer the following [guidelines](https://docs.microsoft.com/en-us/azure/devops/repos/git/create-a-readme?view=azure-devops). You can also seek inspiration from the below readme files:
-- [ASP.NET Core](https://github.com/aspnet/Home)
-- [Visual Studio Code](https://github.com/Microsoft/vscode)
-- [Chakra Core](https://github.com/Microsoft/ChakraCore)
+It takes the required scripts from **project-datum** repo, zips them into **datum.zip** and uploads it to S3 bucket for execution. The directory structure for **datum** for this pipeline looks as follows:\
+**Tree**:
+ ```
+├── datum
+   ├── appspec.yml
+   ├── environment_migration.py
+   ├── requirements.txt
+   └── scripts
+       ├── deploy.sh
+       ├── install_dependencies.sh
+       ├── mongo_backup.sh
+       └── permission.sh
+```
+\
+**Trigger**: *Manual*
+
+## project-datum-uat-migartion
+This pipeline is responsible for migrating collections from *QA* environment to *UAT* environment. The collections it will migrate has been provided as a dictionary configuration in the script *environment_migration.py*. The collections includes:
+1. *md_choice_api_configurations* -> ['uatPhoenixDB']
+2. *md_carrierInformation* -> ['uatPhoenixDB', 'uatRatingDB']
+3. *md_choice_conditions* -> ['uatPhoenixDB']
+4. *md_choices* -> ['uatPhoenixDB', 'uatRatingDB']
+5. *md_default_coverages* -> ['uatPhoenixDB']
+6. *md_ezlynx_templates* -> ['uatRatingDB']
+7. *md_headers* -> ['uatPhoenixDB']
+8. *md_industry_occupation_mapping* -> ['uatRatingDB']
+9. *md_line_of_business* -> ['uatPhoenixDB']
+10. *md_pl_coverage* -> ['uatPhoenixDB']
+11. *md_questions* -> ['uatPhoenixDB']
+12. *Rating_authorization_config* -> ['uatRatingDB']
+13. *Rating_fetch_quotes_config* -> ['uatRatingDB']
+14. *Rating_post_processing_config* -> ['uatRatingDB']
+15. *Rating_pre_processing_config* -> ['uatRatingDB']
+16. *Rating_template* -> ['uatRatingDB']
+
+It takes the required scripts from **project-datum** repo, zips them into **datum.zip** and uploads it to S3 bucket for execution. The directory structure for **datum** for this pipeline looks as follows:\
+**Tree**:
+ ```
+├── datum
+   ├── appspec.yml
+   ├── environment_migration.py
+   ├── requirements.txt
+   └── scripts
+       ├── deploy.sh
+       ├── install_dependencies.sh
+       ├── mongo_backup.sh
+       └── permission.sh
+```
+\
+**Trigger**: *Manual*
+
+## project-datum-migrate-collection
+This pipeline is responsible for migrating one or more collections to upper environment. The pipeline has two variables **Environment** (*qa or uat*) and **Collections** (*a space seperated name of collections that is to be migrated*).
+
+It takes the required scripts from **project-datum** repo, zips them into **datum.zip** and uploads it to S3 bucket for execution. The directory structure for **datum** for this pipeline looks as follows:\
+**Tree**:
+ ```
+├── datum
+   ├── appspec.yml
+   ├── environment_migration.py
+   ├── requirements.txt
+   └── scripts
+       ├── deploy.sh
+       ├── install_dependencies.sh
+       ├── mongo_backup.sh
+       └── permission.sh
+```
+\
+**Trigger**: *Manual*
+
+## project-datum-migrate-collection-via-query
+This pipeline is responsible for migrating only those documents filtered by a query for only one collection to upper environment. The pipeline has three variables **Environment** (*qa or uat*), **Collection** (*a single collection to be migrated*) and **Query** (*valid escaped json query*).
+
+It takes the required scripts from **project-datum** repo, zips them into **datum.zip** and uploads it to S3 bucket for execution. The directory structure for **datum** for this pipeline looks as follows:\
+**Tree**:
+ ```
+├── datum
+   ├── appspec.yml
+   ├── environment_migration.py
+   ├── requirements.txt
+   └── scripts
+       ├── deploy.sh
+       ├── install_dependencies.sh
+       ├── mongo_backup.sh
+       └── permission.sh
+```
+\
+**Trigger**: *Manual*

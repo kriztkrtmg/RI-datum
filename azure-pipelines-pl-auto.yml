@@ -11,6 +11,13 @@ resources:
     type: git
     name: Dev/DataSOT
     ref: develop
+    trigger:
+      branches:
+        include:
+        - develop
+      paths:
+        include:
+        - PL_AUTO/csv/*.csv
 
 pool:
   vmImage: ubuntu-latest
