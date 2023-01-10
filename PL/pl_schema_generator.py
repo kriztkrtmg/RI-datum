@@ -783,7 +783,6 @@ whose display={question_document.get('display')}")
                 logger.info(p.stdout)
             if p.stderr:
                 logger.info(p.stderr)
-            if collection_name == 'md_choices':
         except SGException:
             raise SGException(message=f"Error when performing mongo import operation for {collection_name}.",
                               scope=sys._getframe().f_code.co_name)
