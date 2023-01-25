@@ -844,6 +844,8 @@ if __name__ == '__main__':
             elif collection_name == 'md_pl_coverage':
                 container = coverage.deploy_coverage(
                     coverage_filename=coverage_sheet_name, ags_filename=agency_standard_sheet_name)
+                qs.DeployConfigurations(
+                    collection_name=collection_name, container=container, database='devRatingDB')
             qs.DeployConfigurations(
                 collection_name=collection_name, container=container)
     except SGException as E:
