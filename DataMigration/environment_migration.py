@@ -73,7 +73,7 @@ migrate_collection_config = {
     'md_line_of_business': {"env_status": (True, True, True), "db": ["PhoenixDB"]},
     # 'md_ncci_drilldowns': {"env_status": (True, True, True), "db": ["ambrosiaDB"]},
     # 'md_payroll_guides': {"env_status": (True, True, True), "db": ["ambrosiaDB"]},
-    'md_pl_coverage': {"env_status": (True, True, True), "db": ["PhoenixDB"]},
+    'md_pl_coverage': {"env_status": (True, True, True), "db": ["PhoenixDB", 'RatingDB']},
     # 'md_product_coverages': {"env_status": (True, True, True), "db": ["PhoenixDB"]},
     # 'md_products': {"env_status": (True, True, True), "db": ["ambrosiaDB"]},
     'md_questions': {"env_status": (True, True, True), "db": ["PhoenixDB", "RatingDB"]},
