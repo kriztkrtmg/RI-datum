@@ -320,12 +320,15 @@ class QuestionSchemaGenerator(object):
                 sliced_df = df[df['questionId'] == uniqueQuestionId]
                 products = sliced_df['productCode'].unique().tolist()
                 defaultValues = sliced_df['defaultValue'].unique().tolist()
-                if len(defaultValues) == 1:
-                    self.carrier_defaults[uniqueQuestionId] = {
-                        'defaultValue': defaultValues[0], 'products': products}
-                else:
+                # if len(defaultValues) == 1:
+                #     self.carrier_defaults[uniqueQuestionId] = {
+                #         'defaultValue': defaultValues[0], 'products': products}
+                # else:
+                #     logger.warning(
+                #         f"Same QuestionId {uniqueQuestionId} has different defaults")
+                if len(defaultValues) > 0:
                     logger.warning(
-                        f"Same QuestionId {uniqueQuestionId} has different defaults")
+                        f"QuestionId {uniqueQuestionId} have defaults in carrierSpecificFilter.")
         except SGException:
             raise SGException(scope=sys._getframe().f_code.co_name)
         else:
@@ -397,8 +400,13 @@ class QuestionSchemaGenerator(object):
                         else:
                             updated_field, field_value = self.EvaluateEachFieldValue(
                                 updated_field, field_value)
-
-                        question_document[updated_field] = field_value
+                        
+                        if updated_field == 'defaultValue':
+                            question_document['defaults'] = {
+                                'defaultValue': field_value
+                            }
+                        if updated_field != 'defaultValue':
+                            question_document[updated_field] = field_value
                         question_document['insuranceLine'] = insuranceLine
                         question_document['status'] = 'CREATED'
                         question_document['questionVersion'] = self.version
@@ -775,7 +783,7 @@ whose display={question_document.get('display')}")
             json_file_path = os.path.join(
                 script_path, collection_name + '.json')
             with open(json_file_path, 'w') as tmp_json:
-                json.dump(container, tmp_json)
+                json.dump(container, tmp_json, indent=2)
             p = subprocess.run(['mongoimport', f'--uri={dev_connection}', '--authenticationDatabase=admin',
                                 f'--db={database}', f'--collection={collection_name}', '--type=json', '--mode=upsert',
                                 f'--file={json_file_path}', '--jsonArray'], capture_output=true, text=true)
@@ -836,6 +844,8 @@ if __name__ == '__main__':
             elif collection_name == 'md_pl_coverage':
                 container = coverage.deploy_coverage(
                     coverage_filename=coverage_sheet_name, ags_filename=agency_standard_sheet_name)
+                qs.DeployConfigurations(
+                    collection_name=collection_name, container=container, database='devRatingDB')
             qs.DeployConfigurations(
                 collection_name=collection_name, container=container)
     except SGException as E:

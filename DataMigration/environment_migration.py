@@ -73,15 +73,15 @@ migrate_collection_config = {
     'md_line_of_business': {"env_status": (True, True, True), "db": ["PhoenixDB"]},
     # 'md_ncci_drilldowns': {"env_status": (True, True, True), "db": ["ambrosiaDB"]},
     # 'md_payroll_guides': {"env_status": (True, True, True), "db": ["ambrosiaDB"]},
-    'md_pl_coverage': {"env_status": (True, True, True), "db": ["PhoenixDB"]},
+    'md_pl_coverage': {"env_status": (True, True, True), "db": ["PhoenixDB", 'RatingDB']},
     # 'md_product_coverages': {"env_status": (True, True, True), "db": ["PhoenixDB"]},
     # 'md_products': {"env_status": (True, True, True), "db": ["ambrosiaDB"]},
     'md_questions': {"env_status": (True, True, True), "db": ["PhoenixDB", "RatingDB"]},
-    'Rating_authorization_config': {"env_status": (True, True, False), "db": ["RatingDB"]},
-    'Rating_fetch_quotes_config': {"env_status": (True, True, False), "db": ["RatingDB"]},
-    'Rating_post_processing_config': {"env_status": (True, True, False), "db": ["RatingDB"]},
-    'Rating_pre_processing_config': {"env_status": (True, True, False), "db": ["RatingDB"]},
-    'Rating_template': {"env_status": (True, True, True), "db": ["RatingDB"]},
+    'rating_authorization_config': {"env_status": (True, True, False), "db": ["RatingDB"]},
+    'rating_fetch_quotes_config': {"env_status": (True, True, False), "db": ["RatingDB"]},
+    'rating_post_processing_config': {"env_status": (True, True, False), "db": ["RatingDB"]},
+    'rating_pre_processing_config': {"env_status": (True, True, False), "db": ["RatingDB"]},
+    'rating_template': {"env_status": (True, True, True), "db": ["RatingDB"]},
 }
 
 TRUE = True
