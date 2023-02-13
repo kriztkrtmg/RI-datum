@@ -40,7 +40,8 @@ class_config = {
 
 target_database = {
     "md_line_of_business": argument.environment + "PhoenixDB",
-    "md_ezlynx_templates": argument.environment + "RatingDB"
+    "md_ezlynx_templates": argument.environment + "RatingDB",
+    "md_carrierInformation": argument.environment + "RatingDB"
 }
 
 collection_check_list = [k for k, val in collection_to_update.items() if val]
