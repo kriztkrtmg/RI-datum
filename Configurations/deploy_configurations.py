@@ -5,10 +5,10 @@ import argparse
 import subprocess
 from pymongo import MongoClient
 import pymongo.errors as pyE
-from md_carrier_information import CarrierInformationGenerator
-from md_ezlynx_templates import EzlynxTemplatesGenerator
-from md_line_of_business import LineOfBusinessGenerator
-from config_status import SGException, logger
+from src.md_carrier_information import CarrierInformationGenerator
+from src.md_ezlynx_templates import EzlynxTemplatesGenerator
+from src.md_line_of_business import LineOfBusinessGenerator
+from util.config import SGException, logger
 
 parser = argparse.ArgumentParser(
     description="Configuration Deploy", usage='%(prog)s [options]')
@@ -23,8 +23,8 @@ parser.add_argument('--lineOfBusiness', '-lob',
         help='flag indicating md_line_of_business needs to be deployed', action='store_true')
 argument = parser.parse_args()
 
-ENV_CONNECTION = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
-# ENV_CONNECTION = "mongodb://localhost:27017/"
+# ENV_CONNECTION = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
+ENV_CONNECTION = "mongodb://localhost:27017/"
 
 collection_to_update = {
     "md_carrierInformation": argument.carrierInformation,
@@ -79,13 +79,18 @@ def deploy_config(target_collection, document_list, data_base):
     """
     try:
         logger.info(
-            f"Pushing changes to Dev Environment for {target_collection}")
+            f"Pushing changes to {argument.environment} Environment for {target_collection}")
         script_path = os.path.dirname(os.path.realpath(__file__))
-        json_file_path = os.path.join(script_path, target_collection + '.json')
+        json_file_path = os.path.join(script_path, 'src', target_collection + '.json')
         with open(json_file_path, 'w', encoding='utf8') as temp_json:
             json.dump(document_list, temp_json, indent=2)
+        # process_mongo = subprocess.run(['mongoimport', f'--uri={ENV_CONNECTION}',
+        #                     '--authenticationDatabase=admin',
+        #                     f'--db={data_base}', f'--collection={target_collection}',
+        #                     '--type=json', '--mode=upsert',
+        #                     f'--file={json_file_path}', '--jsonArray'],
+        #                     capture_output=True, text=True, check=False)
         process_mongo = subprocess.run(['mongoimport', f'--uri={ENV_CONNECTION}',
-                            '--authenticationDatabase=admin',
                             f'--db={data_base}', f'--collection={target_collection}',
                             '--type=json', '--mode=upsert',
                             f'--file={json_file_path}', '--jsonArray'],
