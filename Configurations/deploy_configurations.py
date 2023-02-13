@@ -23,8 +23,8 @@ parser.add_argument('--lineOfBusiness', '-lob',
         help='flag indicating md_line_of_business needs to be deployed', action='store_true')
 argument = parser.parse_args()
 
-# ENV_CONNECTION = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
-ENV_CONNECTION = "mongodb://localhost:27017/"
+ENV_CONNECTION = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
+# ENV_CONNECTION = "mongodb://localhost:27017/"
 
 collection_to_update = {
     "md_carrierInformation": argument.carrierInformation,
@@ -84,17 +84,17 @@ def deploy_config(target_collection, document_list, data_base):
         json_file_path = os.path.join(script_path, 'src', target_collection + '.json')
         with open(json_file_path, 'w', encoding='utf8') as temp_json:
             json.dump(document_list, temp_json, indent=2)
-        # process_mongo = subprocess.run(['mongoimport', f'--uri={ENV_CONNECTION}',
-        #                     '--authenticationDatabase=admin',
-        #                     f'--db={data_base}', f'--collection={target_collection}',
-        #                     '--type=json', '--mode=upsert',
-        #                     f'--file={json_file_path}', '--jsonArray'],
-        #                     capture_output=True, text=True, check=False)
         process_mongo = subprocess.run(['mongoimport', f'--uri={ENV_CONNECTION}',
+                            '--authenticationDatabase=admin',
                             f'--db={data_base}', f'--collection={target_collection}',
                             '--type=json', '--mode=upsert',
                             f'--file={json_file_path}', '--jsonArray'],
                             capture_output=True, text=True, check=False)
+        # process_mongo = subprocess.run(['mongoimport', f'--uri={ENV_CONNECTION}',
+        #                     f'--db={data_base}', f'--collection={target_collection}',
+        #                     '--type=json', '--mode=upsert',
+        #                     f'--file={json_file_path}', '--jsonArray'],
+        #                     capture_output=True, text=True, check=False)
         if process_mongo.stdout:
             logger.info(process_mongo.stdout)
         if process_mongo.stderr:
