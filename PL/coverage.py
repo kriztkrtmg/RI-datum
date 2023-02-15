@@ -85,19 +85,15 @@ def process_environment(agency_standard_df, dataframe_collections):
             choice_priorities_dataframe_list.append(choice_section_df)
 
         all_choices = pd.concat(choice_priorities_dataframe_list)
-        each_elementName_df = each_dataframe[
-            ['elementName','label','coverage-priority','inputType',
-                'products','priority','calculation','vehicleSpecific']]
-        each_elementName_df.drop_duplicates(subset='priority',inplace=True)
-        each_elementName_df = each_elementName_df.merge(
+        each_element_df = each_dataframe[
+            ['elementName','label','products','priority','calculation','vehicleSpecific']]
+        each_element_df.drop_duplicates(subset='priority',inplace=True)
+        each_element_df = each_element_df.merge(
             all_choices, how='left', on=['elementName','priority'])
-        each_elementName_df.drop(columns='priority', inplace=True)
-        each_elementName_df.rename(columns={'coverage-priority':'priority'}, inplace=True)
-        each_elementName_df = each_elementName_df.groupby(
-            ['elementName','label','inputType','priority',
-                'products','calculation','vehicleSpecific']).agg(
+        each_element_df.drop(columns='priority', inplace=True)
+        each_element_df = each_element_df.groupby(
+            ['elementName','label','products','calculation','vehicleSpecific']).agg(
                     {'choices': lambda x : x.tolist()}).reset_index()
-
         is_calculation = each_dataframe['calculation'].unique()
         is_calculation = True if ",".join(is_calculation).lower() == 'true' else False
         if is_calculation:
@@ -112,40 +108,38 @@ def process_environment(agency_standard_df, dataframe_collections):
             calculation_df['range'] = range_df.to_dict(orient='records')
             calculation_df.drop(columns=[
                 'range_min','range_max','range_gap','range_unit'], inplace=True)
-            each_elementName_df = each_elementName_df.merge(
+            each_element_df = each_element_df.merge(
                 calculation_df, how='left', on='elementName')
 
         get_agencyStandard = agency_standard_df[
-            agency_standard_df['elementName'].isin(each_elementName_df['elementName'])]
+            agency_standard_df['elementName'].isin(each_element_df['elementName'])]
         if get_agencyStandard.empty:
-            elementName = each_elementName_df['elementName'].values
-            pl.logger.warn(f"AGENCY STANDARD NOT FOUND FOR ELEMENT NAME {elementName}")
+            elementName = each_element_df['elementName'].values
+            pl.logger.info(f"AGENCY STANDARD NOT FOUND FOR ELEMENT NAME {elementName}")
         else:
             agency_df = get_agencyStandard[['states', 'value']]
-            for index, row in agency_df.iterrows():
+            for _, row in agency_df.iterrows():
                 row['states'] = row['states'].split(",")
             get_agencyStandard['agencyStandards'] = agency_df.to_dict(orient='records')
             get_agencyStandard.drop(columns=['states','value','products'], inplace=True)
             get_agencyStandard = get_agencyStandard.groupby('elementName').agg(
                 {'agencyStandards': lambda x : x.tolist()}).reset_index()
-            each_elementName_df = each_elementName_df.merge(
+            each_element_df = each_element_df.merge(
                 get_agencyStandard, how='left', on='elementName')
 
-        each_elementName_df['products'] = [d.split(',') for d in each_elementName_df['products']]
-        each_elementName_df['vehicleSpecific'] = [
+        each_element_df['products'] = [d.split(',') for d in each_element_df['products']]
+        each_element_df['vehicleSpecific'] = [
             True if d.lower() == 'true'
-            else False for d in each_elementName_df['vehicleSpecific']]
-        each_elementName_df['calculation'] = [
+            else False for d in each_element_df['vehicleSpecific']]
+        each_element_df['calculation'] = [
             True if d.lower() == 'true'
-            else False for d in each_elementName_df['calculation']]
-        each_elementName_df['priority'] = [
-            int(d) for d in each_elementName_df['priority']]
-        each_elementName_df['_id'] = each_elementName_df['elementName']
-        id_column = each_elementName_df.pop('_id')
-        each_elementName_df.insert(0, '_id', id_column)
-        if each_elementName_df['inputType'].values == "CURRENCY":
-            each_elementName_df.drop(columns=['choices'], inplace= True)
-        each_schema = each_elementName_df.to_dict(orient='records')
+            else False for d in each_element_df['calculation']]
+        each_element_df['_id'] = each_element_df['elementName']
+        id_column = each_element_df.pop('_id')
+        each_element_df.insert(0, '_id', id_column)
+        if len(each_element_df['choices'].tolist()[0]) == 1:
+            each_element_df.drop(columns=['choices'], inplace= True)
+        each_schema = each_element_df.to_dict(orient='records')
         dictionary_list.append(each_schema)
     return dictionary_list
 
