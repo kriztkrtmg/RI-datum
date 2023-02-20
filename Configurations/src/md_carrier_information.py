@@ -119,8 +119,8 @@ class CarrierInformationGenerator():
             appointment_df = load_csv(appointment_file_path)
             auth_df = load_csv(auth_file_path)
             appointment_df = appointment_df[
-                (appointment_df['renegadeAppointment'] == 'TRUE') &
-                (appointment_df['raterOrCarrierAppointment'] == 'TRUE') &
+                (appointment_df['renegadeAppointment'].str.lower() == 'true') &
+                (appointment_df['raterOrCarrierAppointment'].str.lower() == 'true') &
                 (appointment_df['environmentType'] == "UAT")]
             appointment_df.drop(columns=['templateId','environmentType'], inplace=True)
             all_docs = dict((id_comb, df) for id_comb, df in appointment_df.groupby([

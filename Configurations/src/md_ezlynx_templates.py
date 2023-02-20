@@ -45,8 +45,8 @@ class EzlynxTemplatesGenerator():
             appointment_df = appointment_df[
                 (appointment_df['agencyId'] == 'RENEGADE') &
                 (appointment_df['integrationType'] == 'EZLYNX') &
-                (appointment_df['renegadeAppointment'] == 'TRUE') &
-                (appointment_df['raterOrCarrierAppointment'] == 'TRUE')]
+                (appointment_df['renegadeAppointment'].str.lower() == 'true') &
+                (appointment_df['raterOrCarrierAppointment'].str.lower() == 'true')]
             required_columns = ["productCode","state","environmentType","templateId"]
             appointment_df = appointment_df[required_columns]
             appointment_df.drop_duplicates(inplace=True)
