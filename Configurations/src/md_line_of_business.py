@@ -25,8 +25,9 @@ class LineOfBusinessGenerator():
         Returns:
             pd.Dataframe: returns dataframe with needed fields
         """
-        required_columns = ["insuranceLine","agencyId","productCode","integrationType","state",
-                            "excludedPostalCodes","carrierName","carrierCode","carrierWebsite",]
+        required_columns = ["insuranceLine",
+                            "agencyId","productCode","integrationType","state",
+                            "excludedPostalCodes","carrierName","carrierCode","carrierWebsite","status"]
         data_frame = data_frame[required_columns]
         data_frame.drop_duplicates(subset=[
             'insuranceLine','agencyId','productCode','carrierCode',
@@ -42,7 +43,7 @@ class LineOfBusinessGenerator():
         Returns:
             dict: returns jurisdiction dict
         """
-        data_frame.drop(columns=['insuranceLine','carrierName','carrierWebsite'], inplace=True)
+        data_frame.drop(columns=['insuranceLine','carrierName','carrierWebsite','status'], inplace=True)
         data_frame.rename(columns={
             "state": "stateOrProvinceCode",
             "name": "stateOrProvinceName"}, inplace=True)
@@ -53,7 +54,7 @@ class LineOfBusinessGenerator():
             else:
                 each_dict['excludedPostalCodes'] = (str(each_dict['excludedPostalCodes'])).split(",")
         return data_dict
-    
+
     def code_lookup(self, business_line):
         """broad line of business lookup
 
@@ -68,6 +69,19 @@ class LineOfBusinessGenerator():
             "COMMERCIAL": "C"
         }
         return business_line_lookup.get(business_line)
+
+    def fetch_enabled(self, series):
+        """calculate enabled flag
+
+        Args:
+            series (pd.series): status column
+
+        Returns:
+            bool: Returns True if any value is RELEASED
+        """
+        if "RELEASED" in series.values:
+            return True
+        return False
 
     def create_config(self):
         """create documents for md_line_of_business
@@ -84,8 +98,8 @@ class LineOfBusinessGenerator():
             appointment_df = load_csv(appointment_file_path)
             state_code_df = pd.DataFrame(state_code_mapper)
             appointment_df = appointment_df[
-                (appointment_df['renegadeAppointment'] == 'TRUE') &
-                (appointment_df['raterOrCarrierAppointment'] == 'TRUE')]
+                (appointment_df['renegadeAppointment'] == 'True') &
+                (appointment_df['raterOrCarrierAppointment'] == 'True')]
             appointment_df = self.clean_data_frame(appointment_df)
             appointment_df = pd.merge(appointment_df, state_code_df, how='left', on='state')
             all_docs = dict((doc, _df) for doc, _df in appointment_df.groupby([
@@ -102,7 +116,7 @@ class LineOfBusinessGenerator():
                         temp_df['insuranceLine'].unique()[0]),
                     "carrierName": temp_df['carrierName'].unique()[0],
                     "carrierWebsite": carrier_website,
-                    "enabled": True,
+                    "enabled": self.fetch_enabled(temp_df['status']),
                     "_class": "com.renegade.phoenix.metadata.LineOfBusinessMetaData",
                     "carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_"
                         + (each_doc[-1]).lower()+ ".png",
