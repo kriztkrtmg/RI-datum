@@ -23,8 +23,9 @@ parser.add_argument('--lineOfBusiness', '-lob',
         help='flag indicating md_line_of_business needs to be deployed', action='store_true')
 argument = parser.parse_args()
 
-ENV_CONNECTION = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
+# ENV_CONNECTION = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
 # ENV_CONNECTION = "mongodb://localhost:27017/"
+ENV_CONNECTION = "mongodb://rgdadmin:07frSJ47F6WOn8UV@192.168.23.129:27017/"
 
 collection_to_update = {
     "md_carrierInformation": argument.carrierInformation,
@@ -39,9 +40,9 @@ class_config = {
 }
 
 target_database = {
-    "md_line_of_business": argument.environment + "PhoenixDB",
-    "md_ezlynx_templates": argument.environment + "RatingDB",
-    "md_carrierInformation": argument.environment + "RatingDB"
+    "md_line_of_business": argument.environment + "testDB",
+    "md_ezlynx_templates": argument.environment + "testDB",
+    "md_carrierInformation": argument.environment + "testDB"
 }
 
 collection_check_list = [k for k, val in collection_to_update.items() if val]
