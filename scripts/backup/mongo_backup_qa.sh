@@ -11,9 +11,9 @@ FILE=backup-"`date "+%F-%T"`"
 # Backup directory
 DEST=/home/ubuntu/mongo_dump/$BACKUP_FOLDER
 
-phoenix_collections=('md_carrierInformation' 'md_choice_api_configurations' 'md_choice_conditions' 'md_choices' 'md_default_coverages' 'md_headers' 'md_line_of_business' 'md_lookup_api_configurations' 'md_ncci_drilldowns' 'md_pl_coverage' 'md_questions' 'vehicle_attribute')
+phoenix_collections=('md_choice_api_configurations' 'md_choice_conditions' 'md_choices' 'md_default_coverages' 'md_headers' 'md_line_of_business' 'md_lookup_api_configurations' 'md_ncci_drilldowns' 'md_pl_coverage' 'md_questions' 'vehicle_attribute')
 
-rating_collection=('md_carrierInformation' 'md_choices' 'md_ezlynx_templates' 'md_industry_occupation_mapping' 'rating_authorization_config' 'rating_fetch_quotes_config' 'rating_post_processing_config' 'rating_pre_processing_config' 'rating_template' 'rating_tx' 'rating_tx_fetch_quotes_output' 'rating_tx_group' 'rating_tx_pre_process_output' 'rating_tx_result' 'rating_tx_stage_state')
+rating_collection=('md_carrierInformation' 'md_ezlynx_templates' 'md_industry_occupation_mapping')
 
 for collection in "${phoenix_collections[@]}"
 do
