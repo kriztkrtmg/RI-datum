@@ -817,10 +817,6 @@ def check_mongo(connection, maxServerSelDelay):
         logger.info(f'Mongo Server Status: Ready to acccept Deployment')
 
 
-def create_temp_json():
-    pass
-
-
 if __name__ == '__main__':
     check_mongo(connection=dev_connection, maxServerSelDelay=1000)
     qs = QuestionSchemaGenerator()
@@ -834,18 +830,12 @@ if __name__ == '__main__':
                 qs.CreateQuestionDefaults(filename=carrier_sheet_name)
                 container = qs.CreateQuestionConfiguration(
                     filename=question_sheet_name)
-                qs.DeployConfigurations(
-                    collection_name=collection_name, container=container, database='devRatingDB')
             elif collection_name == 'md_choices':
                 container = qs.CreateChoiceConfiguration(
                     filename=choice_sheet_name)
-                qs.DeployConfigurations(
-                    collection_name=collection_name, container=container, database='devRatingDB')
             elif collection_name == 'md_pl_coverage':
                 container = coverage.deploy_coverage(
                     coverage_filename=coverage_sheet_name, ags_filename=agency_standard_sheet_name)
-                qs.DeployConfigurations(
-                    collection_name=collection_name, container=container, database='devRatingDB')
             qs.DeployConfigurations(
                 collection_name=collection_name, container=container)
     except SGException as E:
