@@ -99,8 +99,7 @@ class LineOfBusinessGenerator():
             state_code_df = pd.DataFrame(state_code_mapper)
             appointment_df = appointment_df[
                 (appointment_df['renegadeAppointment'].str.lower() == 'true') &
-                (appointment_df['raterOrCarrierAppointment'].str.lower() == 'true') &
-                (appointment_df['environmentType'] == 'UAT')]
+                (appointment_df['raterOrCarrierAppointment'].str.lower() == 'true')]
             appointment_df = self.clean_data_frame(appointment_df)
             appointment_df = pd.merge(appointment_df, state_code_df, how='left', on='state')
             all_docs = dict((doc, _df) for doc, _df in appointment_df.groupby([
