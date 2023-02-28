@@ -23,6 +23,18 @@ permissions:
     mode: 755
     type:
       - directory
+  - object: /home/ubuntu/datum
+    pattern: "*src*"
+    owner: ubuntu
+    mode: 755
+    type:
+      - directory
+  - object: /home/ubuntu/datum
+    pattern: "*util*"
+    owner: ubuntu
+    mode: 755
+    type:
+      - directory
 hooks:
   BeforeInstall:
     - location: /scripts/permission.sh
