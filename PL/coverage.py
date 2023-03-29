@@ -60,7 +60,7 @@ def create_choices_block(data_frame):
         "carrierCode","integrationType","states","enabled"]]
     group_elem_choices = dict(
         (each_choice, choice_df)
-            for each_choice, choice_df in data_frame.groupby(["name","value","priority"]))
+            for each_choice, choice_df in data_frame.groupby(["priority","name","value"]))
     all_choices = []
     for each_choice in group_elem_choices:
         temp_df = group_elem_choices.get(each_choice)
@@ -70,9 +70,9 @@ def create_choices_block(data_frame):
         temp_df["products"] = [d.split(",") for d in temp_df["products"]]
         temp_df["enabled"] = [d.lower() == "true" for d in temp_df["enabled"]]
         temp_dict = {
-            "priority": int(each_choice[-1]),
-            "name": each_choice[0],
-            "value": each_choice[1],
+            "priority": int(each_choice[0]),
+            "name": each_choice[1],
+            "value": each_choice[-1],
             "carriers": temp_df.to_dict(orient="records")
         }
         all_choices.append(temp_dict)
@@ -137,13 +137,15 @@ def process_environment(agency_standard_df, dataframe_collections):
             )
         products = ",".join(set(each_dataframe["products"]))
         products = sorted(set(products.split(",")))
+        # print(each_dataframe[["vehicleSpecific","elementName"]])
+        
         temp_dict = {
             "_id": each_dataframe["elementName"].iloc[0],
             "elementName": each_dataframe["elementName"].iloc[0],
             "label": each_dataframe["label"].iloc[0],
             "products": products,
-            "calculation": (each_dataframe["calculation"].iloc[0]).lower == "true",
-            "vehicleSpecific": (each_dataframe["vehicleSpecific"].iloc[0]).lower == "true",
+            "calculation": (each_dataframe["calculation"].iloc[0]).lower() == "true",
+            "vehicleSpecific": (each_dataframe["vehicleSpecific"].iloc[0]).lower() == "true",
         }
         if agency_standard is not None:
             temp_dict["agencyStandards"] = agency_standard
