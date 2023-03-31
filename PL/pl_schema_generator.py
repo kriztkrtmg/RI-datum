@@ -12,6 +12,7 @@ from datetime import datetime
 from pymongo import MongoClient
 import pymongo.errors as pyE
 import coverage
+from default_coverages import deploy_default_coverages
 
 #########################################################
 ###****------ Exception CLass Defination ---------****###
@@ -42,6 +43,8 @@ parser.add_argument(
     '--choices', '-c', help='flag indicating md_choices needs to be deployed', action='store_true')
 parser.add_argument('--coverages', '-co',
                     help='flag indicating md_coverages needs to be deployed', action='store_true')
+parser.add_argument('--defaultCoverages', '-dc',
+                    help='flag indicating md_default_coverages needs to be deployed', action='store_true')
 args = parser.parse_args()
 
 # Ignore warning for chained assignment
@@ -69,7 +72,7 @@ question_sheet_name = 'Questions'
 carrier_sheet_name = 'carrierSpecificFilter'
 choice_sheet_name = 'Choices'
 coverage_sheet_name = 'Coverages'
-coverage_default_sheet_name = 'DEFAULT COVERAGES'
+coverage_default_sheet_name = 'defaultCoverages'
 agency_standard_sheet_name = 'AgencyStandards'
 
 
@@ -78,7 +81,8 @@ lobs = [args.lob]
 collection_to_update = {
     'md_questions': args.questions,
     'md_choices': args.choices,
-    'md_pl_coverage': args.coverages
+    'md_pl_coverage': args.coverages,
+    'md_default_coverages': args.defaultCoverages
 }
 
 # dev_connection = "mongodb://rgdadmin:07frSJ47F6WOn8UV@localhost:27017"
@@ -836,6 +840,9 @@ if __name__ == '__main__':
             elif collection_name == 'md_pl_coverage':
                 container = coverage.deploy_coverage(
                     coverage_filename=coverage_sheet_name, ags_filename=agency_standard_sheet_name)
+            elif collection_name == 'md_default_coverages':
+                container = deploy_default_coverages(
+                    coverage_filename=coverage_default_sheet_name)
             qs.DeployConfigurations(
                 collection_name=collection_name, container=container)
     except SGException as E:
