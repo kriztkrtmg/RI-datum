@@ -114,7 +114,7 @@ class LineOfBusinessGenerator():
                 lob_documents.append(create_document)
         except SGException as exe_unknown:
             raise SGException(
-                message="Exception occured", scope="CreateCarrierConfig") from exe_unknown
+                message="Exception occured", scope="create_config in line_of_business") from exe_unknown
         else:
             logger.info('Line Of Business Configuration Created')
             return lob_documents

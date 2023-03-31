@@ -12,6 +12,7 @@ from datetime import datetime
 from pymongo import MongoClient
 import pymongo.errors as pyE
 import coverage
+from default_coverages import deploy_default_coverages
 
 #########################################################
 ###****------ Exception CLass Defination ---------****###
@@ -21,7 +22,7 @@ import coverage
 class SGException(Exception):
     '''Raise if anything is wrong '''
 
-    def __init__(self, message, scope, error=Exception, *args):
+    def __init__(self, scope, message="Failed with error", error=Exception, *args):
         self.message = message
         self.scope = scope
         self.error = error
@@ -42,6 +43,8 @@ parser.add_argument(
     '--choices', '-c', help='flag indicating md_choices needs to be deployed', action='store_true')
 parser.add_argument('--coverages', '-co',
                     help='flag indicating md_coverages needs to be deployed', action='store_true')
+parser.add_argument('--defaultCoverages', '-dc',
+                    help='flag indicating md_default_coverages needs to be deployed', action='store_true')
 args = parser.parse_args()
 
 # Ignore warning for chained assignment
@@ -69,7 +72,7 @@ question_sheet_name = 'Questions'
 carrier_sheet_name = 'carrierSpecificFilter'
 choice_sheet_name = 'Choices'
 coverage_sheet_name = 'Coverages'
-coverage_default_sheet_name = 'DEFAULT COVERAGES'
+coverage_default_sheet_name = 'defaultCoverages'
 agency_standard_sheet_name = 'AgencyStandards'
 
 
@@ -78,7 +81,8 @@ lobs = [args.lob]
 collection_to_update = {
     'md_questions': args.questions,
     'md_choices': args.choices,
-    'md_pl_coverage': args.coverages
+    'md_pl_coverage': args.coverages,
+    'md_default_coverages': args.defaultCoverages
 }
 
 # dev_connection = "mongodb://rgdadmin:07frSJ47F6WOn8UV@localhost:27017"
@@ -330,7 +334,7 @@ class QuestionSchemaGenerator(object):
                     logger.warning(
                         f"QuestionId {uniqueQuestionId} have defaults in carrierSpecificFilter.")
         except SGException:
-            raise SGException(scope=sys._getframe().f_code.co_name)
+            raise SGException(scope="CreateQuestionDefaults")
         else:
             logger.info('Question Defaults Created')
 
@@ -350,7 +354,7 @@ class QuestionSchemaGenerator(object):
                 carrier_filter = self.CreateCarrierFilterJson(sliced_df)
                 self.composite_filter[uniqueQuestionId] = carrier_filter
         except SGException:
-            raise SGException(scope=sys._getframe().f_code.co_name)
+            raise SGException(scope="CreateCarrierSpecificFilter")
         else:
             logger.info('Carrier Specific Filter Created')
 
@@ -506,7 +510,7 @@ whose display={question_document.get('display')}")
 
                 question_container.append(question_document.copy())
         except SGException:
-            raise SGException(scope=sys._getframe().f_code.co_name)
+            raise SGException(scope="CreateQuestionConfiguration")
         else:
             logger.info('Question Configuration Created')
             return question_container
@@ -647,7 +651,7 @@ whose display={question_document.get('display')}")
                 choice_documents = self.CreateChoiceJson(sliced_df)
                 choice_container += choice_documents
         except SGException:
-            raise SGException(scope=sys._getframe().f_code.co_name)
+            raise SGException(scope="CreateChoiceConfiguration")
         else:
             logger.info('Choice Configuration Created')
             return choice_container
@@ -793,7 +797,7 @@ whose display={question_document.get('display')}")
                 logger.info(p.stderr)
         except SGException:
             raise SGException(message=f"Error when performing mongo import operation for {collection_name}.",
-                              scope=sys._getframe().f_code.co_name)
+                              scope="DeployConfigurations")
         finally:
             os.remove(json_file_path)
 
@@ -836,6 +840,9 @@ if __name__ == '__main__':
             elif collection_name == 'md_pl_coverage':
                 container = coverage.deploy_coverage(
                     coverage_filename=coverage_sheet_name, ags_filename=agency_standard_sheet_name)
+            elif collection_name == 'md_default_coverages':
+                container = deploy_default_coverages(
+                    coverage_filename=coverage_default_sheet_name)
             qs.DeployConfigurations(
                 collection_name=collection_name, container=container)
     except SGException as E:

@@ -186,7 +186,7 @@ def deploy_coverage(coverage_filename, ags_filename):
         dataframe_collections = [group_elem.get(each_elem) for each_elem in group_elem]
         list_schema = process_environment(agency_standard_df, dataframe_collections)
     except pl.SGException:
-        raise pl.SGException(scope=sys._getframe().f_code.co_name)
+        raise pl.SGException(scope="deploy_coverage")
     else:
         pl.logger.info('Coverage Configuration Created')
         return list_schema
