@@ -65,7 +65,7 @@ def deploy_default_coverages(coverage_filename):
         dataframe_collections = [df for _, df in default_coverages_df.groupby("elementName")]
         list_schema = create_schema(dataframe_collections)
     except pl.SGException:
-        raise pl.SGException(scope=sys._getframe().f_code.co_name)
+        raise pl.SGException(scope="deploy_default_coverages")
     else:
         pl.logger.info('Coverage Configuration Created')
         return list_schema

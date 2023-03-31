@@ -63,7 +63,7 @@ class EzlynxTemplatesGenerator():
                 ezlynx_templates_container.append(create_document)
         except SGException as exe_unknown:
             raise SGException(
-                message="Exception occured", scope="CreateCarrierConfig") from exe_unknown
+                message="Exception occured", scope="create_config in ezlynx_templates") from exe_unknown
         else:
             logger.info('Ezlynx Templates Configuration Created')
             return ezlynx_templates_container

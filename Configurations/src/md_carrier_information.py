@@ -141,7 +141,7 @@ class CarrierInformationGenerator():
                 }
                 carrier_info_container.append(create_document)
         except SGException as exe_unknown:
-            raise SGException(message="Exception occured", scope="CreateCarrierConfig") from exe_unknown
+            raise SGException(message="Exception occured", scope="create_config in carrier_information") from exe_unknown
         else:
             logger.info('Carrier Information Configuration Created')
             return carrier_info_container
