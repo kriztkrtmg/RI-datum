@@ -48,7 +48,11 @@ class CarrierInformationGenerator():
         """
         api_request_cols = ["requestType","requestUrl","httpMethod"]
         env_dataframe = env_dataframe[api_request_cols]
+        env_dataframe = env_dataframe.dropna(how='all')
+        if env_dataframe.empty:
+            return {}
         return env_dataframe.to_dict(orient="records")
+    
 
     def create_carrier_endpoint_config(self, auth_data_frame, integration_type, carrier_code):
         """create carrierEndpointConfigs section
