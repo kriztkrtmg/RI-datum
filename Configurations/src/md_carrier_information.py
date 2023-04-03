@@ -48,7 +48,7 @@ class CarrierInformationGenerator():
         """
         api_request_cols = ["requestType","requestUrl","httpMethod"]
         env_dataframe = env_dataframe[api_request_cols]
-        env_dataframe = env_dataframe.dropna(how='all')
+        env_dataframe.dropna(inplace=True)
         if env_dataframe.empty:
             return {}
         return env_dataframe.to_dict(orient="records")
