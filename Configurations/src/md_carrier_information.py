@@ -101,6 +101,8 @@ class CarrierInformationGenerator():
                 "authorizationInfos" : auth_info,
                 "apiRequests": self.create_api_request(env_df)
             }
+            if isinstance(env_df['baseBridgeUrl'].unique()[0], str):
+                carrier_endpoint['baseBridgeUrl'] = env_df['baseBridgeUrl'].unique()[0]
             result.append(carrier_endpoint)
         return result
 
@@ -141,7 +143,8 @@ class CarrierInformationGenerator():
                 }
                 carrier_info_container.append(create_document)
         except SGException as exe_unknown:
-            raise SGException(message="Exception occured", scope="create_config in carrier_information") from exe_unknown
+            raise SGException(message="Exception occured", 
+                              scope="create_config in carrier_information") from exe_unknown
         else:
             logger.info('Carrier Information Configuration Created')
             return carrier_info_container
