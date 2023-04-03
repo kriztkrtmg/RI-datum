@@ -48,7 +48,10 @@ class CarrierInformationGenerator():
         """
         api_request_cols = ["requestType","requestUrl","httpMethod"]
         env_dataframe = env_dataframe[api_request_cols]
-        return env_dataframe.to_dict(orient="records")
+        env_dataframe.dropna(inplace=True)
+        if not env_dataframe.empty:
+            return env_dataframe.to_dict(orient="records")
+    
 
     def create_carrier_endpoint_config(self, auth_data_frame, integration_type, carrier_code):
         """create carrierEndpointConfigs section
@@ -99,8 +102,10 @@ class CarrierInformationGenerator():
                 "environmentType": each_env,
                 "processingComponents": processing_components,
                 "authorizationInfos" : auth_info,
-                "apiRequests": self.create_api_request(env_df)
             }
+            api_request = self.create_api_request(env_df)
+            if api_request:
+                carrier_endpoint["apiRequests"] = api_request
             if isinstance(env_df['baseBridgeUrl'].unique()[0], str):
                 carrier_endpoint['baseBridgeUrl'] = env_df['baseBridgeUrl'].unique()[0]
             result.append(carrier_endpoint)
