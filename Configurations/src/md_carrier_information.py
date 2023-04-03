@@ -102,7 +102,7 @@ class CarrierInformationGenerator():
                 "apiRequests": self.create_api_request(env_df)
             }
             if isinstance(env_df['baseBridgeUrl'].unique()[0], str):
-                carrier_endpoint["baseBridgeUrl"] = env_df['baseBridgeUrl'].unique()[0]
+                carrier_endpoint['baseBridgeUrl'] = env_df['baseBridgeUrl'].unique()[0]
             result.append(carrier_endpoint)
         return result
 
