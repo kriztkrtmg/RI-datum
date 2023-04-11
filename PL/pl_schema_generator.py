@@ -8,7 +8,6 @@ import string
 import argparse
 import logging
 from crud import CRUD
-import subprocess
 from datetime import datetime
 from pymongo import MongoClient
 import pymongo.errors as pyE
@@ -183,7 +182,7 @@ class QuestionSchemaGenerator(object):
         try:
             data = eval(variable)
         except:
-            data = list(set(variable.split(','))).sort()
+            data = sorted(list(set(variable.split(','))))
 
         return data
 
@@ -790,7 +789,7 @@ whose display={question_document.get('display')}")
                 f"Pushing changes to Dev Environment for {collection_name}")
             db = self.connection[DB]
             collection = db[collection_name]
-            _crud = CRUD(collection)
+            _crud = CRUD(collection, lobs)
             deleted_ids = insert_ids =[]
             deleted_count = update_count = insert_count = 0
             to_delete, to_insert = _crud.get_diff_in_ids(container)
