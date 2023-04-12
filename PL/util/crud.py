@@ -1,3 +1,4 @@
+import logging
 from pymongo import errors
 
 class CRUD():
@@ -67,9 +68,12 @@ class CRUD():
         Returns:
             int: total count of the inserted documents
         """
-        result = self.collection.delete_many({'_id': {'$in': id_to_delete}})
-        deleted_id = [doc['_id'] for doc in self.collection.find({'_id': {'$in': id_to_delete}}, {'_id': 1})]
-        return (result.deleted_count, deleted_id)
+        try:
+            result = self.collection.delete_many({'_id': {'$in': id_to_delete}})
+        except Exception:
+            raise Exception("Failed to Delete Document")
+        else:
+            return (result.deleted_count, id_to_delete)
 
     
     def get_diff_in_ids(self, container):
