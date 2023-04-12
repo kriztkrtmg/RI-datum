@@ -37,7 +37,7 @@ parser = argparse.ArgumentParser(
     description="Personal Line Question/Choices Schema Generator", usage='%(prog)s [options]',)
 parser.add_argument('--lob', '-l', default="AUTO", choices=["AUTO", "HOME"], help='This is the name of lob you want to \
 	deploy for Personal Line namely HOME or AUTO (default: %(default)s)S')
-parser.add_argument('--database', '-db', default="testDataDB", help='This is the name of database you want to \
+parser.add_argument('--database', '-db', default="devPhoenixDB", help='This is the name of database you want to \
 	deploy to (default: %(default)s)S')
 parser.add_argument('--questions', '-q',
                     help='flag indicating md_questions needs to be deployed', action='store_true')
@@ -89,8 +89,8 @@ collection_to_update = {
     'md_default_coverages': args.defaultCoverages
 }
 
-CONNECTION_STRING = "mongodb://rgdadmin:07frSJ47F6WOn8UV@localhost:27017"
-# CONNECTION_STRING = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
+# CONNECTION_STRING = "mongodb://rgdadmin:07frSJ47F6WOn8UV@localhost:27017"
+CONNECTION_STRING = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
 # CONNECTION_STRING = "mongodb://localhost:27017"
 
 delta_discard_fields = ['insuranceLine']
