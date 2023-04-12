@@ -7,12 +7,12 @@ import sys
 import string
 import argparse
 import logging
-from crud import CRUD
+from util.crud import CRUD
 from datetime import datetime
 from pymongo import MongoClient
 import pymongo.errors as pyE
-import coverage
-from default_coverages import deploy_default_coverages
+import src.coverage as coverage
+from src.default_coverages import deploy_default_coverages
 
 #########################################################
 ###****------ Exception CLass Defination ---------****###
