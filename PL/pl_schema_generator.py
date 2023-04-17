@@ -7,12 +7,12 @@ import sys
 import string
 import argparse
 import logging
-import subprocess
+from util.crud import CRUD
 from datetime import datetime
 from pymongo import MongoClient
 import pymongo.errors as pyE
-import coverage
-from default_coverages import deploy_default_coverages
+import src.coverage as coverage
+from src.default_coverages import deploy_default_coverages
 
 #########################################################
 ###****------ Exception CLass Defination ---------****###
@@ -37,6 +37,8 @@ parser = argparse.ArgumentParser(
     description="Personal Line Question/Choices Schema Generator", usage='%(prog)s [options]',)
 parser.add_argument('--lob', '-l', default="AUTO", choices=["AUTO", "HOME"], help='This is the name of lob you want to \
 	deploy for Personal Line namely HOME or AUTO (default: %(default)s)S')
+parser.add_argument('--database', '-db', default="devPhoenixDB", help='This is the name of database you want to \
+	deploy to (default: %(default)s)S')
 parser.add_argument('--questions', '-q',
                     help='flag indicating md_questions needs to be deployed', action='store_true')
 parser.add_argument(
@@ -78,6 +80,8 @@ agency_standard_sheet_name = 'AgencyStandards'
 
 lobs = [args.lob]
 
+DB = args.database
+
 collection_to_update = {
     'md_questions': args.questions,
     'md_choices': args.choices,
@@ -85,11 +89,9 @@ collection_to_update = {
     'md_default_coverages': args.defaultCoverages
 }
 
-# dev_connection = "mongodb://rgdadmin:07frSJ47F6WOn8UV@localhost:27017"
-dev_connection = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
-# dev_connection = 'mongodb+srv://sageProdAdmin:NpHb%21Y%3Ah%2ByxE5%3Bb~@dev-4-2.muwda.mongodb.net'
-db = 'devPhoenixDB'
-# db = 'dataDB'
+# CONNECTION_STRING = "mongodb://rgdadmin:07frSJ47F6WOn8UV@localhost:27017"
+CONNECTION_STRING = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
+# CONNECTION_STRING = "mongodb://localhost:27017"
 
 delta_discard_fields = ['insuranceLine']
 integer_fields = ['subHeaderPriority', 'row', 'column', 'priority']
@@ -151,7 +153,7 @@ aggregateAndOccurrenceSplit = [{
 
 
 class QuestionSchemaGenerator(object):
-    def __init__(self):
+    def __init__(self, connection):
         """Basic Files for Operations - Will be used to save newly created configs
                 Save the global variables for future use
         """
@@ -163,6 +165,7 @@ class QuestionSchemaGenerator(object):
         self.product_lookup = dict()
         current_date = datetime.now()
         self.version = current_date.strftime(f"%Y-%m-%d")
+        self.connection = connection
 
     def booleanEvaluate(self, variable):
         if variable in ['True', 'true', 'TRUE', '1', 1]:
@@ -179,7 +182,7 @@ class QuestionSchemaGenerator(object):
         try:
             data = eval(variable)
         except:
-            data = list(set(variable.split(',')))
+            data = sorted(list(set(variable.split(','))))
 
         return data
 
@@ -780,37 +783,45 @@ whose display={question_document.get('display')}")
             default_coverages[unique_coverage_id] = each_doc.copy()
         return default_coverages
 
-    def DeployConfigurations(self, collection_name, container, database=db):
+    def DeployConfigurations(self, collection_name, container):
         try:
             logger.info(
                 f"Pushing changes to Dev Environment for {collection_name}")
-            json_file_path = os.path.join(
-                script_path, collection_name + '.json')
-            with open(json_file_path, 'w') as tmp_json:
-                json.dump(container, tmp_json, indent=2)
-            p = subprocess.run(['mongoimport', f'--uri={dev_connection}', '--authenticationDatabase=admin',
-                                f'--db={database}', f'--collection={collection_name}', '--type=json', '--mode=upsert',
-                                f'--file={json_file_path}', '--jsonArray'], capture_output=true, text=true)
-            if p.stdout:
-                logger.info(p.stdout)
-            if p.stderr:
-                logger.info(p.stderr)
+            db = self.connection[DB]
+            collection = db[collection_name]
+            _crud = CRUD(collection, lobs)
+            deleted_ids = insert_ids =[]
+            deleted_count = update_count = insert_count = 0
+            to_delete, to_insert = _crud.get_diff_in_ids(container)
+            update_count = _crud.update_document(container)
+            insert_ids = _crud.insert_document(container, to_insert)
+            insert_count = len(insert_ids)
+            if to_delete:
+                deleted_count, deleted_ids = _crud.delete_document(to_delete)
         except SGException:
-            raise SGException(message=f"Error when performing mongo import operation for {collection_name}.",
+            raise SGException(message=f"Error during CRUD operation for {collection_name}.",
                               scope="DeployConfigurations")
         finally:
-            os.remove(json_file_path)
+            logger.info(
+                f"{update_count} documents UPDATED"
+            )
+            logger.info(
+                f"{insert_count} documents INSERTED, Inserted Documents: {insert_ids}"
+            )
+            logger.info(
+                f"{deleted_count} documents DELETED, Deleted Documents: {deleted_ids}"
+            )
 
 
 #########################################################
 ###****------- Functions outside of class --------****###
 #########################################################
 
-def check_mongo(connection, maxServerSelDelay):
+def check_mongo(connection_string, maxServerSelDelay):
     try:
-        db = MongoClient(
-            connection, serverSelectionTimeoutMS=maxServerSelDelay)
-        db.server_info()
+        connection = MongoClient(
+            connection_string, serverSelectionTimeoutMS=maxServerSelDelay)
+        connection.server_info()
     except (pyE.ServerSelectionTimeoutError, pyE.OperationFailure, pyE.ConnectionFailure) as E:
         logger.exception(f'PyMongo cannot connect to any server: {E._message}')
         exit(0)
@@ -819,11 +830,12 @@ def check_mongo(connection, maxServerSelDelay):
         exit(0)
     else:
         logger.info(f'Mongo Server Status: Ready to acccept Deployment')
+        return connection
 
 
 if __name__ == '__main__':
-    check_mongo(connection=dev_connection, maxServerSelDelay=1000)
-    qs = QuestionSchemaGenerator()
+    connect = check_mongo(CONNECTION_STRING, 1000)
+    qs = QuestionSchemaGenerator(connect)
     container = []
     logger.info(
         f'Transforming Data for Deploying {collection_check_list} for {args.lob}')
