@@ -1,14 +1,12 @@
 """Importing modules"""
-import os
-import json
 import argparse
-import subprocess
 from pymongo import MongoClient
 import pymongo.errors as pyE
 from src.md_carrier_information import CarrierInformationGenerator
 from src.md_ezlynx_templates import EzlynxTemplatesGenerator
 from src.md_line_of_business import LineOfBusinessGenerator
 from util.config import SGException, logger
+from util.config_crud import CRUD
 
 parser = argparse.ArgumentParser(
     description="Configuration Deploy", usage='%(prog)s [options]')
@@ -77,33 +75,25 @@ def deploy_config(target_collection, document_list, data_base):
     Raises:
         SGException: Exceptions if any
     """
+    update_count = insert_ids = deleted_ids = None
     try:
         logger.info(
             f"Pushing changes to {argument.environment} Environment for {target_collection}")
-        script_path = os.path.dirname(os.path.realpath(__file__))
-        json_file_path = os.path.join(script_path, 'src', target_collection + '.json')
-        with open(json_file_path, 'w', encoding='utf8') as temp_json:
-            json.dump(document_list, temp_json, indent=2)
-        process_mongo = subprocess.run(['mongoimport', f'--uri={ENV_CONNECTION}',
-                            '--authenticationDatabase=admin',
-                            f'--db={data_base}', f'--collection={target_collection}',
-                            '--type=json', '--mode=upsert',
-                            f'--file={json_file_path}', '--jsonArray'],
-                            capture_output=True, text=True, check=False)
-        # process_mongo = subprocess.run(['mongoimport', f'--uri={ENV_CONNECTION}',
-        #                     f'--db={data_base}', f'--collection={target_collection}',
-        #                     '--type=json', '--mode=upsert',
-        #                     f'--file={json_file_path}', '--jsonArray'],
-        #                     capture_output=True, text=True, check=False)
-        if process_mongo.stdout:
-            logger.info(process_mongo.stdout)
-        if process_mongo.stderr:
-            logger.info(process_mongo.stderr)
+        _crud = CRUD(target_collection, data_base, ENV_CONNECTION)
+        deleted_ids = insert_ids = []
+        to_delete, to_insert = _crud.get_diff_in_ids(document_list)
+        update_count =  _crud.update_document(document_list)
+        if len(to_insert) > 0:
+            insert_ids = _crud.insert_document(container, to_insert)
+        if len(to_delete) > 0:
+            deleted_ids = _crud.delete_document(to_delete)
     except SGException as exc:
-        raise SGException(message=f"Error when performing mongo import operation for {target_collection}.",
+        raise SGException(message=f"Error during CRUD operation for {target_collection}.",
                             scope="DeployConfigurations") from exc
     finally:
-        os.remove(json_file_path)
+        logger.info(f"{update_count} documents UPDATED")
+        logger.info(f"{len(to_insert)} documents INSERTED, Inserted Documents: {insert_ids}")
+        logger.info(f"{len(to_delete)} documents DELETED, Deleted Documents: {deleted_ids}")
 
 if __name__ == '__main__':
     check_mongo(connection=ENV_CONNECTION, max_server_sel_delay=1000)
