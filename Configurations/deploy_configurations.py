@@ -21,8 +21,8 @@ parser.add_argument('--lineOfBusiness', '-lob',
         help='flag indicating md_line_of_business needs to be deployed', action='store_true')
 argument = parser.parse_args()
 
-# ENV_CONNECTION = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
-ENV_CONNECTION = "mongodb://localhost:27017/"
+ENV_CONNECTION = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
+# ENV_CONNECTION = "mongodb://localhost:27017/"
 
 collection_to_update = {
     "md_carrierInformation": argument.carrierInformation,
