@@ -791,23 +791,23 @@ whose display={question_document.get('display')}")
             collection = db[collection_name]
             _crud = CRUD(collection, lobs)
             deleted_ids = insert_ids =[]
-            deleted_count = update_count = insert_count = 0
+            deleted_count = 0
             to_delete, to_insert = _crud.get_diff_in_ids(container)
-            update_count = _crud.update_document(container)
-            insert_count = len(insert_ids)
-            if insert_count > 0:
+            if to_insert:
                 insert_ids = _crud.insert_document(container, to_insert)
-            if len(to_delete) > 0:
+                container = [doc for doc in container if doc['_id'] not in insert_ids]
+            if to_delete:
                 deleted_count, deleted_ids = _crud.delete_document(to_delete)
+            update_count = _crud.update_document(container)
         except SGException:
             raise SGException(message=f"Error during CRUD operation for {collection_name}.",
                               scope="DeployConfigurations")
-        finally:
+        else:
             logger.info(
                 f"{update_count} documents UPDATED"
             )
             logger.info(
-                f"{insert_count} documents INSERTED, Inserted Documents: {insert_ids}"
+                f"{len(insert_ids)} documents INSERTED, Inserted Documents: {insert_ids}"
             )
             logger.info(
                 f"{deleted_count} documents DELETED, Deleted Documents: {deleted_ids}"
