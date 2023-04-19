@@ -794,9 +794,10 @@ whose display={question_document.get('display')}")
             deleted_count = update_count = insert_count = 0
             to_delete, to_insert = _crud.get_diff_in_ids(container)
             update_count = _crud.update_document(container)
-            insert_ids = _crud.insert_document(container, to_insert)
+            if len(insert_ids) > 0:
+                insert_ids = _crud.insert_document(container, to_insert)
             insert_count = len(insert_ids)
-            if to_delete:
+            if len(to_delete) > 0:
                 deleted_count, deleted_ids = _crud.delete_document(to_delete)
         except SGException:
             raise SGException(message=f"Error during CRUD operation for {collection_name}.",
