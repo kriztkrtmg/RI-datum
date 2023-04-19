@@ -89,8 +89,8 @@ collection_to_update = {
     'md_default_coverages': args.defaultCoverages
 }
 
-# CONNECTION_STRING = "mongodb://rgdadmin:07frSJ47F6WOn8UV@localhost:27017"
-CONNECTION_STRING = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
+CONNECTION_STRING = "mongodb://rgdadmin:07frSJ47F6WOn8UV@localhost:27017"
+# CONNECTION_STRING = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
 # CONNECTION_STRING = "mongodb://localhost:27017"
 
 delta_discard_fields = ['insuranceLine']
