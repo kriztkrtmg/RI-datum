@@ -65,7 +65,6 @@ class CRUD():
         return id_to_delete
 
 
-    
     def get_diff_in_ids(self, container):
         """Method to find the ids to delete or insert
 
