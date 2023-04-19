@@ -14,7 +14,7 @@ class CRUD():
         self.connection = MongoClient(connection)
         self.data_base = self.connection[data_base]
         self.collection = self.data_base[collection]
-    
+
     def update_document(self, container):
         """Method to udpate the Documents
 
@@ -30,7 +30,7 @@ class CRUD():
             result = self.collection.update_one({'_id': doc_id}, {'$set': each}, upsert=False)
             modified_count += result.modified_count
         return modified_count
-    
+
     def insert_document(self, container, to_insert):
         """Method to Insert new Documents
 
@@ -41,14 +41,11 @@ class CRUD():
             int: total count of the inserted documents
         """
         inserted_ids = []
-        try:
-            container = [doc for doc in container if doc['_id'] in to_insert]
-            self.collection.insert_many(container)
-            inserted_ids = {doc['_id'] for doc in container}
-        except ValueError:
-            pass
+        container = [doc for doc in container if doc['_id'] in to_insert]
+        self.collection.insert_many(container)
+        inserted_ids = {doc['_id'] for doc in container}
         return inserted_ids
-    
+
     def delete_document(self, id_to_delete):
         """Method to Insert new Documents
 
@@ -58,10 +55,7 @@ class CRUD():
         Returns:
             int: total count of the inserted documents
         """
-        try:
-            result = self.collection.delete_many({'_id': {'$in': id_to_delete}})
-        except Exception:
-            raise Exception("Failed to Delete Document")
+        self.collection.delete_many({'_id': {'$in': id_to_delete}})
         return id_to_delete
 
 
