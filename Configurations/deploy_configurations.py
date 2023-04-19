@@ -21,8 +21,8 @@ parser.add_argument('--lineOfBusiness', '-lob',
         help='flag indicating md_line_of_business needs to be deployed', action='store_true')
 argument = parser.parse_args()
 
-ENV_CONNECTION = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
-# ENV_CONNECTION = "mongodb://localhost:27017/"
+# ENV_CONNECTION = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
+ENV_CONNECTION = "mongodb://localhost:27017/"
 
 collection_to_update = {
     "md_carrierInformation": argument.carrierInformation,
@@ -43,6 +43,9 @@ target_database = {
 }
 
 collection_check_list = [k for k, val in collection_to_update.items() if val]
+
+if not collection_check_list:
+    parser.error('You need to provide atleast on of the collections to deploy')
 
 def check_mongo(connection, max_server_sel_delay):
     """Check for mongo connection
@@ -84,7 +87,7 @@ def deploy_config(target_collection, document_list, data_base):
         to_delete, to_insert = _crud.get_diff_in_ids(document_list)
         update_count =  _crud.update_document(document_list)
         if len(to_insert) > 0:
-            insert_ids = _crud.insert_document(container, to_insert)
+            insert_ids = _crud.insert_document(document_list, to_insert)
         if len(to_delete) > 0:
             deleted_ids = _crud.delete_document(to_delete)
     except SGException as exc:
