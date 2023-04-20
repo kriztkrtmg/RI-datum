@@ -1,19 +1,15 @@
-from pymongo import MongoClient
-
 class CRUD():
     """
     This class is used to perform CRUD operation on data base and is used by our ETL
     """
     
-    def __init__(self, collection, data_base, connection):
+    def __init__(self, collection):
         """This is the initializing method of class CRUD
 
         Args:
             collection (pymongo.collection.Collection): Collection to which the CRUD operation is to be done
         """
-        self.connection = MongoClient(connection)
-        self.data_base = self.connection[data_base]
-        self.collection = self.data_base[collection]
+        self.collection = collection
 
     def update_document(self, container):
         """Method to udpate the Documents
