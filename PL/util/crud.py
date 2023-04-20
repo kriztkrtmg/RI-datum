@@ -69,7 +69,7 @@ class CRUD():
             int: total count of the inserted documents
         """
         result = self.collection.delete_many({'_id': {'$in': id_to_delete}})
-        return (result.deleted_count, id_to_delete)
+        return (result.deleted_count)
 
     
     def get_diff_in_ids(self, container):

@@ -797,7 +797,7 @@ whose display={question_document.get('display')}")
                 insert_ids = _crud.insert_document(container, to_insert)
                 container = [doc for doc in container if doc['_id'] not in insert_ids]
             if to_delete:
-                deleted_count, deleted_ids = _crud.delete_document(to_delete)
+                deleted_count = _crud.delete_document(to_delete)
             update_count = _crud.update_document(container)
         except SGException:
             raise SGException(message=f"Error during CRUD operation for {collection_name}.",
@@ -810,7 +810,7 @@ whose display={question_document.get('display')}")
                 f"{len(insert_ids)} documents INSERTED, Inserted Documents: {insert_ids}"
             )
             logger.info(
-                f"{deleted_count} documents DELETED, Deleted Documents: {deleted_ids}"
+                f"{deleted_count} documents DELETED, Deleted Documents: {to_delete}"
             )
 
 
