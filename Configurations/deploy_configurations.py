@@ -55,9 +55,9 @@ def check_mongo(connection, max_server_sel_delay):
         max_server_sel_delay (int): server selection delay time
     """
     try:
-        data_base = MongoClient(
+        connection = MongoClient(
             connection, serverSelectionTimeoutMS=max_server_sel_delay)
-        data_base.server_info()
+        connection.server_info()
     except (pyE.ServerSelectionTimeoutError, pyE.OperationFailure, pyE.ConnectionFailure) as exep:
         logger.exception(f'PyMongo cannot connect to any server: {exep._message}')
         exit(0)
@@ -66,12 +66,14 @@ def check_mongo(connection, max_server_sel_delay):
         exit(0)
     else:
         logger.info('Mongo Server Status: Ready to acccept Deployment')
+        return connection
 
-def deploy_config(target_collection, document_list, data_base):
+def deploy_config(connection, data_base, collection, document_list):
     """deploy created documents in md_carrierInformation collection
 
     Args:
-        collection_name (string): md_carrierInformation
+        connection (pymongo.mongo_client.MongoClient): mongo connection
+        collection (string): database collection name
         container (list): list of documents
         data_base (string): devPhoenixDB
 
@@ -81,8 +83,10 @@ def deploy_config(target_collection, document_list, data_base):
     update_count = insert_ids = deleted_ids = None
     try:
         logger.info(
-            f"Pushing changes to {argument.environment} Environment for {target_collection}")
-        _crud = CRUD(target_collection, data_base, ENV_CONNECTION)
+            f"Pushing changes to {argument.environment} Environment for {collection}")
+        data_base = connection[data_base]
+        collection = data_base[collection]
+        _crud = CRUD(collection)
         deleted_ids = insert_ids = []
         to_delete, to_insert = _crud.get_diff_in_ids(document_list)
         update_count =  _crud.update_document(document_list)
@@ -91,21 +95,21 @@ def deploy_config(target_collection, document_list, data_base):
         if len(to_delete) > 0:
             deleted_ids = _crud.delete_document(to_delete)
     except SGException as exc:
-        raise SGException(message=f"Error during CRUD operation for {target_collection}.",
+        raise SGException(message=f"Error during CRUD operation for {collection}.",
                             scope="DeployConfigurations") from exc
-    finally:
+    else:
         logger.info(f"{update_count} documents UPDATED")
         logger.info(f"{len(to_insert)} documents INSERTED, Inserted Documents: {insert_ids}")
         logger.info(f"{len(to_delete)} documents DELETED, Deleted Documents: {deleted_ids}")
 
 if __name__ == '__main__':
-    check_mongo(connection=ENV_CONNECTION, max_server_sel_delay=1000)
+    CONNECTION = check_mongo(connection=ENV_CONNECTION, max_server_sel_delay=1000)
     try:
         for collection_name in collection_check_list:
             class_name = class_config.get(collection_name)
             container = class_name.create_config()
             _db = target_database.get(collection_name)
-            deploy_config(collection_name, container, _db)
+            deploy_config(CONNECTION, _db, collection_name, container)
     except SGException as E:
         logger.exception(f'Error={E}')
     else:
