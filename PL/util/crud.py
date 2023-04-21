@@ -31,8 +31,8 @@ class CRUD():
         """
         modified_count =  0
         for each in container:
-            id = each.get('_id')
-            result = self.collection.update_one({'_id': id}, {'$set': each}, upsert=False)
+            doc_id = each.get('_id')
+            result = self.collection.update_one({'_id': doc_id}, {'$set': each}, upsert=False)
             modified_count += result.modified_count
         return modified_count
     
@@ -68,12 +68,8 @@ class CRUD():
         Returns:
             int: total count of the inserted documents
         """
-        try:
-            result = self.collection.delete_many({'_id': {'$in': id_to_delete}})
-        except Exception:
-            raise Exception("Failed to Delete Document")
-        else:
-            return (result.deleted_count, id_to_delete)
+        result = self.collection.delete_many({'_id': {'$in': id_to_delete}})
+        return (result.deleted_count)
 
     
     def get_diff_in_ids(self, container):
