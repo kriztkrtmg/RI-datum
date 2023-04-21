@@ -1,0 +1,24 @@
+trigger:
+- none
+
+pr:
+- branches:
+  - feature/*
+  - bugfix/*
+
+steps:
+- task: SonarQubePrepare@5
+  displayName: 'Prepare Analysis on SonarQube'
+  inputs:
+    SonarQube: 'http://20.124.234.242:9000'
+    scannerMode: 'CLI'
+    configMode: 'manual'
+    cliProjectKey: 'Dev_project-datum_AYeeFYAg7WYB0LIzPI-E'
+
+- task: SonarQubeAnalyze@5
+  displayName: 'Run Code Analysis'
+
+- task: SonarQubePublish@5
+  displayName: 'Publish Quality Gate Result'
+  inputs:
+    pollingTimeoutSec: '300'
