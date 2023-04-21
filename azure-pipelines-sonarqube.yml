@@ -1,11 +1,6 @@
 trigger:
 - none
 
-pr:
-- branches:
-  - feature/*
-  - bugfix/*
-
 steps:
 - task: SonarQubePrepare@5
   displayName: 'Prepare Analysis on SonarQube'
