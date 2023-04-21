@@ -5,7 +5,7 @@ steps:
 - task: SonarQubePrepare@5
   displayName: 'Prepare Analysis on SonarQube'
   inputs:
-    SonarQube: 'http://20.124.234.242:9000'
+    SonarQube: 'projectDatumSonar'
     scannerMode: 'CLI'
     configMode: 'manual'
     cliProjectKey: 'Dev_project-datum_AYeeFYAg7WYB0LIzPI-E'
