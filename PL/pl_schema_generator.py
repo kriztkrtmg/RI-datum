@@ -109,7 +109,7 @@ string_fields = ['subHeaderTitle', 'subHeaderCode', '_id', 'headerId', 'question
 collection_check_list = [k for k, val in collection_to_update.items() if val]
 
 if not collection_check_list:
-    parser.error('You need to provide atleast on of the collections to deploy')
+    parser.error('You need to provide atleast one of the collections to deploy')
 
 true = True
 false = False

@@ -45,7 +45,7 @@ target_database = {
 collection_check_list = [k for k, val in collection_to_update.items() if val]
 
 if not collection_check_list:
-    parser.error('You need to provide atleast on of the collections to deploy')
+    parser.error('You need to provide atleast one of the collections to deploy')
 
 def check_mongo(connection, max_server_sel_delay):
     """Check for mongo connection
