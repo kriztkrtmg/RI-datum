@@ -1,5 +1,6 @@
 trigger:
-- none
+- feature/*
+- bugfix/*
 
 steps:
 - task: SonarQubePrepare@5
