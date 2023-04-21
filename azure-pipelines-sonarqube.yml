@@ -1,0 +1,20 @@
+trigger:
+- feature/*
+- bugfix/*
+
+steps:
+- task: SonarQubePrepare@5
+  displayName: 'Prepare Analysis on SonarQube'
+  inputs:
+    SonarQube: 'projectDatumSonar'
+    scannerMode: 'CLI'
+    configMode: 'manual'
+    cliProjectKey: 'Dev_project-datum_AYeeFYAg7WYB0LIzPI-E'
+
+- task: SonarQubeAnalyze@5
+  displayName: 'Run Code Analysis'
+
+- task: SonarQubePublish@5
+  displayName: 'Publish Quality Gate Result'
+  inputs:
+    pollingTimeoutSec: '300'
