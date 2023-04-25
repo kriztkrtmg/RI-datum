@@ -17,7 +17,7 @@ import subprocess
 import sys
 
 # Third party library imports
-# No imports
+from dotenv import load_dotenv
 
 # Local application imports
 # No imports
@@ -25,6 +25,8 @@ import sys
 #############################################
 ### Argument Parser Configuration Section ###
 #############################################
+
+load_dotenv()
 
 parser = argparse.ArgumentParser(
     description="Data migration to Higher environ",
@@ -94,9 +96,7 @@ class Migrate():
     """
 
     __slots__ = "destination_environment", "source_environment", "collections", "query", "logger"
-    __connection_uri = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
-    # __connection_uri = r"mongodb://dataServAcc:NU,,XwLHZG2.gvK'@192.168.23.129:27017"
-    # __connection_uri = r"mongodb://rgdadmin:07frSJ47F6WOn8UV@192.168.23.129:27017"
+    __connection_uri = os.getenv('LOCAL_MONGO')
     script_path = os.path.dirname(os.path.realpath(__file__))
 
     def __init__(self, destination_environment: str, collections: list, query: str) -> None:
