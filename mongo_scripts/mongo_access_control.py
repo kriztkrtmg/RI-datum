@@ -149,7 +149,6 @@ class MongoAccessControl():
         except mongoError.OperationFailure as error:
             self.logger.info("%s: FAILED", self.action)
             self.logger.error(error)
-            SystemExit(0)
         else:
             self.logger.info(result)
             self.logger.info(
@@ -169,7 +168,6 @@ class MongoAccessControl():
         except mongoError.OperationFailure as error:
             self.logger.info("%s: FAILED", self.action)
             self.logger.error(error)
-            SystemExit(0)
         else:
             self.logger.info(result)
             self.logger.info("Deleted the user: %s", user)
@@ -193,7 +191,6 @@ class MongoAccessControl():
         except mongoError.OperationFailure as error:
             self.logger.info("%s: FAILED", self.action)
             self.logger.error(error)
-            SystemExit(0)
         else:
             self.logger.info(result)
             self.logger.info(
@@ -222,7 +219,6 @@ class MongoAccessControl():
         except mongoError.OperationFailure as error:
             self.logger.info("%s: FAILED", self.action)
             self.logger.error(error)
-            SystemExit(0)
         else:
             self.logger.info(result)
             self.logger.info(
@@ -253,7 +249,6 @@ class MongoAccessControl():
         except mongoError.OperationFailure as error:
             self.logger.info("%s: FAILED", self.action)
             self.logger.error(error)
-            SystemExit(0)
         else:
             self.logger.info(result)
             self.logger.info(
@@ -276,7 +271,6 @@ class MongoAccessControl():
             )
         except mongoError.OperationFailure as error:
             self.logger.error(error)
-            SystemExit(0)
         else:
             self.logger.info(result)
             self.logger.info(
@@ -302,7 +296,6 @@ class MongoAccessControl():
         except mongoError.OperationFailure as error:
             self.logger.info("%s: FAILED", self.action)
             self.logger.error(error)
-            SystemExit(0)
         else:
             self.logger.info(result)
             self.logger.info(
@@ -328,7 +321,6 @@ class MongoAccessControl():
         except mongoError.OperationFailure as error:
             self.logger.info("%s: FAILED", self.action)
             self.logger.error(error)
-            SystemExit(0)
         else:
             self.logger.info(result)
             self.logger.info(
