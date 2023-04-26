@@ -319,6 +319,15 @@ class QuestionSchemaGenerator(object):
         return document.copy()
 
     def process_each_questions_per_carrier(self, carrier_df, group_fields):
+        """Process each question for each carrier
+
+        Args:
+            carrier_df (pd.Dataframe): Carrier Dataframe
+            group_fields (list): list of fields to group by
+
+        Returns:
+            dict: a copy of the docuemnt
+        """
         combined_df = carrier_df.assign(products=lambda r: list(
             r[['productCode', 'questionCode', 'states', 'excludedStates', 'excludedIndustries', 'industryCode',
             'industryGroup', 'isNCCIDrillDowns', 'isPrimaryClassCodeSpecific', 'ncciCodes','carrierQuestionCategory',
@@ -335,6 +344,14 @@ class QuestionSchemaGenerator(object):
         return each_doc.copy()
 
     def create_carrier_filter_json(self, sliced_df):
+        """Creating carrier specific filter
+
+        Args:
+            sliced_df (pd.Dataframe): a sliced dataframe
+
+        Returns:
+            list: list of combined filters
+        """
         fields_list = ['bindable', 'carrierCode', 'productCode', 'questionCode', 'carrierQuestionCategory', 'states',
                     'excludedStates', 'industryCode', 'excludedIndustries', 'ncciCodes', 'industryGroup',
                     'isNCCIDrillDowns', 'isPrimaryClassCodeSpecific', 'premiumFactor', 'mapped', 'discount',
@@ -354,6 +371,14 @@ class QuestionSchemaGenerator(object):
         return combined_filter
 
     def create_question_defaults(self, filename):
+        """creating a question default
+
+        Args:
+            filename (str): file name of defaults csv
+
+        Raises:
+            SGException: Schema Generator's Exception
+        """
         try:
             fields_list = ['questionId', 'carrierCode',
                            'productCode', 'defaultValue']
@@ -382,6 +407,11 @@ class QuestionSchemaGenerator(object):
             logger.info('Question Defaults Created')
 
     def create_carrier_specific_filter(self, filename):
+        """Create Carrier Specific Filter
+
+        Raises:
+            SGException: Schema Generator's Exception
+        """
         try:
             csv_file_path = os.path.join(csv_path, filename + '.csv')
             dataframe = pd.read_csv(csv_file_path, dtype=str)
@@ -402,10 +432,23 @@ class QuestionSchemaGenerator(object):
             logger.info('Carrier Specific Filter Created')
 
     def change_case(self, label):
+        """Change Case
+
+        Args:
+            label (str): value to be changed
+
+        Returns:
+            str: string with case changed
+        """
         label = label.lower()
         return string.capwords(label)
 
     def create_question_configuration(self, filename):
+        """Create Question Configuration
+
+        Args:
+            filename (str): CSV file name for questions
+        """
         try:
             csv_file_path = os.path.join(csv_path, filename + '.csv')
             df_questions = pd.read_csv(csv_file_path, dtype=str)
@@ -559,6 +602,14 @@ whose display={question_document.get('display')}")
             return question_container
 
     def clean_key_value_pair(self, my_dict):
+        """Cleaning the key and value pair
+
+        Args:
+            my_dict (dict): key value pair to clean
+
+        Returns:
+            dict: cleaned dictionary
+        """
         clean_dict = {}
         for key, val in my_dict.items():
             if val:
@@ -572,6 +623,14 @@ whose display={question_document.get('display')}")
         return clean_dict.copy()
 
     def clean_and_combine_choice_documents(self, json_data):
+        """This method is used to clean and combine choices documents
+
+        Args:
+            json_data (dict): qusestion to clean and combine
+
+        Returns:
+            dict: copy of cleaned and combined choice document 
+        """
         grouped_data = dict()
         acord_data = False
         acord_details = None
@@ -648,6 +707,14 @@ whose display={question_document.get('display')}")
         return choice_document.copy()
 
     def create_choice_json(self, sliced_df):
+        """creating choice dictionary
+
+        Args:
+            sliced_df (pd.Dataframe): sliced dataframe of choices documents
+
+        Returns:
+            dict: choice documents
+        """
         choice_documents = list()
         group_fields = ['name', 'code']
         sliced_df.drop_duplicates(inplace=True)
@@ -683,7 +750,18 @@ whose display={question_document.get('display')}")
                 choice_documents.append(common_choice_block.copy())
         return choice_documents
 
-    def create_choice_Configuration(self, filename):
+    def create_choice_configuration(self, filename):
+        """parent method to create choice configurations
+
+        Args:
+            filename (str): filename of choice CSV
+
+        Raises:
+            SGException: Schema Generator's Exception
+
+        Returns:
+            list: list od docuemnts to deploy
+        """
         try:
             csv_file_path = os.path.join(csv_path, filename + '.csv')
             df_choices = pd.read_csv(csv_file_path, dtype=str)
@@ -701,7 +779,7 @@ whose display={question_document.get('display')}")
                 choice_documents = self.create_choice_json(sliced_df)
                 choice_container += choice_documents
         except SGException as exception:
-            raise SGException(scope="create_choice_Configuration") from exception
+            raise SGException(scope="create_choice_configuration") from exception
         else:
             logger.info('Choice Configuration Created')
             return choice_container
@@ -789,7 +867,7 @@ if __name__ == '__main__':
                 container = qs.create_question_configuration(
                     filename=QUESTION_SHEET_NAME)
             elif collection_name == 'md_choices':
-                container = qs.create_choice_Configuration(
+                container = qs.create_choice_configuration(
                     filename=CHOICE_SHEET_NAME)
             elif collection_name == 'md_pl_coverage':
                 container = coverage.deploy_coverage(
