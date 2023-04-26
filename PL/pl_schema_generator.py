@@ -388,19 +388,19 @@ class QuestionSchemaGenerator(object):
             dataframe = dataframe[~dataframe['defaultValue'].isna()]
             refined_df = dataframe.reindex(columns=fields_list)
             unique_question_ids = refined_df['questionId'].unique()
-            for unique_question_idd in unique_question_ids:
-                sliced_df = dataframe[dataframe['questionId'] == unique_question_idd]
+            for unique_question_id in unique_question_ids:
+                sliced_df = dataframe[dataframe['questionId'] == unique_question_id]
                 # products = sliced_df['productCode'].unique().tolist()
                 default_values = sliced_df['defaultValue'].unique().tolist()
                 # if len(default_values) == 1:
-                #     self.carrier_defaults[unique_question_idd] = {
+                #     self.carrier_defaults[unique_question_id] = {
                 #         'defaultValue': default_values[0], 'products': products}
                 # else:
                 #     logger.warning(
-                #         f"Same QuestionId {unique_question_idd} has different defaults")
+                #         f"Same QuestionId {unique_question_id} has different defaults")
                 if len(default_values) > 0:
                     logger.warning(
-                        f"QuestionId {unique_question_idd} have defaults in carrierSpecificFilter.")
+                        f"QuestionId {unique_question_id} have defaults in carrierSpecificFilter.")
         except SGException as exception:
             raise SGException(scope="create_question_defaults") from exception
         else:
@@ -418,14 +418,14 @@ class QuestionSchemaGenerator(object):
             # df.drop('rater', inplace=True, axis=1)
             dataframe.replace(r" ", "", inplace=True)
             unique_question_ids = dataframe['questionId'].unique()
-            for unique_question_idd in unique_question_ids:
-                sliced_df = dataframe[dataframe['questionId'] == unique_question_idd]
+            for unique_question_id in unique_question_ids:
+                sliced_df = dataframe[dataframe['questionId'] == unique_question_id]
                 # If we donot have questionCode set it to elementName
                 # sliced_df.questionCode.fillna(sliced_df.elementName, inplace=True)
                 products = sliced_df['productCode'].unique()
-                self.product_lookup[unique_question_idd] = products.tolist()
+                self.product_lookup[unique_question_id] = products.tolist()
                 carrier_filter = self.create_carrier_filter_json(sliced_df)
-                self.composite_filter[unique_question_idd] = carrier_filter
+                self.composite_filter[unique_question_id] = carrier_filter
         except SGException as exception:
             raise SGException(scope="create_carrier_specific_filter") from exception
         else:
@@ -772,10 +772,10 @@ whose display={question_document.get('display')}")
                 [True, 'TRUE', 'True', 'Yes', 'YES'])]
             unique_question_ids = df_choices['questionId'].unique()
             choice_container = list()
-            for unique_question_idd in unique_question_ids:
+            for unique_question_id in unique_question_ids:
                 # Testing of Choices
                 sliced_df = df_choices[df_choices['questionId']
-                                       == unique_question_idd]
+                                       == unique_question_id]
                 choice_documents = self.create_choice_json(sliced_df)
                 choice_container += choice_documents
         except SGException as exception:
