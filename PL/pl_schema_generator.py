@@ -1,4 +1,4 @@
-"""This module is used to Extract, Transform and Load data configurations to moongo database"""
+"""This module is used to Extract, Transform and Load data configurations to mongo database"""
 import json
 import os
 import re
@@ -29,9 +29,9 @@ class SGException(Exception):
         """This is the initialization for SGEXception Class
 
         Args:
-            scope (_type_): the functional scope where the exception occured
-            message (str, optional): _description_. Defaults to "Failed with error".
-            error (_type_, optional): _description_. Defaults to Exception.
+            scope (str): the functional scope where the exception occured
+            message (str, optional): message to show user. Defaults to "Failed with error".
+            error (str, optional): _description_. Defaults to Exception.
         """
         self.message = message
         self.scope = scope
@@ -119,7 +119,7 @@ collection_check_list = [k for k, val in collection_to_update.items() if val]
 if not collection_check_list:
     parser.error('You need to provide atleast one of the collections to deploy')
 
-INSURNACE_LINE = 'PERSONAL'
+INSURANCE_LINE = 'PERSONAL'
 
 DYNAMIC = True
 
@@ -159,7 +159,7 @@ aggregate_and_occurrence_split = [{
 
 
 class QuestionSchemaGenerator(object):
-    """This class is used to generate schema for questions,choices,covergage and other collections
+    """This class is used to generate schema for questions,choices,coverage and other collections
 
     Args:
         object (class): built-in python object class
@@ -497,7 +497,7 @@ class QuestionSchemaGenerator(object):
                             }
                         if updated_field != 'defaultValue':
                             question_document[updated_field] = field_value
-                        question_document['insuranceLine'] = INSURNACE_LINE
+                        question_document['insuranceLine'] = INSURANCE_LINE
                         question_document['status'] = 'CREATED'
                         question_document['questionVersion'] = self.version
 
@@ -688,7 +688,7 @@ whose display={question_document.get('display')}")
             choice_document.update(carriers_and_choices.get('choices'))
 
         choice_document['carriers'] = carriers_list
-        choice_document['insuranceLine'] = INSURNACE_LINE
+        choice_document['insuranceLine'] = INSURANCE_LINE
         choice_document['choiceVersion'] = self.version
 
         if acord_details:
@@ -760,7 +760,7 @@ whose display={question_document.get('display')}")
             SGException: Schema Generator's Exception
 
         Returns:
-            list: list od docuemnts to deploy
+            list: list of docuemnts to deploy
         """
         try:
             csv_file_path = os.path.join(csv_path, filename + '.csv')
@@ -788,8 +788,8 @@ whose display={question_document.get('display')}")
         """perform crud operations and deploy documents to mongodb
 
         Args:
-            col_name (_type_): _description_
-            deploy_container (_type_): _description_
+            col_name (str): name of the collection to deploy
+            deploy_container (list): list of documents to deploy
 
         Raises:
             SGException: exception for Schema Generator class
