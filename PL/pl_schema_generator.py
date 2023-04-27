@@ -277,32 +277,14 @@ class QuestionSchemaGenerator(object):
         """This method is used to clean and combine question documents
 
         Args:
-            json_data (dict): qusestion to clean and combine
+            json_data (dict): questions to clean and combine
         """
         final_doc = []
         document = {}
+
         for item in json.loads(json_data):
-            rest = item.get('rest')
-            rest_copy = {}
-            for key, val in rest.items():
-                if val:
-                    field, value = self.evaluate_each_field_value(key, val)
-                    rest_copy[field] = value
-
-            products = item.get('products')
-            products_copy = {}
-            for key, val in products.items():
-                if val:
-                    if key in ['states', 'excludedStates', 'excludedIndustries', 'ncciCodes']:
-                        val = self.split_and_unique_list(val)
-                        products_copy[key] = val
-                    elif key == 'industryCode':
-                        val = self.split_and_unique_list(val)
-                        products_copy['industries'] = [{"industryCode": val}]
-                    else:
-                        field, value = self.evaluate_each_field_value(key, val)
-                        products_copy[field] = value
-
+            rest_copy = self._clean_rest(item['rest'])
+            products_copy = self._clean_products(item['products'])
             if not document:
                 document.update(rest_copy)
                 document['products'] = [products_copy]
@@ -313,8 +295,56 @@ class QuestionSchemaGenerator(object):
                 else:
                     logger.debug(
                         f"scope=clean_and_combine_question_documents message=New Condition Seen: Need to handle \
-							question_id={document['questionId']}")
+                        question_id={document['questionId']}")
+
         return document.copy()
+
+    def _clean_rest(self, rest):
+        """
+        Clean the 'rest' dictionary.
+
+        Args:
+            rest (dict): A dictionary of fields and their corresponding values.
+
+        Returns:
+            dict: A new dictionary containing only non-empty fields after
+                evaluation using the 'evaluate_each_field_value' method.
+
+        """
+        rest_copy = {}
+        for key, val in rest.items():
+            if val:
+                field, value = self.evaluate_each_field_value(key, val)
+                rest_copy[field] = value
+        return rest_copy
+
+    def _clean_products(self, products):
+        """Cleans the `products` dictionary.
+
+        Args:
+            products (dict): A dictionary containing product data.
+
+        Returns:
+            dict: A cleaned dictionary of product data.
+
+        Raises:
+            None
+
+        """
+        products_copy = {}
+        for key, val in products.items():
+            if val:
+                if key in ['states', 'excludedStates', 'excludedIndustries', 'ncciCodes']:
+                    val = self.split_and_unique_list(val)
+                    products_copy[key] = val
+                elif key == 'industryCode':
+                    val = self.split_and_unique_list(val)
+                    products_copy['industries'] = [{"industryCode": val}]
+                else:
+                    field, value = self.evaluate_each_field_value(key, val)
+                    products_copy[field] = value
+        return products_copy
+
 
     def process_each_questions_per_carrier(self, carrier_df, group_fields):
         """Process each question for each carrier
