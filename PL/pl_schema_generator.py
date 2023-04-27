@@ -627,6 +627,36 @@ whose display={question_document.get('display')}")
                     clean_dict[updated_key] = updated_value
         return clean_dict.copy()
 
+    def clean_grouped_choice_data(self, json_data, grouped_data):
+        """Cleans and groups the JSON data representing insurance choice documents by carrier code and choice code.
+
+        Args:
+            json_data (dict): The JSON data representing insurance choice documents.
+            grouped_data (dict): A dictionary to store the cleaned and grouped data.
+
+        Returns:
+            A dictionary containing the cleaned and grouped data.
+        """
+        for item in json.loads(json_data):
+            carriers = item.get('carriers')
+            carrier_code = carriers.get('carrierCode')
+            carrier_choice_code = carriers.get('carrierChoiceCode')
+
+            if not grouped_data.get((carrier_code, carrier_choice_code)):
+                grouped_data[(carrier_code, carrier_choice_code)] = {'choices': {}, 'carriers': []}
+
+            choices = item.get('choices')
+            products = item.get('products')
+            carriers = item.get('carriers')
+            refined_products = self.clean_key_value_pair(products)
+            refined_choices = self.clean_key_value_pair(choices)
+            refined_carriers = self.clean_key_value_pair(carriers)
+            refined_carriers['products'] = [refined_products]
+
+            grouped_data[(carrier_code, carrier_choice_code)]['choices'].update(refined_choices)
+            grouped_data[(carrier_code, carrier_choice_code)]['carriers'].append(refined_carriers)
+        return grouped_data
+
     def clean_and_combine_choice_documents(self, json_data):
         """This method is used to clean and combine choices documents
 
@@ -649,35 +679,7 @@ whose display={question_document.get('display')}")
             grouped_data[(carrier_code, carrier_choice_code)] = {
                 'choices': {}, 'carriers': []}
 
-        for item in json.loads(json_data):
-            carriers = item.get('carriers')
-            carrier_code = carriers.get('carrierCode')
-            carrier_choice_code = carriers.get('carrierChoiceCode')
-
-            if not grouped_data.get((carrier_code, carrier_choice_code)):
-                choices = item.get('choices')
-                products = item.get('products')
-                carriers = item.get('carriers')
-                refined_products = self.clean_key_value_pair(products)
-                refined_choices = self.clean_key_value_pair(choices)
-                refined_carriers = self.clean_key_value_pair(carriers)
-                refined_carriers['products'] = [refined_products]
-                grouped_data[(carrier_code, carrier_choice_code)
-                             ]['choices'] = refined_choices
-                grouped_data[(carrier_code, carrier_choice_code)
-                             ]['carriers'] = [refined_carriers]
-            else:
-                choices = item.get('choices')
-                products = item.get('products')
-                refined_products = self.clean_key_value_pair(products)
-                refined_choices = self.clean_key_value_pair(choices)
-                refined_carriers = self.clean_key_value_pair(carriers)
-                refined_carriers['products'] = [refined_products]
-                grouped_data[(carrier_code, carrier_choice_code)
-                             ]['choices'].update(refined_choices)
-                grouped_data[(carrier_code, carrier_choice_code)
-                             ]['carriers'].append(refined_carriers)
-
+        grouped_data = self.clean_grouped_choice_data(json_data, grouped_data)
         carriers_list = []
         choice_document = {}
         for carriers_and_choices in list(grouped_data.values()):
@@ -708,7 +710,6 @@ whose display={question_document.get('display')}")
                     each_doc['acordChoiceCode'] = acord_choice_code
                     acord_dict.append(each_doc.copy())
                 choice_document['acordDetails'] = acord_dict
-
         return choice_document.copy()
 
     def create_choice_json(self, sliced_df):
