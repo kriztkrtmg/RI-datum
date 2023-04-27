@@ -121,8 +121,6 @@ if not collection_check_list:
 
 INSURANCE_LINE = 'PERSONAL'
 
-DYNAMIC = True
-
 accident_policy_employee = ['employerLiabilityLimit', 'stopGapLiability']
 aggregate_and_occurrence = ['generalLiabilityLlimits']
 
@@ -510,14 +508,13 @@ class QuestionSchemaGenerator(object):
                 question_document['priority'] = int(updated_priority)
 
                 # Dynamic Fields
-                if DYNAMIC:
-                    for dynamic_col in dynamic_cols:
-                        if row[dynamic_col] and (row[dynamic_col] is not np.nan):
-                            updated_field = dynamic_col.split('-')[-1]
-                            field_value = row[dynamic_col]
-                            updated_field, field_value = self.evaluate_each_field_value(
-                                updated_field, field_value)
-                            question_document[updated_field] = field_value
+                for dynamic_col in dynamic_cols:
+                    if row[dynamic_col] and (row[dynamic_col] is not np.nan):
+                        updated_field = dynamic_col.split('-')[-1]
+                        field_value = row[dynamic_col]
+                        updated_field, field_value = self.evaluate_each_field_value(
+                            updated_field, field_value)
+                        question_document[updated_field] = field_value
 
                 if question_document.get('parentQuestionIds'):
                     if len(question_document.get('parentQuestionIds')) == 1:
@@ -586,13 +583,6 @@ whose display={question_document.get('display')}")
                 remove_fields = ['questionCategory']
                 for field in remove_fields:
                     question_document.pop(field, None)
-
-                # No Inner form inputs configs in Static - PL Side
-                if not DYNAMIC:
-                    if question_document.get('parentQuestionId'):
-                        if not question_document.get('propagationCondition'):
-                            question_document.pop('parentQuestionIds')
-                            question_document.pop('parentQuestionId')
 
                 question_container.append(question_document.copy())
         except SGException as exception:
