@@ -388,14 +388,7 @@ class QuestionSchemaGenerator(object):
             unique_question_ids = refined_df['questionId'].unique()
             for unique_question_id in unique_question_ids:
                 sliced_df = dataframe[dataframe['questionId'] == unique_question_id]
-                # products = sliced_df['productCode'].unique().tolist()
                 default_values = sliced_df['defaultValue'].unique().tolist()
-                # if len(default_values) == 1:
-                #     self.carrier_defaults[unique_question_id] = {
-                #         'defaultValue': default_values[0], 'products': products}
-                # else:
-                #     logger.warning(
-                #         f"Same QuestionId {unique_question_id} has different defaults")
                 if len(default_values) > 0:
                     logger.warning(
                         f"QuestionId {unique_question_id} have defaults in carrierSpecificFilter.")
@@ -413,13 +406,11 @@ class QuestionSchemaGenerator(object):
         try:
             csv_file_path = os.path.join(csv_path, filename + '.csv')
             dataframe = pd.read_csv(csv_file_path, dtype=str)
-            # df.drop('rater', inplace=True, axis=1)
             dataframe.replace(r" ", "", inplace=True)
             unique_question_ids = dataframe['questionId'].unique()
             for unique_question_id in unique_question_ids:
                 sliced_df = dataframe[dataframe['questionId'] == unique_question_id]
                 # If we donot have questionCode set it to elementName
-                # sliced_df.questionCode.fillna(sliced_df.elementName, inplace=True)
                 products = sliced_df['productCode'].unique()
                 self.product_lookup[unique_question_id] = products.tolist()
                 carrier_filter = self.create_carrier_filter_json(sliced_df)
@@ -474,12 +465,6 @@ class QuestionSchemaGenerator(object):
                     if row[field] and (row[field] is not np.nan):
                         updated_field = field.split('-')[-1]
                         field_value = row[field]
-
-                        # if updated_field == 'carriers':
-                        # 	field_value = self.composite_filter.get(row['question-_id'])
-                        # 	if not field_value:
-                        # 		print ("Carrier filter not found for questionId={0}".format(row['question-_id']))
-
                         if updated_field == 'parentQuestionId':
                             updated_field = 'parentQuestionIds'
                             updated_field, field_value = self.evaluate_each_field_value(
@@ -721,8 +706,6 @@ whose display={question_document.get('display')}")
                 combined_df = combined_df.assign(choices = lambda r: list(
                     r[['questionId', 'elementName','name', 'code', 'priority', '_id', 'selected', 'neglectsOther']]
                     .to_dict(orient='records')))
-                # combined_df = combined_df.assign(acord_details = lambda r: list(
-                    # r[['acordName', 'acordChoiceCode']].to_dict(orient='records')))
                 final_df = combined_df[['carriers', 'choices', 'products']]
                 final_df.reset_index(inplace=True, drop=True)
                 final_df.dropna(inplace=True)
@@ -834,9 +817,6 @@ def check_mongo(connection_string, max_server_sel_delay):
         connection.server_info()
     except (pyE.ServerSelectionTimeoutError, pyE.OperationFailure, pyE.ConnectionFailure) as error:
         logger.exception(f'PyMongo cannot connect to any server: {error._message}')
-        exit(0)
-    except Exception as error:
-        logger.exception(f'PyMongo cannot connect to any server: {error}')
         exit(0)
     else:
         logger.info('Mongo Server Status: Ready to acccept Deployment')
