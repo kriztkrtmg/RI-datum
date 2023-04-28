@@ -484,8 +484,6 @@ class QuestionSchemaGenerator(object):
                 k for k in columns if k.startswith('dependencies-')]
             question_container = list()
 
-            df_questions = df_questions[df_questions['Final'].isin(
-                ['Yes', 'YES', 'yes'])]
             df_questions = df_questions[df_questions['question-products'].isin(
                 lobs)]
             for _, row in df_questions.iterrows():
