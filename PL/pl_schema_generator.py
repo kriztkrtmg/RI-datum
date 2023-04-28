@@ -777,7 +777,7 @@ class QuestionSchemaGenerator(object):
             SGException: Schema Generator's Exception
 
         Returns:
-            list: list of docuemnts to deploy
+            list: list of documents to deploy
         """
         try:
             csv_file_path = os.path.join(csv_path, filename + '.csv')
