@@ -462,6 +462,150 @@ class QuestionSchemaGenerator(object):
         label = label.lower()
         return string.capwords(label)
 
+    def additional_question_nature_processing(self, row, question_document):
+        """Do processing in question with Additonal questionNature
+
+        Args:
+            row (pandas.Series): each row of questions csv
+            question_document (dict): mongo document for question
+        """
+        if question_document.get('questionNature') == 'ADDITIONAL':
+            question_document['products'] = self.product_lookup.get(
+                question_document.get('_id'))
+            carriers = self.composite_filter.get(row['question-_id'])
+            if carriers:
+                question_document['carriers'] = carriers
+            else:
+                logger.warning(
+                    f"Carrier Filter Not found for questionId={question_document.get('_id')} \
+                        whose display={question_document.get('display')}")
+        else:
+            field_value = row['question-products']
+            if field_value is not np.nan:
+                _, field_value = self.evaluate_each_field_value(
+                    'products', field_value)
+                question_document['products'] = field_value
+
+    def attributes_and_depencencies_processing(self, row, columns, question_document):
+        """Process the attributes and dependencies fields in a row of a data frame and update a question document.
+
+        Args:
+            self: The object itself.
+            row (pandas.core.series.Series): A row of a data frame containing question data.
+            columns (list): A list of column names in the data frame.
+            question_document (dict): A dictionary representing a question document to be updated.
+        """
+        attributes_cols = [
+                k for k in columns if k.startswith('attributes-')]
+        dependencies_cols = [
+                k for k in columns if k.startswith('dependencies-')]
+        attributes = dict()
+        dependencies = dict()
+
+        for field in attributes_cols:
+            updated_field = field.split('-')[-1]
+            field_value = row[field]
+            if field_value is not np.nan:
+                updated_field, field_value = self.evaluate_each_field_value(
+                    updated_field, field_value)
+                attributes[updated_field] = field_value
+        if attributes:
+            question_document['attributes'] = attributes
+
+        for field in dependencies_cols:
+            updated_field = field.split('-')[-1]
+            field_value = row[field]
+            if field_value is not np.nan:
+                updated_field, field_value = self.evaluate_each_field_value(
+                    updated_field, field_value)
+                dependencies[updated_field] = field_value
+        if dependencies:
+            question_document['dependencies'] = [dependencies]
+
+    def priority_and_dynamic_question_processing(self, row, columns, question_document):
+        """Process the priority and dynamic question fields in a row of a data frame and update a question document.
+
+        Args:
+            self: The object itself.
+            row (pandas.core.series.Series): A row of a data frame containing question data.
+            columns (list): A list of column names in the data frame.
+            question_document (dict): A dictionary representing a question document to be updated.
+        """
+        dynamic_cols = [k for k in columns if k.startswith('dynamic-')]
+        # Handle the priority for phoenix
+        header_priority = question_document.get('headerPriority')
+        sub_header_priority = question_document.get('subHeaderPriority')
+        priority = question_document.get('priority')
+        updated_priority = str(
+            header_priority) + str(sub_header_priority).zfill(3) + str(priority).zfill(3)
+        question_document['priority'] = int(updated_priority)
+
+        # Dynamic Fields
+        for dynamic_col in dynamic_cols:
+            if row[dynamic_col] and (row[dynamic_col] is not np.nan):
+                updated_field = dynamic_col.split('-')[-1]
+                field_value = row[dynamic_col]
+                updated_field, field_value = self.evaluate_each_field_value(
+                    updated_field, field_value)
+                question_document[updated_field] = field_value
+
+        if question_document.get('parentQuestionIds') and len(question_document.get('parentQuestionIds')) == 1:
+            question_document['parentQuestionId'] = question_document.get(
+                'parentQuestionIds')[0]
+
+    def default_and_parent_question_processing(self, row, columns, question_document):
+        """Process the default and parent question fields in a row of a data frame and update a question document.
+
+        Args:
+            self: The object itself.
+            row (pandas.core.series.Series): A row of a data frame containing question data.
+            columns (list): A list of column names in the data frame.
+            question_document (dict): A dictionary representing a question document to be updated.
+        """
+        question_cols = [k for k in columns if k.startswith('question-') and k != 'question-carriers']
+        for field in question_cols:
+            if pd.notna(row[field]):
+                updated_field = field.split('-')[-1]
+                field_value = row[field]
+                if updated_field == 'parentQuestionId':
+                    updated_field = 'parentQuestionIds'
+                    updated_field, field_value = self.evaluate_each_field_value(
+                        updated_field, field_value)
+                else:
+                    updated_field, field_value = self.evaluate_each_field_value(
+                        updated_field, field_value)
+                if updated_field == 'defaultValue':
+                    question_document['defaults'] = {'defaultValue': field_value}
+                elif updated_field != 'defaultValue':
+                    question_document[updated_field] = field_value
+
+    def miscellaneous_question_processing(self, question_document):
+        """Process miscellaneous questions and update the provided question document.
+
+        Args:
+        question_document (dict): A dictionary containing the question document.
+        """
+        if self.carrier_defaults.get(question_document.get('_id')):
+            question_document['defaults'] = self.carrier_defaults.get(
+                question_document.get('_id'))
+
+        if not question_document.get('index') and question_document.get('isArray'):
+            question_document['index'] = '0.0'
+        else:
+            question_document['index'] = '0'
+
+        # Updated Label
+            if question_document.get('headerId') == 'SAGE_UNDERWRITING_QUESTIONS_CL':
+                updated_label = self.change_case(
+                    question_document.get('label'))
+                if updated_label:
+                    question_document['label'] = updated_label
+
+            # Delete some fields for current flow
+            remove_fields = ['questionCategory']
+            for field in remove_fields:
+                question_document.pop(field, None)
+
     def create_question_configuration(self, filename):
         """Create Question Configuration
 
@@ -474,129 +618,20 @@ class QuestionSchemaGenerator(object):
             df_questions.replace(r" ", "", inplace=True)
             columns = df_questions.columns
             # Create a list based on which processing of nested configs will be easier
-            question_cols = [k for k in columns if k.startswith(
-                'question-') and k != 'question-carriers']
-            dynamic_cols = [k for k in columns if k.startswith('dynamic-')]
-
-            attributes_cols = [
-                k for k in columns if k.startswith('attributes-')]
-            dependencies_cols = [
-                k for k in columns if k.startswith('dependencies-')]
             question_container = list()
 
-            df_questions = df_questions[df_questions['question-products'].isin(
-                lobs)]
+            df_questions = df_questions[df_questions['question-products'].isin(lobs)]
             for _, row in df_questions.iterrows():
-                qn_label = None
-                question_document = dict()
-                for field in question_cols:
-                    if row[field] and (row[field] is not np.nan):
-                        updated_field = field.split('-')[-1]
-                        field_value = row[field]
-                        if updated_field == 'parentQuestionId':
-                            updated_field = 'parentQuestionIds'
-                            updated_field, field_value = self.evaluate_each_field_value(
-                                updated_field, field_value)
-
-                        else:
-                            updated_field, field_value = self.evaluate_each_field_value(
-                                updated_field, field_value)
-
-                        if updated_field == 'defaultValue':
-                            question_document['defaults'] = {
-                                'defaultValue': field_value
-                            }
-                        if updated_field != 'defaultValue':
-                            question_document[updated_field] = field_value
-                        question_document['insuranceLine'] = INSURANCE_LINE
-                        question_document['status'] = 'CREATED'
-                        question_document['questionVersion'] = self.version
-
-                # Handle the priority for phoenix
-                header_priority = question_document.get('headerPriority')
-                sub_header_priority = question_document.get('subHeaderPriority')
-                priority = question_document.get('priority')
-                updated_priority = str(
-                    header_priority) + str(sub_header_priority).zfill(3) + str(priority).zfill(3)
-                question_document['priority'] = int(updated_priority)
-
-                # Dynamic Fields
-                for dynamic_col in dynamic_cols:
-                    if row[dynamic_col] and (row[dynamic_col] is not np.nan):
-                        updated_field = dynamic_col.split('-')[-1]
-                        field_value = row[dynamic_col]
-                        updated_field, field_value = self.evaluate_each_field_value(
-                            updated_field, field_value)
-                        question_document[updated_field] = field_value
-
-                if question_document.get('parentQuestionIds'):
-                    if len(question_document.get('parentQuestionIds')) == 1:
-                        question_document['parentQuestionId'] = question_document.get(
-                            'parentQuestionIds')[0]
-
-                if question_document.get('questionNature') == 'ADDITIONAL':
-                    question_document['products'] = self.product_lookup.get(
-                        question_document.get('_id'))
-                    carriers = self.composite_filter.get(row['question-_id'])
-                    if carriers:
-                        question_document['carriers'] = carriers
-                    else:
-                        logger.warning(
-                            f"Carrier Filter Not found for questionId={question_document.get('_id')} \
-whose display={question_document.get('display')}")
-                else:
-                    field_value = row['question-products']
-                    if field_value is not np.nan:
-                        _, field_value = self.evaluate_each_field_value(
-                            'products', field_value)
-                        question_document['products'] = field_value
-
-                if self.carrier_defaults.get(question_document.get('_id')):
-                    question_document['defaults'] = self.carrier_defaults.get(
-                        question_document.get('_id'))
-
-                if not question_document.get('index'):
-                    if question_document.get('isArray'):
-                        question_document['index'] = '0.0'
-                    else:
-                        question_document['index'] = '0'
-
-                if qn_label:
-                    question_document['label'] = qn_label
-
-                # Updated Label
-                if question_document.get('headerId') == 'SAGE_UNDERWRITING_QUESTIONS_CL':
-                    updated_label = self.change_case(
-                        question_document.get('label'))
-                    if updated_label:
-                        question_document['label'] = updated_label
-
-                attributes = dict()
-                for field in attributes_cols:
-                    updated_field = field.split('-')[-1]
-                    field_value = row[field]
-                    if field_value is not np.nan:
-                        updated_field, field_value = self.evaluate_each_field_value(
-                            updated_field, field_value)
-                        attributes[updated_field] = field_value
-                if attributes:
-                    question_document['attributes'] = attributes
-                dependencies = dict()
-                for field in dependencies_cols:
-                    updated_field = field.split('-')[-1]
-                    field_value = row[field]
-                    if field_value is not np.nan:
-                        updated_field, field_value = self.evaluate_each_field_value(
-                            updated_field, field_value)
-                        dependencies[updated_field] = field_value
-                if dependencies:
-                    question_document['dependencies'] = [dependencies]
-
-                # Delete some fields for current flow
-                remove_fields = ['questionCategory']
-                for field in remove_fields:
-                    question_document.pop(field, None)
-
+                question_document = {
+                    'insuranceLine': INSURANCE_LINE,
+                    'status': 'CREATED',
+                    'questionVersion': self.version,
+                }
+                self.default_and_parent_question_processing(row, columns, question_document)
+                self.priority_and_dynamic_question_processing(row, columns, question_document)
+                self.additional_question_nature_processing(row, question_document)
+                self.attributes_and_depencencies_processing(row, columns, question_document)
+                self.miscellaneous_question_processing(question_document)
                 question_container.append(question_document.copy())
         except SGException as exception:
             raise SGException(scope="create_question_configuration") from exception
