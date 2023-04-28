@@ -522,37 +522,6 @@ class QuestionSchemaGenerator(object):
         if dependencies:
             question_document['dependencies'] = [dependencies]
 
-    def priority_and_dynamic_question_processing(self, row, columns, question_document):
-        """Process the priority and dynamic question fields in a row of a data frame and update a question document.
-
-        Args:
-            self: The object itself.
-            row (pandas.core.series.Series): A row of a data frame containing question data.
-            columns (list): A list of column names in the data frame.
-            question_document (dict): A dictionary representing a question document to be updated.
-        """
-        dynamic_cols = [k for k in columns if k.startswith('dynamic-')]
-        # Handle the priority for phoenix
-        header_priority = question_document.get('headerPriority')
-        sub_header_priority = question_document.get('subHeaderPriority')
-        priority = question_document.get('priority')
-        updated_priority = str(
-            header_priority) + str(sub_header_priority).zfill(3) + str(priority).zfill(3)
-        question_document['priority'] = int(updated_priority)
-
-        # Dynamic Fields
-        for dynamic_col in dynamic_cols:
-            if row[dynamic_col] and (row[dynamic_col] is not np.nan):
-                updated_field = dynamic_col.split('-')[-1]
-                field_value = row[dynamic_col]
-                updated_field, field_value = self.evaluate_each_field_value(
-                    updated_field, field_value)
-                question_document[updated_field] = field_value
-
-        if question_document.get('parentQuestionIds') and len(question_document.get('parentQuestionIds')) == 1:
-            question_document['parentQuestionId'] = question_document.get(
-                'parentQuestionIds')[0]
-
     def default_and_parent_question_processing(self, row, columns, question_document):
         """Process the default and parent question fields in a row of a data frame and update a question document.
 
@@ -585,6 +554,18 @@ class QuestionSchemaGenerator(object):
         Args:
         question_document (dict): A dictionary containing the question document.
         """
+        # Handle the priority for phoenix
+        header_priority = question_document.get('headerPriority')
+        sub_header_priority = question_document.get('subHeaderPriority')
+        priority = question_document.get('priority')
+        updated_priority = str(
+            header_priority) + str(sub_header_priority).zfill(3) + str(priority).zfill(3)
+        question_document['priority'] = int(updated_priority)
+
+        if question_document.get('parentQuestionIds') and len(question_document.get('parentQuestionIds')) == 1:
+            question_document['parentQuestionId'] = question_document.get(
+                'parentQuestionIds')[0]
+
         if self.carrier_defaults.get(question_document.get('_id')):
             question_document['defaults'] = self.carrier_defaults.get(
                 question_document.get('_id'))
@@ -628,7 +609,6 @@ class QuestionSchemaGenerator(object):
                     'questionVersion': self.version,
                 }
                 self.default_and_parent_question_processing(row, columns, question_document)
-                self.priority_and_dynamic_question_processing(row, columns, question_document)
                 self.additional_question_nature_processing(row, question_document)
                 self.attributes_and_depencencies_processing(row, columns, question_document)
                 self.miscellaneous_question_processing(question_document)
