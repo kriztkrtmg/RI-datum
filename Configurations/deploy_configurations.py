@@ -22,7 +22,7 @@ parser.add_argument('--lineOfBusiness', '-lob',
 argument = parser.parse_args()
 
 ENV_CONNECTION = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
-
+# ENV_CONNECTION = "mongodb://localhost:27017/"
 
 collection_to_update = {
     "md_carrierInformation": argument.carrierInformation,
