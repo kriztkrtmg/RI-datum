@@ -25,7 +25,7 @@ class CarrierInformationGenerator():
         """
         state_config_keys = [
             "initialInterval","maxAttempts","maxInterval","multiplier",
-            "responseWaitTime","state","integrationType","carrierId"]
+            "responseWaitTime","state","integrationType","carrierId","subcodeFieldName","subcodeFieldType"]
         int_cols = ["initialInterval","maxAttempts","maxInterval","multiplier","responseWaitTime"]
         data_frame = data_frame[state_config_keys]
         for column in int_cols:
@@ -36,7 +36,7 @@ class CarrierInformationGenerator():
                         if not isinstance(v, (pd._libs.missing.NAType,float)))
                         for each_dict in data_dict]
         return data_dict
-
+    
     def create_api_request(self, env_dataframe):
         """create apiRequests section
 
