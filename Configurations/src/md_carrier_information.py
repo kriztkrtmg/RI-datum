@@ -25,8 +25,9 @@ class CarrierInformationGenerator():
         """
         state_config_keys = [
             "initialInterval","maxAttempts","maxInterval","multiplier",
-            "responseWaitTime","state","integrationType","carrierId"]
-        int_cols = ["initialInterval","maxAttempts","maxInterval","multiplier","responseWaitTime"]
+            "responseWaitTime","state","integrationType","carrierId","subcodeFieldName","subcodeFieldType"]
+        int_cols = ["initialInterval","maxAttempts","maxInterval","multiplier","responseWaitTime"
+                    ]
         data_frame = data_frame[state_config_keys]
         for column in int_cols:
             data_frame[column] = pd.to_numeric(
