@@ -1,11 +1,12 @@
-import logging
+"""This module is used to perform CRUD Operation on qustions, choices and coverage documents"""
+
 from pymongo import errors
 
 class CRUD():
     """
     This class is used to perform CRUD operation on data base and is used by our ETL
     """
-    
+
     def __init__(self, collection, lob):
         """This is the initializing method of class CRUD
 
@@ -35,7 +36,7 @@ class CRUD():
             result = self.collection.update_one({'_id': doc_id}, {'$set': each}, upsert=False)
             modified_count += result.modified_count
         return modified_count
-    
+
     def insert_document(self, container, to_insert):
         """Method to Insert new Documents
 
@@ -50,7 +51,7 @@ class CRUD():
         for each in container:
             try:
                 result = self.collection.insert_one(each)
-            except errors.DuplicateKeyError as exe:
+            except errors.DuplicateKeyError:
                 # Logging seems to produce lines equivalent documents
                 # This is the case for choices for common questions and
                 # are many in number.
@@ -58,7 +59,7 @@ class CRUD():
             else:
                 inserted_id.append(result.inserted_id)
         return inserted_id
-    
+
     def delete_document(self, id_to_delete):
         """Method to Insert new Documents
 
@@ -69,9 +70,9 @@ class CRUD():
             int: total count of the inserted documents
         """
         result = self.collection.delete_many({'_id': {'$in': id_to_delete}})
-        return (result.deleted_count)
+        return result.deleted_count
 
-    
+
     def get_diff_in_ids(self, container):
         """Method to find the ids to delete or insert
 
