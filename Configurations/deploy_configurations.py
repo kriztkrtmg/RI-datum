@@ -1,4 +1,5 @@
 """Importing modules"""
+import os
 import argparse
 from pymongo import MongoClient
 import pymongo.errors as pyE
@@ -7,6 +8,9 @@ from src.md_ezlynx_templates import EzlynxTemplatesGenerator
 from src.md_line_of_business import LineOfBusinessGenerator
 from util.config import SGException, logger
 from util.config_crud import CRUD
+from dotenv import load_dotenv
+
+load_dotenv()
 
 parser = argparse.ArgumentParser(
     description="Configuration Deploy", usage='%(prog)s [options]')
@@ -21,8 +25,7 @@ parser.add_argument('--lineOfBusiness', '-lob',
         help='flag indicating md_line_of_business needs to be deployed', action='store_true')
 argument = parser.parse_args()
 
-ENV_CONNECTION = "mongodb://dataServAcc:NU,,XwLHZG2.gvK'@localhost:27017"
-# ENV_CONNECTION = "mongodb://localhost:27017/"
+ENV_CONNECTION = os.getenv('LOCAL_MONGO')
 
 collection_to_update = {
     "md_carrierInformation": argument.carrierInformation,
