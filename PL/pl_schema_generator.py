@@ -252,9 +252,8 @@ class QuestionSchemaGenerator(object):
         elif updated_field in nested_fields:
             field_value = self.object_evaluate(field_value)
 
-        elif updated_field in list_fields:
-            if field_value is not np.nan:
-                field_value = self.list_evaluate(field_value)
+        elif updated_field in list_fields and field_value is not np.nan:
+            field_value = self.list_evaluate(field_value)
 
         return updated_field, field_value
 
@@ -268,7 +267,7 @@ class QuestionSchemaGenerator(object):
             list: unique list
         """
         if input_data is not np.nan and input_data:
-            data = re.split(';|,', input_data)
+            data = re.split('[;,]', input_data)
             data = [k.strip() for k in data]
             data = sorted(list(set(data)))
             return data
@@ -796,7 +795,6 @@ class QuestionSchemaGenerator(object):
             csv_file_path = os.path.join(csv_path, filename + '.csv')
             df_choices = pd.read_csv(csv_file_path, dtype=str)
             df_choices.replace(r" ", "", inplace=True)
-            # df_choices = df_choices[df_choices['display'].isin([True, 'TRUE', 'True'])]
             df_choices = df_choices[df_choices['productCode'].isin(lobs)]
             df_choices = df_choices[df_choices['Verified'].isin(
                 [True, 'TRUE', 'True', 'Yes', 'YES'])]

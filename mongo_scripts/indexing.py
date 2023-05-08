@@ -12,18 +12,21 @@ import pymongo
 # Local application imports
 # No imports
 
+CARRIER_CODE = 'carriers.carrierCode'
+PRODUCT_CODE = 'carriers.products.productCode'
+
 collection_mapping = {
         "create": {
             "devPhoenixDB": {
                     "md_questions": ["questionNature", "headerId", "parentQuestionId", "carriers.bindable",
-                                    "carriers.carrierCode", "carriers.products", "carriers.products.productCode",
+                                    CARRIER_CODE, "carriers.products", PRODUCT_CODE,
                                     "parentQuestionIds", "display", "questionNature", "insuranceLine", "status",
                                     "propagationCondition", "dependentQuestionIds", "acordPath"],
-                    "md_choices": ["questionId", "elementName", "carriers.carrierCode",
-                                "carriers.products.productCode"],
+                    "md_choices": ["questionId", "elementName", CARRIER_CODE,
+                                PRODUCT_CODE],
                     "md_choice_api_configurations": ["questionIds", "identifier"],
                     "md_carrierInformation": ["carrierCode", "productType", "stateConfig.state"],
-                    "md_choice_conditions": ["carriers.carrierCode", "carriers.products.productCode", "elementName",
+                    "md_choice_conditions": [CARRIER_CODE, PRODUCT_CODE, "elementName",
                                             "questionId"],
                     "md_default_coverages": ["elementName", "insuranceLine", "defaultCoverages.products",
                                             "defaultCoverages.states", "defaultCoverages.carrierCode"],
@@ -75,7 +78,6 @@ class DataMigration:
                 self.create_index(cursor, index_list)
 
             for cname, index_list in drop_db_mapping.items():
-                cursor = _db.get_collection(cname)
                 self.logger.info(f"Droping indexes for {cname} :{index_list}")
                 self.drop_index( None, index_list)
 
@@ -153,9 +155,9 @@ if __name__ == "__main__":
     # f"mongodb://sageProdAdmin:{mongoPass}@192.168.26.26:27017/?authSource=sageDB&readPreference=primary&ssl=false"
     # uat env
     # mongo_uri =
-    # f"mongodb://sageProdAdmin:{mongoPass}@192.168.10.161:27017/?authSource=sageDB&readPreference=primary&ssl=false" # prod env
+    # f"mongodb://sageProdAdmin:{mongoPass}@192.168.10.161:27017/?authSource=sageDB&readPreference=primary&ssl=false"
+    # prod env
 
     # Mapping for agentId migration
     migrator = DataMigration(URI)
     migrator.update_indexes()
-    # import pdb; pdb.set_trace()

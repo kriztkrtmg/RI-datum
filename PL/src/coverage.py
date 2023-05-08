@@ -1,10 +1,9 @@
 #Coverage script for PERSONAL LINE - HOME/AUTO - Scripted by - Christopher Thokar
 """Importing Modules"""
 import os
-import sys
 import pandas as pd
 import pl_schema_generator as pl
-pd.options.mode.chained_assignment = None  # default='warn'
+pd.options.mode.chained_assignment = None
 
 total_states = ["AK", "AL", "AR", "AZ", "CA", "CO", "CT", "DE", "FL", "GA",
     "HI", "IA", "ID", "IL", "IN", "KS", "KY", "LA", "MA", "MD", "ME", "MI", "MN", "MO",
@@ -137,8 +136,6 @@ def process_environment(agency_standard_df, dataframe_collections):
             )
         products = ",".join(set(each_dataframe["products"]))
         products = sorted(set(products.split(",")))
-        # print(each_dataframe[["vehicleSpecific","elementName"]])
-        
         temp_dict = {
             "_id": each_dataframe["elementName"].iloc[0],
             "elementName": each_dataframe["elementName"].iloc[0],
@@ -153,9 +150,6 @@ def process_environment(agency_standard_df, dataframe_collections):
             temp_dict["choices"] = create_choices_block(each_dataframe)
             dictionary_list.append(temp_dict)
         elif not each_dataframe[each_dataframe["parentElementName"].notna()].empty:
-            # carrier_block = each_dataframe.apply(
-            #     create_carrier_block, axis=1).to_json(orient="records")
-            # temp_dict["carriers"] = json.loads(carrier_block)
             temp_dict["range"] = create_range(each_dataframe)
             temp_dict["parentElementName"] = each_dataframe["parentElementName"].iloc[0]
             dictionary_list.append(temp_dict)
@@ -185,8 +179,8 @@ def deploy_coverage(coverage_filename, ags_filename):
         group_elem = dict((elem, elem_df) for elem, elem_df in coverages_df.groupby('elementName'))
         dataframe_collections = [group_elem.get(each_elem) for each_elem in group_elem]
         list_schema = process_environment(agency_standard_df, dataframe_collections)
-    except pl.SGException:
-        raise pl.SGException(scope="deploy_coverage")
+    except pl.SGException as execption:
+        raise pl.SGException(scope="deploy_coverage") from execption
     else:
         pl.logger.info('Coverage Configuration Created')
         return list_schema
