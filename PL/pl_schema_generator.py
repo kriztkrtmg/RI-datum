@@ -670,31 +670,18 @@ class QuestionSchemaGenerator(object):
             grouped_data[(carrier_code, carrier_choice_code)]['carriers'].append(refined_carriers)
         return grouped_data
 
-    def clean_and_combine_choice_documents(self, json_data):
-        """This method is used to clean and combine choices documents
+    def create_choice_carrier_block(self, choice_document, grouped_data):
+        """Create a carrier block for a given choice document.
+
+        This function generates a carrier block by iterating over the provided grouped data and extracting the carriers
+        and their corresponding product information. It then updates the provided choice document with the extracted
+        choices and adds the generated carrier block to the document.
 
         Args:
-            json_data (dict): qusestion to clean and combine
-
-        Returns:
-            dict: copy of cleaned and combined choice document 
+            choice_document: A dictionary representing the choice document.
+            grouped_data: A dictionary containing grouped data.
         """
-        grouped_data = dict()
-        acord_data = False
-        acord_details = None
-
-        for item in json.loads(json_data):
-            if not acord_data:
-                acord_details = item.get('acordDetails')
-            carriers = item.get('carriers')
-            carrier_code = carriers.get('carrierCode')
-            carrier_choice_code = carriers.get('carrierChoiceCode')
-            grouped_data[(carrier_code, carrier_choice_code)] = {
-                'choices': {}, 'carriers': []}
-
-        grouped_data = self.clean_grouped_choice_data(json_data, grouped_data)
         carriers_list = []
-        choice_document = {}
         for carriers_and_choices in list(grouped_data.values()):
             carriers = carriers_and_choices.get('carriers')
             carrier_document = {'products': []}
@@ -710,6 +697,32 @@ class QuestionSchemaGenerator(object):
         choice_document['carriers'] = carriers_list
         choice_document['insuranceLine'] = INSURANCE_LINE
         choice_document['choiceVersion'] = self.version
+
+    def clean_and_combine_choice_documents(self, json_data):
+        """This method is used to clean and combine choices documents
+
+        Args:
+            json_data (dict): qusestion to clean and combine
+
+        Returns:
+            dict: copy of cleaned and combined choice document 
+        """
+        grouped_data = dict()
+        acord_data = False
+        acord_details = None
+        choice_document = {}
+
+        for item in json.loads(json_data):
+            if not acord_data:
+                acord_details = item.get('acordDetails')
+            carriers = item.get('carriers')
+            carrier_code = carriers.get('carrierCode')
+            carrier_choice_code = carriers.get('carrierChoiceCode')
+            grouped_data[(carrier_code, carrier_choice_code)] = {
+                'choices': {}, 'carriers': []}
+
+        grouped_data = self.clean_grouped_choice_data(json_data, grouped_data)
+        self.create_choice_carrier_block(choice_document, grouped_data)
 
         if acord_details:
             acord_dict = list()
