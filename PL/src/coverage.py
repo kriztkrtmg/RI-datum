@@ -3,6 +3,7 @@
 import os
 import pandas as pd
 import pl_schema_generator as pl
+from util.ezlynx import process_ezlynx_config
 pd.options.mode.chained_assignment = None
 
 total_states = ["AK", "AL", "AR", "AZ", "CA", "CO", "CT", "DE", "FL", "GA",
@@ -155,7 +156,7 @@ def process_environment(agency_standard_df, dataframe_collections):
             dictionary_list.append(temp_dict)
     return dictionary_list
 
-def deploy_coverage(coverage_filename, ags_filename):
+def deploy_coverage(coverage_filename, ags_filename, ezlynx_carriers):
     """Generate coverage schema
 
     Args:
@@ -172,6 +173,7 @@ def deploy_coverage(coverage_filename, ags_filename):
         cov_csv_file_path = os.path.join(pl.csv_path, coverage_filename + '.csv')
         ags_csv_file_path = os.path.join(pl.csv_path, ags_filename + '.csv')
         coverages_df = pd.read_csv(cov_csv_file_path, dtype=str)
+        coverages_df = process_ezlynx_config(coverages_df, ezlynx_carriers)
         agency_standard_df = pd.read_csv(ags_csv_file_path, dtype=str)
         coverages_df['priority'] = [int(d) for d in coverages_df['priority']]
         coverages_df['states'] = coverages_df.apply(handle_states, axis=1)

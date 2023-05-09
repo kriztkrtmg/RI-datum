@@ -15,6 +15,7 @@ from dotenv import load_dotenv
 import pymongo.errors as pyE
 import src.coverage as coverage
 from src.default_coverages import deploy_default_coverages
+from util.ezlynx import get_ezlynx_carriers, process_ezlynx_config
 
 #########################################################
 ###****------ Exception CLass Defination ---------****###
@@ -150,6 +151,7 @@ aggregate_and_occurrence_split = [{
 }
 ]
 
+EZLYNX_CARRIERS = get_ezlynx_carriers(lobs[0])
 
 ###################################################################
 ####***-------- End of Configuration Section --------------****####
@@ -436,6 +438,7 @@ class QuestionSchemaGenerator(object):
             csv_file_path = os.path.join(csv_path, filename + '.csv')
             dataframe = pd.read_csv(csv_file_path, dtype=str)
             dataframe.replace(r" ", "", inplace=True)
+            dataframe = process_ezlynx_config(dataframe, EZLYNX_CARRIERS)
             unique_question_ids = dataframe['questionId'].unique()
             for unique_question_id in unique_question_ids:
                 sliced_df = dataframe[dataframe['questionId'] == unique_question_id]
@@ -795,6 +798,7 @@ class QuestionSchemaGenerator(object):
             csv_file_path = os.path.join(csv_path, filename + '.csv')
             df_choices = pd.read_csv(csv_file_path, dtype=str)
             df_choices.replace(r" ", "", inplace=True)
+            df_choices = process_ezlynx_config(df_choices, EZLYNX_CARRIERS)
             df_choices = df_choices[df_choices['productCode'].isin(lobs)]
             df_choices = df_choices[df_choices['Verified'].isin(
                 [True, 'TRUE', 'True', 'Yes', 'YES'])]
@@ -896,7 +900,8 @@ if __name__ == '__main__':
                     filename=CHOICE_SHEET_NAME)
             elif collection_name == 'md_pl_coverage':
                 container = coverage.deploy_coverage(
-                    coverage_filename=COVERAGE_SHEET_NAME, ags_filename=AGENCY_STANDARD_SHEET_NAME)
+                    coverage_filename=COVERAGE_SHEET_NAME, ags_filename=AGENCY_STANDARD_SHEET_NAME,
+                    ezlynx_carriers = EZLYNX_CARRIERS)
             elif collection_name == 'md_default_coverages':
                 container = deploy_default_coverages(
                     coverage_filename=COVERAGE_DEFAULT_SHEET_NAME)
