@@ -18,7 +18,9 @@ def get_ezlynx_carriers(product):
     data_frame = appointment_df[
         (appointment_df['productCode'] == product) &
         (appointment_df['integrationType'] == 'EZLYNX') &
-        (appointment_df['environmentType'] == 'UAT')
+        (appointment_df['environmentType'] == 'UAT') &
+        (appointment_df['renegadeAppointment'].str.lower() == 'true') &
+        (appointment_df['raterOrCarrierAppointment'].str.lower() == 'true')
     ]
     carriers = set(data_frame['carrierCode'])
     return sorted(carriers)
@@ -33,4 +35,6 @@ def process_ezlynx_config(data_frame, carrier_list):
     ezlynx_df['carrierCode'] = [carrier_list for d in ezlynx_df['carrierCode']]
     ezlynx_df = ezlynx_df.explode('carrierCode')
     other_df = data_frame[data_frame['integrationType'] != 'EZLYNX']
-    return pd.concat([other_df, ezlynx_df])
+    data_frame = pd.concat([other_df, ezlynx_df])
+    data_frame = data_frame.drop_duplicates()
+    return data_frame
