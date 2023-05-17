@@ -14,7 +14,7 @@ load_dotenv()
 
 parser = argparse.ArgumentParser(
     description="Configuration Deploy", usage='%(prog)s [options]')
-parser.add_argument('--environment', '-env', default="dev",
+parser.add_argument('--environment', '-env', default="dev", choices=["dev", "qa", "uat", "prod", "test"]
                     help='This is the name of environment you want to \
 	                deploy configurations (default: %(default)s)S')
 parser.add_argument('--carrierInformation', '-ci',
