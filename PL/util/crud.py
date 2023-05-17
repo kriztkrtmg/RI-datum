@@ -17,7 +17,7 @@ class CRUD():
         self.delete_query_config = {
             'md_questions': {'products': {'$in': lob}},
             'md_pl_coverage':{'products': lob[0]},
-            'md_choices':{'carriers.products.productCode': lob[0]},
+            'md_choices': {'$or': [{'carriers.products.productCode': lob[0]},{'choiceNature': 'COMMON'}]},
             'md_default_coverages':{'defaultCoverages.productCode': lob[0]}
         }
 
