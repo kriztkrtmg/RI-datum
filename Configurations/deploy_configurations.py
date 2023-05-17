@@ -39,18 +39,17 @@ class_config = {
     "md_line_of_business": LineOfBusinessGenerator()
 }
 
+target_database = {
+    "md_ezlynx_templates": argument.environment + "RatingDB",
+    "md_carrierInformation": argument.environment + "RatingDB"
+}
+
 if argument.environment == "prod":
-    target_database = {
-        "md_line_of_business": "phoenixDB",
-        "md_ezlynx_templates": argument.environment + "RatingDB",
-        "md_carrierInformation": argument.environment + "RatingDB"
-    }
+    target_database["md_line_of_business"] = "phoenixDB"
 else:
-    target_database = {
-        "md_line_of_business": argument.environment + "PhoenixDB",
-        "md_ezlynx_templates": argument.environment + "RatingDB",
-        "md_carrierInformation": argument.environment + "RatingDB"
-    }
+    target_database["md_line_of_business"] = argument.environment + "PhoenixDB"
+
+print(target_database)
 
 
 collection_check_list = [k for k, val in collection_to_update.items() if val]
