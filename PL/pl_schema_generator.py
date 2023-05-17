@@ -763,7 +763,7 @@ class QuestionSchemaGenerator(object):
                 combined_df = combined_df.assign(products = lambda r: list(
                     r[['productCode', 'states', 'integrationType']].to_dict(orient='records')))
                 combined_df = combined_df.assign(choices = lambda r: list(
-                    r[['questionId', 'elementName','name', 'code', 'priority', '_id', 'selected', 'neglectsOther','choiceNature']]
+                    r[['questionId', 'elementName','name', 'code', 'priority', '_id', 'selected', 'neglectsOther','choiceNature','productCode']]
                     .to_dict(orient='records')))
                 final_df = combined_df[['carriers', 'choices', 'products']]
                 final_df.reset_index(inplace=True, drop=True)
@@ -773,7 +773,7 @@ class QuestionSchemaGenerator(object):
                 choice_documents.append(each_doc.copy())
             else:
                 combined_df = val.assign(choices = lambda r: list(
-                    r[['questionId', 'elementName','name', 'code', 'priority', '_id', 'selected', 'neglectsOther','choiceNature']]
+                    r[['questionId', 'elementName','name', 'code', 'priority', '_id', 'selected', 'neglectsOther','choiceNature','productCode']]
                     .to_dict(orient='records')))
                 combined_df.reset_index(inplace=True, drop=True)
                 choices_block = combined_df['choices']
