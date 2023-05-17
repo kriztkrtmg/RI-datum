@@ -14,7 +14,7 @@ load_dotenv()
 
 parser = argparse.ArgumentParser(
     description="Configuration Deploy", usage='%(prog)s [options]')
-parser.add_argument('--environment', '-env', default="dev", choices=["dev", "qa", "uat", "prod"],
+parser.add_argument('--environment', '-env', default="dev",
                     help='This is the name of environment you want to \
 	                deploy configurations (default: %(default)s)S')
 parser.add_argument('--carrierInformation', '-ci',
@@ -39,15 +39,15 @@ class_config = {
     "md_line_of_business": LineOfBusinessGenerator()
 }
 
-if argument.environment in ["dev", "qa", "uat"]:
+if argument.environment == "prod":
     target_database = {
-        "md_line_of_business": argument.environment + "PhoenixDB",
+        "md_line_of_business": "phoenixDB",
         "md_ezlynx_templates": argument.environment + "RatingDB",
         "md_carrierInformation": argument.environment + "RatingDB"
     }
 else:
     target_database = {
-        "md_line_of_business": "phoenixDB",
+        "md_line_of_business": argument.environment + "PhoenixDB",
         "md_ezlynx_templates": argument.environment + "RatingDB",
         "md_carrierInformation": argument.environment + "RatingDB"
     }
