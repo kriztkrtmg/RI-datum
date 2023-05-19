@@ -12,10 +12,15 @@ configuration_path = os.path.dirname(os.path.dirname(os.path.realpath(__file__))
 csv_path = os.path.join(configuration_path, 'csv')
 
 
-class LineOfBusinessGenerator():
+class LineOfBusinessGenerator(object):
     """Create documents for md_line_of_business on the basis of AppointmentSheet csv of dataSOT
         and states_to_name_mapper.json
     """
+
+    def __init__(self, env):
+        self.environment_type = "PROD" if env == "prod" else "UAT"
+
+
     def clean_data_frame(self, data_frame):
         """Filter dataframe used to create md_line_of_business
 
@@ -87,7 +92,7 @@ class LineOfBusinessGenerator():
             appointment_df = appointment_df[
                 (appointment_df['renegadeAppointment'].str.lower() == 'true') &
                 (appointment_df['raterOrCarrierAppointment'].str.lower() == 'true') &
-                (appointment_df['environmentType'] == 'UAT') &
+                (appointment_df['environmentType'] == self.environment_type) &
                 (appointment_df['status'] == 'RELEASED')]
             appointment_df = self.clean_data_frame(appointment_df)
             appointment_df = pd.merge(appointment_df, state_code_df, how='left', on='state')
