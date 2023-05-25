@@ -697,7 +697,6 @@ class QuestionSchemaGenerator(object):
             choice_document.update(carriers_and_choices.get('choices'))
 
         choice_document['carriers'] = carriers_list
-        choice_document['insuranceLine'] = INSURANCE_LINE
         choice_document['choiceVersion'] = self.version
 
     def clean_and_combine_choice_documents(self, json_data):
@@ -770,6 +769,7 @@ class QuestionSchemaGenerator(object):
                 final_df.dropna(inplace=True)
                 each_doc = final_df.to_json(orient='records')
                 each_doc = self.clean_and_combine_choice_documents(each_doc)
+                each_doc['insuranceLine'] = INSURANCE_LINE
                 choice_documents.append(each_doc.copy())
             else:
                 combined_df = val.assign(choices = lambda r: list(
@@ -779,6 +779,7 @@ class QuestionSchemaGenerator(object):
                 choices_block = combined_df['choices']
                 common_choice_block = choices_block[0]
                 common_choice_block = self.clean_key_value_pair(common_choice_block)
+                common_choice_block['insuranceLine'] = INSURANCE_LINE
                 choice_documents.append(common_choice_block.copy())
         return choice_documents
 
