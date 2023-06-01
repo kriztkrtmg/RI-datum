@@ -8,6 +8,7 @@ from src.md_ezlynx_templates import EzlynxTemplatesGenerator
 from src.md_line_of_business import LineOfBusinessGenerator
 from util.config import SGException, logger
 from util.config_crud import CRUD
+from util.cache_refresh import process_cache_refresh
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -121,3 +122,5 @@ if __name__ == '__main__':
         logger.exception(f'Error={E}')
     else:
         logger.info('Deployment is completed')
+        logger.info('Proceeding to refresh rating cache.')
+        process_cache_refresh(argument.environment)
