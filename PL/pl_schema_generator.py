@@ -564,10 +564,6 @@ class QuestionSchemaGenerator(object):
             header_priority) + str(sub_header_priority).zfill(3) + str(priority).zfill(3)
         question_document['priority'] = int(updated_priority)
 
-        if question_document.get('parentQuestionIds') and len(question_document.get('parentQuestionIds')) == 1:
-            question_document['parentQuestionId'] = question_document.get(
-                'parentQuestionIds')[0]
-
         if self.carrier_defaults.get(question_document.get('_id')):
             question_document['defaults'] = self.carrier_defaults.get(
                 question_document.get('_id'))
