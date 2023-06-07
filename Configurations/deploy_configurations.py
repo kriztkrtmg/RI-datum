@@ -35,7 +35,7 @@ collection_to_update = {
 }
 
 class_config = {
-    "md_carrierInformation": CarrierInformationGenerator(),
+    "md_carrierInformation": CarrierInformationGenerator(argument.environment),
     "md_ezlynx_templates": EzlynxTemplatesGenerator(),
     "md_line_of_business": LineOfBusinessGenerator(argument.environment)
 }
