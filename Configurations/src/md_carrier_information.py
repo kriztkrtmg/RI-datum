@@ -9,9 +9,11 @@ pd.set_option('mode.chained_assignment', None)
 configuration_path = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 csv_path = os.path.join(configuration_path, 'csv')
 
-class CarrierInformationGenerator():
+class CarrierInformationGenerator(object):
     """Create documents for md_carrierInformation on the basis of configurations csvs of dataSOT
     """
+    def __init__(self, env):
+        self.environment_type = "PROD" if env == "prod" else "UAT"
 
     def create_state_config(self, data_frame):
         """create stateConfig section
@@ -126,9 +128,7 @@ class CarrierInformationGenerator():
             appointment_df = load_csv(appointment_file_path)
             auth_df = load_csv(auth_file_path)
             appointment_df = appointment_df[
-                (appointment_df['renegadeAppointment'].str.lower() == 'true') &
-                (appointment_df['raterOrCarrierAppointment'].str.lower() == 'true') &
-                (appointment_df['environmentType'] == "UAT")]
+                appointment_df['environmentType'] == self.environment_type]
             appointment_df.drop(columns=['templateId','environmentType'], inplace=True)
             all_docs = dict((id_comb, df) for id_comb, df in appointment_df.groupby([
                 'agencyId','productCode','carrierCode']))

@@ -35,7 +35,7 @@ collection_to_update = {
 }
 
 class_config = {
-    "md_carrierInformation": CarrierInformationGenerator(),
+    "md_carrierInformation": CarrierInformationGenerator(argument.environment),
     "md_ezlynx_templates": EzlynxTemplatesGenerator(),
     "md_line_of_business": LineOfBusinessGenerator(argument.environment)
 }
@@ -123,4 +123,4 @@ if __name__ == '__main__':
     else:
         logger.info('Deployment is completed')
         logger.info('Proceeding to refresh rating cache.')
-        process_cache_refresh(argument.environment)
+        # process_cache_refresh(argument.environment)
