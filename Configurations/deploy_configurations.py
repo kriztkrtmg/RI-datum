@@ -123,4 +123,4 @@ if __name__ == '__main__':
     else:
         logger.info('Deployment is completed')
         logger.info('Proceeding to refresh rating cache.')
-        # process_cache_refresh(argument.environment)
+        process_cache_refresh(argument.environment)
