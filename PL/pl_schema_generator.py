@@ -74,7 +74,7 @@ if arguments.database == "prod":
     SERVICE_PHOENIX = "phoenixDB"
 else:
     SERVICE_PHOENIX = arguments.database + "PhoenixDB"
-SERVICE_PRISM = arguments.database + "RatingDB"
+# SERVICE_PRISM = arguments.database + "RatingDB"
 
 integer_fields = ['subHeaderPriority', 'row', 'column', 'priority']
 bool_fields = ['display', 'propagation', 'bindable', 'mandatory', 'validation', 'selected', 'neglectsOther',
@@ -160,7 +160,7 @@ if __name__ == '__main__':
     container = []
     logger.info(
         f'Transforming Data for Deploying {collection_check_list} for {arguments.lob}')
-    prism_class = PrismContainer()
+    # prism_class = PrismContainer()
     try:
         for collection_name in collection_check_list:
             if collection_name == "md_questions":
