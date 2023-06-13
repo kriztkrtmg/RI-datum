@@ -1,9 +1,9 @@
+#Importing Modules
 import os
 import json
 import re
 import string
 import numpy as np
-from datetime import datetime
 import pandas as pd
 from util.config import SGException, logger
 from util.ezlynx import process_ezlynx_config
@@ -19,11 +19,7 @@ class QuestionSchemaGenerator(object):
         self.composite_filter = dict()
         self.carrier_defaults = dict()
         self.changed_question_ids = list()
-        # self.changed_choices_ids = list()
-        # self.changed_coverage_ids = list()
         self.product_lookup = dict()
-        current_date = datetime.now()
-        self.version = current_date.strftime("%Y-%m-%d")
 
     def integer_evaluate(self, variable):
         """This method is used to evaluate integer values.
@@ -448,8 +444,7 @@ class QuestionSchemaGenerator(object):
             for _, row in df_questions.iterrows():
                 question_document = {
                     'insuranceLine': self.insurance_line,
-                    'status': 'CREATED',
-                    'questionVersion': self.version,
+                    'status': 'CREATED'
                 }
                 self.default_and_parent_question_processing(row, columns, question_document)
                 self.additional_question_nature_processing(row, question_document)

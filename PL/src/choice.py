@@ -1,9 +1,8 @@
+#Importing Modules
 import os
 import json
 import re
-import string
 import numpy as np
-from datetime import datetime
 import pandas as pd
 from util.config import SGException, logger
 from util.ezlynx import process_ezlynx_config
@@ -19,11 +18,7 @@ class ChoiceSchemaGenerator(object):
         self.composite_filter = dict()
         self.carrier_defaults = dict()
         self.changed_question_ids = list()
-        # self.changed_choices_ids = list()
-        # self.changed_coverage_ids = list()
         self.product_lookup = dict()
-        current_date = datetime.now()
-        self.version = current_date.strftime("%Y-%m-%d")
 
     def split_and_unique_list(self, input_data):
         """Converts CSV Like data structures to sorted list with unique elements
@@ -171,7 +166,7 @@ class ChoiceSchemaGenerator(object):
             grouped_data[(carrier_code, carrier_choice_code)]['choices'].update(refined_choices)
             grouped_data[(carrier_code, carrier_choice_code)]['carriers'].append(refined_carriers)
         return grouped_data
-    
+
     def create_choice_carrier_block(self, choice_document, grouped_data):
         """Create a carrier block for a given choice document.
 
@@ -197,7 +192,6 @@ class ChoiceSchemaGenerator(object):
             choice_document.update(carriers_and_choices.get('choices'))
 
         choice_document['carriers'] = carriers_list
-        choice_document['choiceVersion'] = self.version
 
     def clean_and_combine_choice_documents(self, json_data):
         """This method is used to clean and combine choices documents
@@ -262,8 +256,8 @@ class ChoiceSchemaGenerator(object):
                 combined_df = combined_df.assign(products = lambda r: list(
                     r[['productCode', 'states', 'integrationType']].to_dict(orient='records')))
                 combined_df = combined_df.assign(choices = lambda r: list(
-                    r[['questionId', 'elementName','name', 'code', 'priority', '_id', 'selected', 'neglectsOther','choiceNature','productCode']]
-                    .to_dict(orient='records')))
+                    r[['questionId', 'elementName','name', 'code', 'priority', '_id', 'selected',
+                       'neglectsOther','choiceNature','productCode', 'acordPath']].to_dict(orient='records')))
                 final_df = combined_df[['carriers', 'choices', 'products']]
                 final_df.reset_index(inplace=True, drop=True)
                 final_df.dropna(inplace=True)
@@ -273,8 +267,8 @@ class ChoiceSchemaGenerator(object):
                 choice_documents.append(each_doc.copy())
             else:
                 combined_df = val.assign(choices = lambda r: list(
-                    r[['questionId', 'elementName','name', 'code', 'priority', '_id', 'selected', 'neglectsOther','choiceNature','productCode']]
-                    .to_dict(orient='records')))
+                    r[['questionId', 'elementName','name', 'code', 'priority', '_id', 'selected',
+                       'neglectsOther','choiceNature','productCode','acordPath']].to_dict(orient='records')))
                 combined_df.reset_index(inplace=True, drop=True)
                 choices_block = combined_df['choices']
                 common_choice_block = choices_block[0]
@@ -306,9 +300,7 @@ class ChoiceSchemaGenerator(object):
             unique_question_ids = df_choices['questionId'].unique()
             choice_container = list()
             for unique_question_id in unique_question_ids:
-                # Testing of Choices
-                sliced_df = df_choices[df_choices['questionId']
-                                       == unique_question_id]
+                sliced_df = df_choices[df_choices['questionId'] == unique_question_id]
                 choice_documents = self.create_choice_json(sliced_df)
                 choice_container += choice_documents
         except SGException as exception:

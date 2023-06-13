@@ -134,7 +134,7 @@ def deploy_configurations(connection, col_name, deploy_container, data_base):
             f"{deleted_count} documents DELETED, Deleted Documents: {to_delete}")
 
 def check_mongo(connection_string, max_server_sel_delay):
-    """This mehtod is used to check the mongo connection
+    """This method is used to check the mongo connection
 
     Args:
         connection_string (str): connection string of the mongodb to connect
@@ -171,6 +171,8 @@ if __name__ == '__main__':
                 qns_class.create_question_defaults(CARRIER_SHEET_NAME)
                 container = qns_class.create_question_configuration(QUESTION_SHEET_NAME)
                 # prism_container = prism_class.questions(container)
+                # deploy_configurations(connection = connect, col_name=collection_name,
+                #     deploy_container=prism_container, data_base = SERVICE_PRISM)
             elif collection_name == "md_choices":
                 choices_args = (INSURANCE_LINE, lobs, csv_path, EZLYNX_CARRIERS,
                     integer_fields, bool_fields, nested_fields, list_fields)
@@ -184,8 +186,6 @@ if __name__ == '__main__':
                 container = deploy_default_coverages(coverage_filename=COVERAGE_DEFAULT_SHEET_NAME)
             deploy_configurations(connection = connect, col_name=collection_name,
                                     deploy_container=container, data_base = SERVICE_PHOENIX)
-            # deploy_configurations(connection = connect, col_name=collection_name,
-            #                         deploy_container=prism_container, data_base = SERVICE_PRISM)
     except SGException as E:
         logging.exception(f'Error={E}')
     else:

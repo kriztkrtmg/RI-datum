@@ -1,7 +1,7 @@
 
-
-class PrismContainer(object):
-
+class PrismContainer():
+    """Document configuration for prism metadata from the phoenix metadata.
+    """
     def questions(self, container):
         """Documents for md_question for prism service
 
