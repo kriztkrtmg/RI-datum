@@ -295,8 +295,6 @@ class ChoiceSchemaGenerator(object):
             df_choices.replace(r" ", "", inplace=True)
             df_choices = process_ezlynx_config(df_choices, self.ezlynx_carriers)
             df_choices = df_choices[df_choices['productCode'].isin(self.lobs)]
-            df_choices = df_choices[df_choices['Verified'].isin(
-                [True, 'TRUE', 'True', 'Yes', 'YES'])]
             unique_question_ids = df_choices['questionId'].unique()
             choice_container = list()
             for unique_question_id in unique_question_ids:
