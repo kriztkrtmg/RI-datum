@@ -139,6 +139,8 @@ def process_environment(agency_standard_df, dataframe_collections):
         products = sorted(set(products.split(",")))
         temp_dict = {
             "_id": each_dataframe["elementName"].iloc[0],
+            "questionId": each_dataframe["questionId"].iloc[0],
+            "acordPath": each_dataframe["acordPath"].iloc[0],
             "elementName": each_dataframe["elementName"].iloc[0],
             "label": each_dataframe["label"].iloc[0],
             "products": products,
