@@ -1,0 +1,13 @@
+raterOrCarrier,integrationType,requestType,requestUrl,baseBridgeUrl,httpMethod,environment,authorization-clientId,authorization-requestUrl,authorization-token,authorization-loginId,authorization-userName,authorization-password,authorization-permitId,authorization-accountUserName
+BRANCH,DIRECT,SUBMIT_RATES_REQUEST,,https://staff.ourbranch.com/,POST,PROD,,,,,,,,
+BRANCH,DIRECT,SUBMIT_RATES_REQUEST,https://staging.v2.api.ourbranch.com,https://staff-musa.app.ourbranch.dev/,POST,UAT,,,LZzCnc4G3jjD927hCyU7FEU47G6D5YesyRbh9hDyz6LGhVuLwqVPbxXDZmhmdbaF,,,,,
+CLEARCOVER,DIRECT,SUBMIT_RATES_REQUEST,https://api.clearcoverpartner.com/api/v1/quote,,POST,PROD,PtdjtvCVpLaG17GsoSLcQQYEAxzXh1Cg,https://auth.clearcover.com/oauth/token,eyJhbGciOiJIUzI1NiJ9.eyJ0b2tlbiI6Ijc2M2IwMTMxLTY5OWItNGU0NS1iYzA3LTE0NzIzYjM5MjgwYSJ9.ypLke6SgG0fH0JRHMwTqSg3L-UocyR8xXX6wCUZL0HQ,,,,,
+CLEARCOVER,DIRECT,SUBMIT_RATES_REQUEST,https://api.clearcoverpartner.com/api/v1/quote,,POST,UAT,PtdjtvCVpLaG17GsoSLcQQYEAxzXh1Cg,https://auth.partner.clearcover.systems/oauth/token,eyJhbGciOiJIUzI1NiJ9.eyJ0b2tlbiI6ImU1NGNlZmY0LWU0ZDctNDA3Mi1iYThiLTU0Yjc5NWJmNDdhYSJ9.LxkPWZOq9324FXGaOn913yXGZjSoaEkr41TlRXWliQU,,,,,
+HIPPO,DIRECT,SUBMIT_RATES_REQUEST,https://api.affiliates.myhippo.io/v1/herd/quote/acord,,POST,PROD,,,,principal@renegadeinsurance.com,,B95tUKDBRv,auth0|5daf73e3afbf320c5f55c01f,
+HIPPO,DIRECT,SUBMIT_RATES_REQUEST,https://api.staging.myhippo.io/v1/herd/quote/acord,,POST,UAT,,,,coveredbysage@staging.com,,MySecret1234,auth0|5ea77d01d0d9780cd22ae936,
+EZLYNX,EZLYNX,SUBMIT_RATES_REQUEST,https://services.ezlynx.com/EzLynxWebService/QuoteSubmission.asmx,,POST,PROD,,,,,ren_uploadPROD,Rensage@123,,ren_userPROD
+EZLYNX,EZLYNX,FETCH_RATES,https://services.ezlynx.com/EzLynxWebService/QuoteSubmission.asmx,,POST,PROD,,,,,ren_uploadPROD,Rensage@123,,ren_userPROD
+EZLYNX,EZLYNX,VALIDATE_ADDRESS,https://services.ezlynx.com/EzLynxWebService/AddressValidation.asmx,,POST,PROD,,,,,ren_uploadPROD,Rensage@123,,ren_userPROD
+EZLYNX,EZLYNX,SUBMIT_RATES_REQUEST,https://services.uatezlynx.com/EzLynxWebService/QuoteSubmission.asmx,,POST,UAT,,,,,cbs_uploadUAT,covbysage@123,,cbs_userUAT
+EZLYNX,EZLYNX,FETCH_RATES,https://services.uatezlynx.com/EzLynxWebService/QuoteSubmission.asmx,,POST,UAT,,,,,cbs_uploadUAT,covbysage@123,,cbs_userUAT
+EZLYNX,EZLYNX,VALIDATE_ADDRESS,https://services.uatezlynx.com/EzLynxWebService/AddressValidation.asmx,,POST,UAT,,,,,cbs_uploadUAT,covbysage@123,,cbs_userUAT

@@ -1,0 +1,621 @@
+insuranceLine,agencyId,productCode,integrationType,state,excludedPostalCodes,carrierName,carrierCode,carrierWebsite,environmentType,carrierId,producerCode,username,password,renegadeAppointment,raterOrCarrierAppointment,initialInterval,maxAttempts,maxInterval,multiplier,responseWaitTime,status,Remarks,templateId,subcodeFieldName,subcodeFieldType
+PERSONAL,RENEGADE,HOME,DIRECT,AL,,Hippo,HIPPO,https://producer.myhippo.com/v2/login,PROD,,,,,True,True,,,,,,NOT_RELEASED,,,,
+PERSONAL,RENEGADE,HOME,DIRECT,GA,,Branch Insurance,BRANCH,https://www.ourbranch.com/,PROD,,,,,True,True,,,,,,NOT_RELEASED,,,,
+PERSONAL,RENEGADE,HOME,DIRECT,GA,,Hippo,HIPPO,https://producer.myhippo.com/v2/login,PROD,,,,,True,True,,,,,,NOT_RELEASED,,,,
+PERSONAL,RENEGADE,AUTO,DIRECT,MD,,Branch Insurance,BRANCH,https://www.ourbranch.com/,PROD,,,,,True,False,,,,,,NOT_RELEASED,,,,
+PERSONAL,RENEGADE,HOME,DIRECT,MD,,Hippo,HIPPO,https://producer.myhippo.com/v2/login,PROD,,,,,True,True,,,,,,NOT_RELEASED,,,,
+PERSONAL,RENEGADE,HOME,DIRECT,SC,,Hippo,HIPPO,https://producer.myhippo.com/v2/login,PROD,,,,,True,True,,,,,,NOT_RELEASED,,,,
+PERSONAL,RENEGADE,HOME,DIRECT,TN,,Hippo,HIPPO,https://producer.myhippo.com/v2/login,PROD,,,,,True,True,,,,,,NOT_RELEASED,,,,
+PERSONAL,RENEGADE,AUTO,DIRECT,TX,,Branch Insurance,BRANCH,https://www.ourbranch.com/,PROD,,,,,True,False,,,,,,NOT_RELEASED,,,,
+PERSONAL,RENEGADE,HOME,DIRECT,TX,,Hippo,HIPPO,https://producer.myhippo.com/v2/login,PROD,,,,,True,True,,,,,,NOT_RELEASED,,,,
+PERSONAL,RENEGADE,HOME,DIRECT,AL,,Hippo,HIPPO,https://producer.myhippo.com/v2/login,UAT,,,,,True,True,,,,,,RELEASED,,,,
+PERSONAL,RENEGADE,HOME,DIRECT,GA,,Branch Insurance,BRANCH,https://www.ourbranch.com/,UAT,,,,,True,True,,,,,,RELEASED,,,,
+PERSONAL,RENEGADE,HOME,DIRECT,GA,,Hippo,HIPPO,https://producer.myhippo.com/v2/login,UAT,,,,,True,True,,,,,,RELEASED,,,,
+PERSONAL,RENEGADE,AUTO,DIRECT,MD,,Branch Insurance,BRANCH,https://www.ourbranch.com/,UAT,,,,,True,False,,,,,,NOT_RELEASED,,,,
+PERSONAL,RENEGADE,HOME,DIRECT,MD,,Hippo,HIPPO,https://producer.myhippo.com/v2/login,UAT,,,,,True,True,,,,,,RELEASED,,,,
+PERSONAL,RENEGADE,HOME,DIRECT,SC,,Hippo,HIPPO,https://producer.myhippo.com/v2/login,UAT,,,,,True,True,,,,,,RELEASED,,,,
+PERSONAL,RENEGADE,HOME,DIRECT,TN,,Hippo,HIPPO,https://producer.myhippo.com/v2/login,UAT,,,,,True,True,,,,,,RELEASED,,,,
+PERSONAL,RENEGADE,AUTO,DIRECT,TX,,Branch Insurance,BRANCH,https://www.ourbranch.com/,UAT,,,,,True,False,,,,,,NOT_RELEASED,,,,
+PERSONAL,RENEGADE,HOME,DIRECT,TX,,Hippo,HIPPO,https://producer.myhippo.com/v2/login,UAT,,,,,True,True,,,,,,RELEASED,,,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,AL,,Assurance America,ASSURANCE,https://auto.assuranceamerica.com/login,PROD,565,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000782,agencycode_assurancexml,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,AL,,Bristol West,BRWE,https://www.iaproducers.com/Producers/FMLogIn.aspx,PROD,52,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000782,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,AL,,Embark,EMBARK,https://www.embarkgeneral.com,PROD,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000782,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,AL,,Foremost,FOREMOST,https://www.foremoststar.com,PROD,479,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000782,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,AL,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,PROD,348,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000782,agentnumber,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,AL,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000782,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,AL,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000782,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,AL,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,PROD,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000782,agencycodeauto_statexml,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,AL,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000782,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,AL,,Foremost,FOREMOST,https://www.foremoststar.com,PROD,479,,,,False,True,10000,4,30000,2,30000,NOT_RELEASED,,5000791,,
+PERSONAL,RENEGADE,HOME,EZLYNX,AL,,Heritage,HERITAGE,https://hrtgagents.com/,PROD,523,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000791,,
+PERSONAL,RENEGADE,HOME,EZLYNX,AL,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,PROD,348,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000791,agentnumber,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,AL,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000791,,
+PERSONAL,RENEGADE,HOME,EZLYNX,AL,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000791,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,AL,,Safepoint,SAFEPOINT,https://www.safepointdc.com/Policy/default.aspx,PROD,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000791,,
+PERSONAL,RENEGADE,HOME,EZLYNX,AL,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,PROD,76,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000791,,
+PERSONAL,RENEGADE,HOME,EZLYNX,AL,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,PROD,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000791,,
+PERSONAL,RENEGADE,HOME,EZLYNX,AL,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000791,agencycode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,AL,,Universal Property,UNPR2,https://atlasbridge.com/,PROD,425,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000791,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,AR,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,25,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000820,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,AR,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000820,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,AR,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000827,,
+PERSONAL,RENEGADE,HOME,EZLYNX,AR,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000827,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,CT,,Foremost,FOREMOST,https://www.foremoststar.com,PROD,479,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000746,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,CT,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,PROD,76,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000746,agencycodeauto_statexml,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,CT,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,PROD,404,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000746,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,CT,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000746,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,CT,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000754,,
+PERSONAL,RENEGADE,HOME,EZLYNX,CT,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,PROD,76,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000754,,
+PERSONAL,RENEGADE,HOME,EZLYNX,CT,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,PROD,404,,,,True,True,10000,4,30000,2,30000,NOT_RELEASED,,5000754,,
+PERSONAL,RENEGADE,HOME,EZLYNX,CT,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000754,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Amwins,AMWINS,https://www.amwinsauto.com,PROD,500,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000767,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Assurance America,ASSURANCE,https://auto.assuranceamerica.com/login,PROD,565,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000767,agencycode_assurancexml,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Bristol West,BRWE,https://www.iaproducers.com/Producers/FMLogIn.aspx,PROD,52,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000767,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Dairyland,DAIRYLAND,https://agent.dairylandagent.com/,PROD,334,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000767,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Embark,EMBARK,https://www.embarkgeneral.com,PROD,561,,,,False,False,10000,4,30000,2,5000,NOT_RELEASED,,5000767,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Gainsco,GAINSCO,https://portal.gainscoconnect.com/,PROD,480,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000767,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Kemper / Infinity,KEMPER,https://www.kemper.com/agent-portal,PROD,224,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000767,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Market Scout,MARKETSCOUT,,PROD,,,,,False,False,10000,4,30000,2,5000,NOT_RELEASED,,5000767,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Mendota,MENDOTA,https://agent.advantageauto.com/diamondweb/(S(fvkxlpa0tko0e0l5kvlk3f4u))/agency,PROD,5,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000767,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Mercury,MERCURY,,PROD,87,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000767,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,National General,NATIONALGENERAL,https://www.natgenagency.com/,PROD,201,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000767,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Omega,OMEGA,,PROD,,,,,False,False,10000,4,30000,2,5000,NOT_RELEASED,,5000767,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,25,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000767,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000767,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000767,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,American Integrity Ins Co,AMERICANINTEGRITY,https://ai.iscs.com/innovation,PROD,379,,,,True,False,10000,4,30000,2,30000,NOT_RELEASED,,5000773,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Avatar,AVATAR,https://agent.avatarins.com/avatarquote/,PROD,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000773,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Cabrillo Coastal,CABRILLO,https://portal.openly.com,PROD,378,,,,True,True,10000,4,30000,2,30000,RELEASED,,5000773,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,FedNat/Monarch,FEDNAT,https://agents.fednat.com/,PROD,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000773,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Florida Peninsula,FLPENINSULA,https://portal.floridapeninsula.com/Agent,PROD,445,,,,True,True,10000,4,30000,2,30000,RELEASED,,5000773,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Geovera,GEOVERA,,PROD,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000773,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,T J Jerger MGA LLC,JERGER,,PROD,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000773,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Market Scout,MARKETSCOUT,,PROD,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000773,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,National General,NATIONALGENERAL,https://www.natgenagency.com/,PROD,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000773,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Olympus,OLYMPUS,https://olympusinsurance.com/agent-login-assumed/,PROD,203,,,,True,True,10000,5,30000,2,60000,RELEASED,,5000773,agencycode_olympus,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Omega,OMEGA,,PROD,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000773,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000773,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,All Risks/ RT Specialty,RYANTURNER,,PROD,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000773,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,3103,3103,password1,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000773,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Safepoint,SAFEPOINT,https://www.safepointdc.com/Policy/default.aspx,PROD,572,,,,True,True,10000,4,30000,2,120000,RELEASED,,5000773,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Security First/ FIS,SECURITYFIRST,https://portal.openly.com,PROD,489,,,,True,True,10000,4,30000,2,30000,RELEASED,,5000773,securityfirst_agency,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,St James,STJAMES,,PROD,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000773,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Slide Insurance (St Johns),STJOHNS,,PROD,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000773,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,StrickLand General Agency,STRICKLAND,,PROD,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000773,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Swyfft,SWYFTT,,PROD,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000773,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Tapco,TAPCO,,PROD,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000773,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Typtap,TYPTAP,,PROD,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000773,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Universal North America,UNIVERSALNORTHAMERICA,https://www.uihna.com/en-US/,PROD,102,,,,True,True,10000,4,30000,2,30000,RELEASED,,5000773,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Universal Property,UNPR2,https://atlasbridge.com/,PROD,425,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000773,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Assurance America,ASSURANCE,https://auto.assuranceamerica.com/login,PROD,565,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000768,agencycode_assurancexml,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Bristol West,BRWE,https://www.iaproducers.com/Producers/FMLogIn.aspx,PROD,52,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000768,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Clearcover,CLEARCOVER,https://agents.clearcover.com/admin/all-users,PROD,532,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000768,agenciesxml,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Dairyland,DAIRYLAND,https://agent.dairylandagent.com/,PROD,334,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000768,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Elephant Insurance,ELEPHANT,https://account.elephant.com/,PROD,574,,,,False,False,10000,4,30000,2,5000,NOT_RELEASED,,5000768,agentnumber_elephant,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Embark,EMBARK,https://www.embarkgeneral.com,PROD,561,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000768,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,PROD,370,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000768,agency_code,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Foremost,FOREMOST,https://www.foremoststar.com,PROD,479,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000768,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Gainsco,GAINSCO,https://portal.gainscoconnect.com/,PROD,480,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000768,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Market Scout,MARKETSCOUT,,PROD,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000768,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Mercury,MERCURY,,PROD,87,105328,ezlynx,ezlynx250,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000768,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,PROD,348,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000768,agentnumber,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,25,86588,86588,Ezl791,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000768,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000768,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000768,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,GA,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,PROD,370,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000772,encompass_contractno,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,GA,,Foremost,FOREMOST,https://www.foremoststar.com,PROD,479,,,,True,True,10000,4,30000,2,30000,RELEASED,,5000772,,
+PERSONAL,RENEGADE,HOME,EZLYNX,GA,,Market Scout,MARKETSCOUT,,PROD,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000772,,
+PERSONAL,RENEGADE,HOME,EZLYNX,GA,,Mercury,MERCURY,,PROD,307,,ezlynx,justpass,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000772,,
+PERSONAL,RENEGADE,HOME,EZLYNX,GA,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,PROD,348,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000772,agentnumber,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,GA,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000772,,
+PERSONAL,RENEGADE,HOME,EZLYNX,GA,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000772,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,GA,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,PROD,,676767,nate.richardson@stateauto.com,Test!111,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000772,,
+PERSONAL,RENEGADE,HOME,EZLYNX,GA,,StrickLand General Agency,STRICKLAND,,PROD,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000772,,
+PERSONAL,RENEGADE,HOME,EZLYNX,GA,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000772,agencycode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,GA,,Universal Property,UNPR2,https://atlasbridge.com/,PROD,425,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000772,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,IN,,Elephant Insurance,ELEPHANT,https://account.elephant.com/,PROD,574,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000823,agentnumber_elephant,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,IN,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,25,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000823,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,IN,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000823,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,IN,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000826,,
+PERSONAL,RENEGADE,HOME,EZLYNX,IN,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000826,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,MD,,Clearcover,CLEARCOVER,https://agents.clearcover.com/admin/all-users,PROD,532,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000783,agenciesxml,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,MD,,Elephant Insurance,ELEPHANT,https://account.elephant.com/,PROD,574,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000783,agentnumber_elephant,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,MD,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,PROD,370,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000783,agency_code,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,MD,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000783,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,MD,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000783,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,MD,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,PROD,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000783,agencycodeauto_statexml,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,MD,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000783,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,MD,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,PROD,370,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000790,encompass_contractno,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,MD,,Lemonade,LEMONADE,https://dashboard.lemonade.com/login#email,PROD,603,,,,True,True,10000,4,30000,2,30000,NOT_RELEASED,,5000790,,
+PERSONAL,RENEGADE,HOME,EZLYNX,MD,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000790,,
+PERSONAL,RENEGADE,HOME,EZLYNX,MD,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000790,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,MD,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,PROD,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000790,,
+PERSONAL,RENEGADE,HOME,EZLYNX,MD,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000790,agencycode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,MD,,Universal Property,UNPR2,https://atlasbridge.com/,PROD,425,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000790,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,MO,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,25,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000825,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,MO,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000825,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,MO,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000828,,
+PERSONAL,RENEGADE,HOME,EZLYNX,MO,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000828,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,MS,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,25,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000822,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,MS,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000822,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,MS,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000822,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,MS,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000829,,
+PERSONAL,RENEGADE,HOME,EZLYNX,MS,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000829,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,MS,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000829,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,NC,,Dairyland,DAIRYLAND,https://agent.dairylandagent.com/,PROD,334,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000784,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,NC,,Kemper / Infinity,KEMPER,https://www.kemper.com/agent-portal,PROD,45,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000784,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,NC,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,PROD,348,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000784,agentnumber,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,NC,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000784,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,NC,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000784,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,NC,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,PROD,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000784,agencycodeauto_statexml,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,NC,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000784,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,NC,,Heritage,HERITAGE,https://hrtgagents.com/,PROD,523,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000792,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NC,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,PROD,348,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000792,agentnumber,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,NC,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000792,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NC,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000792,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,NC,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,PROD,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000792,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NC,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,PROD,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000792,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NC,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000792,agencycode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,NC,,Universal Property,UNPR2,https://atlasbridge.com/,PROD,425,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000792,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,NJ,,Bristol West,BRWE,https://www.iaproducers.com/Producers/FMLogIn.aspx,PROD,52,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000747,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,NJ,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,PROD,370,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000747,agency_code,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,NJ,,Foremost,FOREMOST,https://www.foremoststar.com,PROD,479,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000747,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,NJ,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,25,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000747,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,NJ,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,PROD,76,,,,False,False,10000,4,30000,2,5000,NOT_RELEASED,,5000747,agencycodeauto_statexml,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,NJ,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000747,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,NJ,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,PROD,370,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000700,encompass_contractno,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,NJ,,Foremost,FOREMOST,https://www.foremoststar.com,PROD,479,,,,True,True,10000,4,30000,2,30000,RELEASED,,5000700,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NJ,,Lemonade,LEMONADE,https://dashboard.lemonade.com/login#email,PROD,603,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000700,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NJ,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000700,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NJ,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000700,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,NJ,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,PROD,76,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000700,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NJ,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,PROD,404,,,,True,True,10000,4,30000,2,30000,RELEASED,,5000700,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NJ,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000700,agencycode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,NJ,,Universal Property,UNPR2,https://atlasbridge.com/,PROD,425,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000700,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,NY,,Bristol West,BRWE,https://www.iaproducers.com/Producers/FMLogIn.aspx,PROD,52,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000749,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,NY,,Foremost,FOREMOST,https://www.foremoststar.com,PROD,7,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000749,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,NY,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,25,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000749,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,NY,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000749,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,NY,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000749,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,NY,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,PROD,370,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000702,encompass_contractno,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,NY,,Foremost,FOREMOST,https://www.foremoststar.com,PROD,7,,,,False,True,10000,4,30000,2,30000,NOT_RELEASED,,5000702,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NY,,Lemonade,LEMONADE,https://dashboard.lemonade.com/login#email,PROD,568,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000702,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NY,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000702,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NY,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000702,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,NY,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,PROD,76,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000702,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NY,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,PROD,404,,,,False,True,10000,4,30000,2,30000,NOT_RELEASED,,5000702,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NY,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000702,agencycode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,NY,,Universal Property,UNPR2,https://atlasbridge.com/,PROD,425,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000702,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,OH,,Bristol West,BRWE,https://www.iaproducers.com/Producers/FMLogIn.aspx,PROD,52,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000744,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,OH,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,PROD,370,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000744,agency_code,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,OH,,Foremost,FOREMOST,https://www.foremoststar.com,PROD,479,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000744,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,OH,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,PROD,348,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000744,agentnumber,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,OH,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000744,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,OH,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,PROD,76,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000744,agencycodeauto_statexml,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,OH,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,PROD,404,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000744,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,OH,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000744,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,OH,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,PROD,370,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,5000753,encompass_contractno,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,OH,,Foremost,FOREMOST,https://www.foremoststar.com,PROD,479,,,,True,True,10000,4,30000,2,30000,RELEASED,,5000753,,
+PERSONAL,RENEGADE,HOME,EZLYNX,OH,,Lemonade,LEMONADE,https://dashboard.lemonade.com/login#email,PROD,603,,,,True,True,10000,4,30000,2,30000,RELEASED,,5000753,,
+PERSONAL,RENEGADE,HOME,EZLYNX,OH,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,PROD,348,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000753,agentnumber,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,OH,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000753,,
+PERSONAL,RENEGADE,HOME,EZLYNX,OH,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000753,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,OH,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,PROD,76,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000753,,
+PERSONAL,RENEGADE,HOME,EZLYNX,OH,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,PROD,404,,,,True,True,10000,4,30000,2,30000,RELEASED,,5000753,,
+PERSONAL,RENEGADE,HOME,EZLYNX,OH,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000753,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,OK,,Liberty Mutual Insurance,LMIC,https://agentportal.libertymutual.com/,PROD,509,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000821,agencycode_liberty,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,OK,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,25,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000821,agentloginid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,OK,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000830,,
+PERSONAL,RENEGADE,HOME,EZLYNX,OK,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000830,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,PA,,Bristol West,BRWE,https://www.iaproducers.com/Producers/FMLogIn.aspx,PROD,52,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000748,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,PA,,Embark,EMBARK,https://www.embarkgeneral.com,PROD,561,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000748,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,PA,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,25,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000748,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,PA,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000748,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,PA,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,PROD,76,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000748,agencycodeauto_statexml,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,PA,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,PROD,404,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000748,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,PA,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000748,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,PA,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,PROD,370,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000701,encompass_contractno,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,PA,,Foremost,FOREMOST,https://www.foremoststar.com,PROD,479,,,,True,True,10000,4,30000,2,30000,RELEASED,,5000701,,
+PERSONAL,RENEGADE,HOME,EZLYNX,PA,,Lemonade,LEMONADE,https://dashboard.lemonade.com/login#email,PROD,603,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000701,,
+PERSONAL,RENEGADE,HOME,EZLYNX,PA,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,PROD,348,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000701,agentnumber,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,PA,,The Philadelphia Contributionship,PHILADELPHIA,https://1752.com/,PROD,363,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000701,philfirst_agentnumber,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,PA,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000701,,
+PERSONAL,RENEGADE,HOME,EZLYNX,PA,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000701,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,PA,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,PROD,76,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000701,,
+PERSONAL,RENEGADE,HOME,EZLYNX,PA,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,PROD,404,,,,True,True,10000,4,30000,2,30000,RELEASED,,5000701,,
+PERSONAL,RENEGADE,HOME,EZLYNX,PA,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000701,agencycode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,PA,,Universal Property,UNPR2,https://atlasbridge.com/,PROD,425,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000701,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,SC,,Assurance America,ASSURANCE,https://auto.assuranceamerica.com/login,PROD,565,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000785,agencycode_assurancexml,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,SC,,Bristol West,BRWE,https://www.iaproducers.com/Producers/FMLogIn.aspx,PROD,52,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000785,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,SC,,Dairyland,DAIRYLAND,https://agent.dairylandagent.com/,PROD,,,,,True,False,10000,4,30000,2,30000,NOT_RELEASED,,5000785,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,SC,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,PROD,370,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000785,agency_code,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,SC,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,PROD,348,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000785,agentnumber,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,SC,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000785,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,SC,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000785,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,SC,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,PROD,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000785,agencycodeauto_statexml,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,SC,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,PROD,404,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000785,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,SC,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000785,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,SC,,Cabrillo Coastal,CABRILLO,https://portal.openly.com,PROD,,,,,True,False,10000,4,30000,2,30000,NOT_RELEASED,,5000793,,
+PERSONAL,RENEGADE,HOME,EZLYNX,SC,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,PROD,370,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000793,encompass_contractno,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,SC,,Heritage,HERITAGE,https://hrtgagents.com/,PROD,523,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000793,,
+PERSONAL,RENEGADE,HOME,EZLYNX,SC,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,PROD,348,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000793,agentnumber,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,SC,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000793,,
+PERSONAL,RENEGADE,HOME,EZLYNX,SC,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000793,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,SC,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,PROD,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000793,,
+PERSONAL,RENEGADE,HOME,EZLYNX,SC,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,PROD,404,,,,True,True,10000,4,30000,2,30000,RELEASED,,5000793,,
+PERSONAL,RENEGADE,HOME,EZLYNX,SC,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000793,agencycode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,SC,,Universal Property,UNPR2,https://atlasbridge.com/,PROD,425,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000793,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TN,,Bristol West,BRWE,https://www.iaproducers.com/Producers/FMLogIn.aspx,PROD,52,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000786,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TN,,Dairyland,DAIRYLAND,https://agent.dairylandagent.com/,PROD,334,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000786,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TN,,Elephant Insurance,ELEPHANT,https://account.elephant.com/,PROD,574,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000786,agentnumber_elephant,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TN,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,PROD,604,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000786,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TN,,Foremost,FOREMOST,https://www.foremoststar.com,PROD,479,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000786,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TN,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,PROD,348,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000786,agentnumber,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TN,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000786,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TN,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000786,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TN,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,PROD,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000786,agencycodeauto_statexml,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,TN,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,PROD,404,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000786,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TN,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000786,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,TN,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,PROD,604,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000794,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TN,,Foremost,FOREMOST,https://www.foremoststar.com,PROD,479,,,,True,True,10000,4,30000,2,30000,RELEASED,,5000794,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TN,,Lemonade,LEMONADE,https://dashboard.lemonade.com/login#email,PROD,603,,,,True,True,10000,4,30000,2,30000,NOT_RELEASED,,5000794,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TN,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,PROD,348,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000794,agentnumber,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,TN,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000794,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TN,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000794,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,TN,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,PROD,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000794,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TN,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,PROD,404,,,,True,True,10000,4,30000,2,30000,RELEASED,,5000794,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TN,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000794,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Amwins,AMWINS,https://www.amwinsauto.com,PROD,518,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000769,agencycode_amwins,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Assurance America,ASSURANCE,https://auto.assuranceamerica.com/login,PROD,565,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000769,agencycode_assurancexml,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Bristol West,BRWE,https://www.iaproducers.com/Producers/FMLogIn.aspx,PROD,52,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000769,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Clearcover,CLEARCOVER,https://agents.clearcover.com/admin/all-users,PROD,532,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000769,agenciesxml,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Cover Financial,COVER,,PROD,570,TEST1122,newdevelopment@ezlynx.com,Ezlynx@123,True,False,10000,4,30000,2,30000,NOT_RELEASED,,5000769,produceraaahomexml,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Dairyland,DAIRYLAND,https://agent.dairylandagent.com/,PROD,334,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000769,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Elephant Insurance,ELEPHANT,https://account.elephant.com/,PROD,574,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000769,agentnumber_elephant,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Embark,EMBARK,https://www.embarkgeneral.com,PROD,561,,,,True,False,10000,4,30000,2,30000,NOT_RELEASED,,5000769,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,PROD,370,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000769,agency_code,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Foremost,FOREMOST,https://www.foremoststar.com,PROD,479,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000769,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Gainsco,GAINSCO,https://portal.gainscoconnect.com/,PROD,480,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000769,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Kemper / Infinity,KEMPER,https://www.kemper.com/agent-portal,PROD,224,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000769,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Market Scout,MARKETSCOUT,,PROD,,,,,True,False,10000,4,30000,2,30000,NOT_RELEASED,,5000769,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Mercury,MERCURY,,PROD,87,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000769,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,25,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000769,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000769,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Sprinters,SPRINTERS,,PROD,,,,,True,False,10000,4,30000,2,30000,NOT_RELEASED,,5000769,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,PROD,76,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000769,agencycodeauto_statexml,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,PROD,404,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000769,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000769,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Cabrillo Coastal,CABRILLO,https://portal.openly.com,PROD,378,,,,True,True,10000,4,30000,2,30000,RELEASED,,5000774,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,PROD,370,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000774,encompass_contractno,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Foremost,FOREMOST,https://www.foremoststar.com,PROD,479,,,,True,True,10000,4,30000,2,30000,RELEASED,,5000774,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Homeowners of America Ins Co.,HOMEOWNERSAMERICA,https://hoaic.com/,PROD,535,,,,False,True,10000,4,30000,2,30000,NOT_RELEASED,,5000774,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Lemonade,LEMONADE,https://dashboard.lemonade.com/login#email,PROD,603,,,,True,True,10000,4,30000,2,30000,RELEASED,,5000774,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Market Scout,MARKETSCOUT,,PROD,,,,,True,False,10000,4,30000,2,30000,NOT_RELEASED,,5000774,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Mercury,MERCURY,,PROD,307,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000774,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000774,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000774,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,PROD,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000774,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,PROD,404,,,,True,True,10000,4,30000,2,30000,RELEASED,,5000774,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Swyfft,SWYFTT,,PROD,,,,,True,False,10000,4,30000,2,30000,NOT_RELEASED,,5000774,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000774,agencycode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Velocity,VELOCITY,https://policy.velocityrisk.com/,PROD,476,,,,True,False,10000,4,30000,2,30000,NOT_RELEASED,,5000774,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Wellington Insurance Group,WELLINGTON,https://www.wellingtoninsgroup.com/,PROD,436,,,,True,True,10000,4,30000,2,30000,RELEASED,,5000774,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Weston Specialty,WESTON,https://weston-ins.com/,PROD,464,,,,False,False,10000,4,30000,2,30000,NOT_RELEASED,,5000774,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,VA,,Assurance America,ASSURANCE,https://auto.assuranceamerica.com/login,PROD,565,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000745,agencycode_assurancexml,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,VA,,Clearcover,CLEARCOVER,https://agents.clearcover.com/admin/all-users,PROD,532,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000745,agenciesxml,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,VA,,Elephant Insurance,ELEPHANT,https://account.elephant.com/,PROD,574,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000745,agentnumber_elephant,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,VA,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000745,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,VA,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,PROD,76,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000745,agencycodeauto_statexml,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,VA,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000745,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,VA,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,PROD,370,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000755,encompass_contractno,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,VA,,Foremost,FOREMOST,https://www.foremoststar.com,PROD,479,,,,False,True,10000,4,30000,2,30000,NOT_RELEASED,,5000755,,
+PERSONAL,RENEGADE,HOME,EZLYNX,VA,,Lemonade,LEMONADE,https://dashboard.lemonade.com/login#email,PROD,603,,,,True,True,10000,4,30000,2,30000,RELEASED,,5000755,,
+PERSONAL,RENEGADE,HOME,EZLYNX,VA,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,PROD,348,,,,True,True,10000,4,30000,2,5000,NOT_RELEASED,,5000755,agentnumber,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,VA,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000755,,
+PERSONAL,RENEGADE,HOME,EZLYNX,VA,,Safeco,SAFECO,https://now.agent.safeco.com/start,PROD,35,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000755,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,VA,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,PROD,76,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000755,,
+PERSONAL,RENEGADE,HOME,EZLYNX,VA,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,True,True,10000,4,30000,2,5000,RELEASED,,5000755,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,WV,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,25,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000824,agentloginid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,WV,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,PROD,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000831,,
+PERSONAL,RENEGADE,HOME,EZLYNX,WV,,Travelers,TRAVELERS,https://www.travelers.com/foragents,PROD,13,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,5000831,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,AL,,Assurance America,ASSURANCE,https://auto.assuranceamerica.com/login,UAT,565,AL10042,EZLynxAL,test,True,True,10000,4,30000,2,5000,RELEASED,,1000860,agencycode_assurancexml,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,AL,,Bristol West,BRWE,https://www.iaproducers.com/Producers/FMLogIn.aspx,UAT,52,199999,rtrqa,rtr2010qa,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000860,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,AL,,Embark,EMBARK,https://www.embarkgeneral.com,UAT,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000860,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,AL,,Foremost,FOREMOST,https://www.foremoststar.com,UAT,479,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000860,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,AL,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,UAT,348,,,,True,True,10000,4,30000,2,5000,RELEASED,,1000860,agentnumber,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,AL,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000860,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,AL,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,True,True,10000,4,30000,2,5000,RELEASED,,1000860,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,AL,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,UAT,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000860,agencycodeauto_statexml,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,AL,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000860,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,AL,,Foremost,FOREMOST,https://www.foremoststar.com,UAT,479,,,,False,True,10000,4,30000,2,30000,NOT_RELEASED,,1000859,,
+PERSONAL,RENEGADE,HOME,EZLYNX,AL,,Heritage,HERITAGE,https://hrtgagents.com/,UAT,523,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000859,,
+PERSONAL,RENEGADE,HOME,EZLYNX,AL,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,UAT,348,,,,True,True,10000,4,30000,2,5000,RELEASED,,1000859,agentnumber,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,AL,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000859,,
+PERSONAL,RENEGADE,HOME,EZLYNX,AL,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,True,True,10000,4,30000,2,5000,RELEASED,,1000859,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,AL,,Safepoint,SAFEPOINT,https://www.safepointdc.com/Policy/default.aspx,UAT,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000859,,
+PERSONAL,RENEGADE,HOME,EZLYNX,AL,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,UAT,76,676767,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000859,,
+PERSONAL,RENEGADE,HOME,EZLYNX,AL,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,UAT,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000859,,
+PERSONAL,RENEGADE,HOME,EZLYNX,AL,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000859,agencycode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,AL,,Universal Property,UNPR2,https://atlasbridge.com/,UAT,425,Not Required,ezlynx,33n7hscPQsyTQPF2,True,True,10000,4,30000,2,5000,RELEASED,,1000859,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,AR,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,25,86588,86588,ezl$123,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000893,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,AR,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000893,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,AR,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,377,86588,86588,ezl$123,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000891,,
+PERSONAL,RENEGADE,HOME,EZLYNX,AR,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000891,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,CT,,Foremost,FOREMOST,https://www.foremoststar.com,UAT,479,,,,True,True,10000,4,30000,2,5000,RELEASED,,1000807,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,CT,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,UAT,76,676767,nate.richardson@stateauto.com,Test!111 ,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000807,agencycodeauto_statexml,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,CT,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,UAT,404,Not Required,OPX107583,opx107583a,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000807,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,CT,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000807,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,CT,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000815,,
+PERSONAL,RENEGADE,HOME,EZLYNX,CT,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,UAT,76,676767,nate.richardson@stateauto.com,Test!111,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000815,,
+PERSONAL,RENEGADE,HOME,EZLYNX,CT,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,UAT,404,Not Required,OPX107583,opx107583a,True,True,10000,4,30000,2,30000,NOT_RELEASED,,1000815,,
+PERSONAL,RENEGADE,HOME,EZLYNX,CT,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000815,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Amwins,AMWINS,https://www.amwinsauto.com,UAT,500,,RTREZTEST,ezBridgeTest,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000842,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Assurance America,ASSURANCE,https://auto.assuranceamerica.com/login,UAT,565,FL8320,EZLYNXFL,test,True,True,10000,4,30000,2,5000,RELEASED,,1000842,agencycode_assurancexml,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Bristol West,BRWE,https://www.iaproducers.com/Producers/FMLogIn.aspx,UAT,52,999999,rtrqa,rtr2010qa,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000842,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Dairyland,DAIRYLAND,https://agent.dairylandagent.com/,UAT,334,1168868,EZL@sentry.com,testing1rsa,True,True,10000,4,30000,2,5000,RELEASED,,1000842,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Embark,EMBARK,https://www.embarkgeneral.com,UAT,561,,,,False,False,10000,4,30000,2,5000,NOT_RELEASED,,1000842,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Gainsco,GAINSCO,https://portal.gainscoconnect.com/,UAT,480,99913,EZLYNXTEST,ezlynxtest,True,True,10000,4,30000,2,5000,RELEASED,,1000842,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Kemper / Infinity,KEMPER,https://www.kemper.com/agent-portal,UAT,224,Check Appointment,5003,752283,False,True,10000,4,30000,2,5000,NOT_RELEASED,Kemper and Infinity are same,1000842,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Market Scout,MARKETSCOUT,,UAT,,,,,False,False,10000,4,30000,2,5000,NOT_RELEASED,,1000842,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Mendota,MENDOTA,https://agent.advantageauto.com/diamondweb/(S(fvkxlpa0tko0e0l5kvlk3f4u))/agency,UAT,5,,WebCetera,1WebCetera,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000842,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Mercury,MERCURY,,UAT,87,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000842,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,National General,NATIONALGENERAL,https://www.natgenagency.com/,UAT,201,Not Required,0890003,1234GMAC,True,True,10000,4,30000,2,5000,RELEASED,,1000842,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Omega,OMEGA,,UAT,,,,,False,False,10000,4,30000,2,5000,NOT_RELEASED,,1000842,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,25,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000842,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000842,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,FL,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000842,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,American Integrity Ins Co,AMERICANINTEGRITY,https://ai.iscs.com/innovation,UAT,379,,ag5959a2,password,True,False,10000,4,30000,2,30000,NOT_RELEASED,,1000837,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Avatar,AVATAR,https://agent.avatarins.com/avatarquote/,UAT,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000837,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Cabrillo Coastal,CABRILLO,https://portal.openly.com,UAT,378,Not Required,cab777777,Coastal1!,True,True,10000,4,30000,2,30000,RELEASED,,1000837,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,FedNat/Monarch,FEDNAT,https://agents.fednat.com/,UAT,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000837,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Florida Peninsula,FLPENINSULA,https://portal.floridapeninsula.com/Agent,UAT,445,Not Required,ezlynx_xml,P@ssword101,True,True,10000,4,30000,2,30000,RELEASED,,1000837,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Geovera,GEOVERA,,UAT,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000837,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,T J Jerger MGA LLC,JERGER,,UAT,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000837,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Market Scout,MARKETSCOUT,,UAT,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000837,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,National General,NATIONALGENERAL,https://www.natgenagency.com/,UAT,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000837,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Olympus,OLYMPUS,https://olympusinsurance.com/agent-login-assumed/,UAT,203,98765,ezlynx,#Olympus1,True,True,10000,4,30000,2,60000,RELEASED,,1000837,agencycode_olympus,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Omega,OMEGA,,UAT,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000837,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000837,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,All Risks/ RT Specialty,RYANTURNER,,UAT,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000837,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,3103,3103,password1,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000837,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Safepoint,SAFEPOINT,https://www.safepointdc.com/Policy/default.aspx,UAT,572,Not Required,agentname1817,Pass@123,True,True,10000,4,30000,2,120000,RELEASED,,1000837,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Security First/ FIS,SECURITYFIRST,https://portal.openly.com,UAT,489,Y0009598,123abcde,Sfidev28!,True,True,10000,4,30000,2,30000,RELEASED,,1000837,securityfirst_agency,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,St James,STJAMES,,UAT,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000837,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Slide Insurance (St Johns),STJOHNS,,UAT,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000837,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,StrickLand General Agency,STRICKLAND,,UAT,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000837,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Swyfft,SWYFTT,,UAT,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000837,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Tapco,TAPCO,,UAT,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000837,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Typtap,TYPTAP,,UAT,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000837,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Universal North America,UNIVERSALNORTHAMERICA,https://www.uihna.com/en-US/,UAT,102,Not Required,UIC89999,Una0121!,True,True,10000,4,30000,2,30000,RELEASED,,1000837,,
+PERSONAL,RENEGADE,HOME,EZLYNX,FL,,Universal Property,UNPR2,https://atlasbridge.com/,UAT,425,Not Required,ezlynx,33n7hscPQsyTQPF2,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000837,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Assurance America,ASSURANCE,https://auto.assuranceamerica.com/login,UAT,565,GA10024,EZLYNXGA,test,True,True,10000,4,30000,2,5000,RELEASED,,1000843,agencycode_assurancexml,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Bristol West,BRWE,https://www.iaproducers.com/Producers/FMLogIn.aspx,UAT,52,1099999,rtrqa,rtr2010qa,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000843,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Clearcover,CLEARCOVER,https://agents.clearcover.com/admin/all-users,UAT,532,2883fb21-c91c-419a-ba79-f2642b6b0b13,ezlynx_agent_1@example.com,Testing1!,True,True,10000,4,30000,2,5000,RELEASED,,1000843,agenciesxml,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Dairyland,DAIRYLAND,https://agent.dairylandagent.com/,UAT,334,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000843,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Elephant Insurance,ELEPHANT,https://account.elephant.com/,UAT,574,HI-00001,KEIN21-007,Not Required,False,False,10000,4,30000,2,5000,NOT_RELEASED,,1000843,agentnumber_elephant,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Embark,EMBARK,https://www.embarkgeneral.com,UAT,561,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000843,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,UAT,370,5875290000,A00276,Ezlynx1234,True,True,10000,4,30000,2,5000,RELEASED,,1000843,agency_code,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Foremost,FOREMOST,https://www.foremoststar.com,UAT,479,Not Required,1HH8101,metlife1,True,True,10000,4,30000,2,5000,RELEASED,,1000843,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Gainsco,GAINSCO,https://portal.gainscoconnect.com/,UAT,480,99913,EZLYNXTEST,ezlynxtest,True,True,10000,4,30000,2,5000,RELEASED,,1000843,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Market Scout,MARKETSCOUT,,UAT,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000843,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Mercury,MERCURY,,UAT,87,105328,ezlynx,ezlynx250,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000843,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,UAT,348,Cannot Be Shared,,,True,True,10000,4,30000,2,5000,RELEASED,,1000843,agentnumber,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,25,86588,86588,Ezl791,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000843,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000843,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,GA,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000843,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,GA,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,UAT,370,5875290000,A00276,Ezlynx2021,True,True,10000,4,30000,2,5000,RELEASED,,1000834,encompass_contractno,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,GA,,Foremost,FOREMOST,https://www.foremoststar.com,UAT,479,Not Required,1HH8101,metlife1,True,True,10000,4,30000,2,30000,RELEASED,,1000834,,
+PERSONAL,RENEGADE,HOME,EZLYNX,GA,,Market Scout,MARKETSCOUT,,UAT,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000834,,
+PERSONAL,RENEGADE,HOME,EZLYNX,GA,,Mercury,MERCURY,,UAT,307,,ezlynx,justpass,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000834,,
+PERSONAL,RENEGADE,HOME,EZLYNX,GA,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,UAT,348,Not Shared,,,True,True,10000,4,30000,2,5000,RELEASED,,1000834,agentnumber,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,GA,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000834,,
+PERSONAL,RENEGADE,HOME,EZLYNX,GA,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000834,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,GA,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,UAT,,676767,nate.richardson@stateauto.com,Test!111,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000834,,
+PERSONAL,RENEGADE,HOME,EZLYNX,GA,,StrickLand General Agency,STRICKLAND,,UAT,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000834,,
+PERSONAL,RENEGADE,HOME,EZLYNX,GA,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000834,agencycode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,GA,,Universal Property,UNPR2,https://atlasbridge.com/,UAT,425,Not Required,ezlynx,33n7hscPQsyTQPF2,True,True,10000,4,30000,2,5000,RELEASED,,1000834,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,IN,,Elephant Insurance,ELEPHANT,https://account.elephant.com/,UAT,574,HI-00001,KEIN21-007,Not Required,True,True,10000,4,30000,2,5000,RELEASED,,1000896,agentnumber_elephant,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,IN,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,25,86588,86588,ezl$123,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000896,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,IN,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000896,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,IN,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,377,86588,86588,ezl$123,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000890,,
+PERSONAL,RENEGADE,HOME,EZLYNX,IN,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000890,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,MD,,Clearcover,CLEARCOVER,https://agents.clearcover.com/admin/all-users,UAT,532,2883fb21-c91c-419a-ba79-f2642b6b0b13,ezlynx_agent_1@example.com,Testing1!,True,True,10000,4,30000,2,5000,RELEASED,,1000864,agenciesxml,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,MD,,Elephant Insurance,ELEPHANT,https://account.elephant.com/,UAT,574,HI-00001,KEIN21-007,Not Required,True,True,10000,4,30000,2,5000,RELEASED,,1000864,agentnumber_elephant,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,MD,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,UAT,370,5875290000,A00276,Ezlynx2021,True,True,10000,4,30000,2,5000,RELEASED,,1000864,agency_code,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,MD,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000864,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,MD,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000864,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,MD,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,UAT,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000864,agencycodeauto_statexml,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,MD,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000864,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,MD,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,UAT,370,5875290000,A00276,Ezlynx2021,True,True,10000,4,30000,2,5000,RELEASED,,1000839,encompass_contractno,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,MD,,Lemonade,LEMONADE,https://dashboard.lemonade.com/login#email,UAT,603,,newdevelopment@ezlynx.com,EZL02021,True,True,10000,4,30000,2,30000,RELEASED,,1000839,,
+PERSONAL,RENEGADE,HOME,EZLYNX,MD,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,377,86588,86588,ezl$123,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000839,,
+PERSONAL,RENEGADE,HOME,EZLYNX,MD,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000839,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,MD,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,UAT,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000839,,
+PERSONAL,RENEGADE,HOME,EZLYNX,MD,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000839,agencycode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,MD,,Universal Property,UNPR2,https://atlasbridge.com/,UAT,425,Not Required,ezlynx,33n7hscPQsyTQPF2,True,True,10000,4,30000,2,5000,RELEASED,,1000839,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,MO,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,25,86588,86588,ezl$123,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000898,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,MO,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000898,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,MO,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,377,86588,86588,ezl$123,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000892,,
+PERSONAL,RENEGADE,HOME,EZLYNX,MO,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000892,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,MS,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,25,86588,86588,ezl$123,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000895,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,MS,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000895,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,MS,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000895,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,MS,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,377,86588,86588,ezl$123,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000900,,
+PERSONAL,RENEGADE,HOME,EZLYNX,MS,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000900,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,MS,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000900,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,NC,,Dairyland,DAIRYLAND,https://agent.dairylandagent.com/,UAT,334,1168868,EZL@sentry.com,testing1rsa,True,True,10000,4,30000,2,5000,RELEASED,,1000863,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,NC,,Kemper / Infinity,KEMPER,https://www.kemper.com/agent-portal,UAT,45,5309742,B2006653,Kemper22!,True,True,10000,4,30000,2,5000,RELEASED,,1000863,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,NC,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,UAT,348,,,,True,True,10000,4,30000,2,5000,RELEASED,,1000863,agentnumber,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,NC,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000863,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,NC,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,True,True,10000,4,30000,2,5000,RELEASED,,1000863,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,NC,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,UAT,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000863,agencycodeauto_statexml,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,NC,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000863,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,NC,,Heritage,HERITAGE,https://hrtgagents.com/,UAT,523,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000870,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NC,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,UAT,348,,,,True,True,10000,4,30000,2,5000,RELEASED,,1000870,agentnumber,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,NC,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000870,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NC,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,True,True,10000,4,30000,2,5000,RELEASED,,1000870,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,NC,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,UAT,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000870,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NC,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,UAT,,,,,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000870,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NC,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000870,agencycode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,NC,,Universal Property,UNPR2,https://atlasbridge.com/,UAT,425,Not Required,ezlynx,33n7hscPQsyTQPF2,True,True,10000,4,30000,2,5000,RELEASED,,1000870,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,NJ,,Bristol West,BRWE,https://www.iaproducers.com/Producers/FMLogIn.aspx,UAT,52,2999999,rtrqa,rtr2010qa,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000795,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,NJ,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,UAT,370,5875290000,A00276,Ezlynx2021,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000795,agency_code,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,NJ,,Foremost,FOREMOST,https://www.foremoststar.com,UAT,479,Not Required,1HH0011,metlife1,True,True,10000,4,30000,2,5000,RELEASED,,1000795,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,NJ,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,25,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000795,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,NJ,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,UAT,76,676767,nate.richardson@stateauto.com,Test!111,False,False,10000,4,30000,2,5000,NOT_RELEASED,,1000795,agencycodeauto_statexml,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,NJ,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000795,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,NJ,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,UAT,370,5875290000,A00276,Ezlynx2021,True,True,10000,4,30000,2,5000,RELEASED,,1000796,encompass_contractno,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,NJ,,Foremost,FOREMOST,https://www.foremoststar.com,UAT,479,Not Required,1HH0011,metlife1,True,True,10000,4,30000,2,30000,RELEASED,,1000796,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NJ,,Lemonade,LEMONADE,https://dashboard.lemonade.com/login#email,UAT,603,,newdevelopment@ezlynx.com,EZL02021,True,True,10000,4,30000,2,5000,RELEASED,,1000796,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NJ,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000796,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NJ,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000796,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,NJ,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,UAT,76,676767,nate.richardson@stateauto.com,Test!111,False,False,10000,4,30000,2,5000,NOT_RELEASED,,1000796,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NJ,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,UAT,404,Not Required,opx107583,opx107583a,True,True,10000,4,30000,2,30000,RELEASED,,1000796,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NJ,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000796,agencycode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,NJ,,Universal Property,UNPR2,https://atlasbridge.com/,UAT,425,Not Required,ezlynx,33n7hscPQsyTQPF2,True,True,10000,4,30000,2,5000,RELEASED,,1000796,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,NY,,Bristol West,BRWE,https://www.iaproducers.com/Producers/FMLogIn.aspx,UAT,52,3199999,rtrqa,rtr2010qa,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000799,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,NY,,Foremost,FOREMOST,https://www.foremoststar.com,UAT,7,Not Required,1HH0011,metlife1,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000799,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,NY,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,25,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000799,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,NY,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000799,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,NY,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000799,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,NY,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,UAT,370,5875290000,A00276,Ezlynx2021,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000798,encompass_contractno,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,NY,,Foremost,FOREMOST,https://www.foremoststar.com,UAT,7,Not Required,1HH0011,metlife1,False,False,10000,4,30000,2,30000,NOT_RELEASED,,1000798,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NY,,Lemonade,LEMONADE,https://dashboard.lemonade.com/login#email,UAT,568,,newdevelopment@ezlynx.com,EZL02021,True,True,10000,4,30000,2,5000,RELEASED,,1000798,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NY,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000798,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NY,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000798,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,NY,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,UAT,76,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000798,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NY,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,UAT,404,,,,False,True,10000,4,30000,2,30000,NOT_RELEASED,,1000798,,
+PERSONAL,RENEGADE,HOME,EZLYNX,NY,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000798,agencycode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,NY,,Universal Property,UNPR2,https://atlasbridge.com/,UAT,425,Not Required,ezlynx,33n7hscPQsyTQPF2,True,True,10000,4,30000,2,5000,RELEASED,,1000798,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,OH,,Bristol West,BRWE,https://www.iaproducers.com/Producers/FMLogIn.aspx,UAT,52,3499999,rtrqa,rtr2010qa,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000806,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,OH,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,UAT,370,5875290000,A00276,Ezlynx21,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000806,agency_code,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,OH,,Foremost,FOREMOST,https://www.foremoststar.com,UAT,479,Not Required,1HH8101,metlife1,True,True,10000,4,30000,2,5000,RELEASED,,1000806,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,OH,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,UAT,348,Cannot Be Shared,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000806,agentnumber,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,OH,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000806,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,OH,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,UAT,76,676767,nate.richardson@stateauto.com,Test!111,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000806,agencycodeauto_statexml,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,OH,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,UAT,404,Not Required,OPX107583,opx107583a,True,True,10000,4,30000,2,5000,RELEASED,,1000806,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,OH,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000806,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,OH,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,UAT,370,5875290000,A00276,Ezlynx2021,True,False,10000,4,30000,2,5000,NOT_RELEASED,,1000814,encompass_contractno,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,OH,,Foremost,FOREMOST,https://www.foremoststar.com,UAT,479,Not Required,1HH8101,metlife1,True,True,10000,4,30000,2,30000,RELEASED,,1000814,,
+PERSONAL,RENEGADE,HOME,EZLYNX,OH,,Lemonade,LEMONADE,https://dashboard.lemonade.com/login#email,UAT,603,,newdevelopment@ezlynx.com,EZL02021,True,True,10000,4,30000,2,30000,RELEASED,,1000814,,
+PERSONAL,RENEGADE,HOME,EZLYNX,OH,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,UAT,348,Not Shared,,,True,True,10000,4,30000,2,5000,RELEASED,,1000814,agentnumber,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,OH,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000814,,
+PERSONAL,RENEGADE,HOME,EZLYNX,OH,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,True,True,10000,4,30000,2,5000,RELEASED,,1000814,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,OH,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,UAT,76,676767,nate.richardson@stateauto.com,Test!111,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000814,,
+PERSONAL,RENEGADE,HOME,EZLYNX,OH,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,UAT,404,Not Required,OPX107583,opx107583a,True,True,10000,4,30000,2,30000,RELEASED,,1000814,,
+PERSONAL,RENEGADE,HOME,EZLYNX,OH,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000814,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,OK,,Liberty Mutual Insurance,LMIC,https://agentportal.libertymutual.com/,UAT,509,n9973619,EZLYNX01,26116,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000894,agencycode_liberty,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,OK,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,25,86588,86588,ezl$123,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000894,agentloginid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,OK,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,377,,EZLynx,EZLynx1,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000901,,
+PERSONAL,RENEGADE,HOME,EZLYNX,OK,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000901,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,PA,,Bristol West,BRWE,https://www.iaproducers.com/Producers/FMLogIn.aspx,UAT,52,4299999,rtrqa,rtr2010qa,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000801,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,PA,,Embark,EMBARK,https://www.embarkgeneral.com,UAT,561,,PA999996,pa999996,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000801,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,PA,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,25,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000801,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,PA,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,True,True,10000,4,30000,2,5000,RELEASED,,1000801,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,PA,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,UAT,76,676767,nate.richardson@stateauto.com,Test!111,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000801,agencycodeauto_statexml,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,PA,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,UAT,404,Not Required,OPX107583,opx107583a,True,True,10000,4,30000,2,5000,RELEASED,,1000801,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,PA,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000801,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,PA,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,UAT,370,5875290000,A00276,Ezlynx2021,True,True,10000,4,30000,2,5000,RELEASED,,1000800,encompass_contractno,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,PA,,Foremost,FOREMOST,https://www.foremoststar.com,UAT,479,920001999,INX02,Lynx1022,True,True,10000,4,30000,2,30000,RELEASED,,1000800,,
+PERSONAL,RENEGADE,HOME,EZLYNX,PA,,Lemonade,LEMONADE,https://dashboard.lemonade.com/login#email,UAT,603,,newdevelopment@ezlynx.com,EZL02021,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000800,,
+PERSONAL,RENEGADE,HOME,EZLYNX,PA,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,UAT,348,Not Shared,,,True,True,10000,4,30000,2,5000,RELEASED,,1000800,agentnumber,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,PA,,The Philadelphia Contributionship,PHILADELPHIA,https://1752.com/,UAT,363,12345-00,franklintest,9999,True,True,10000,4,30000,2,5000,RELEASED,,1000800,philfirst_agentnumber,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,PA,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000800,,
+PERSONAL,RENEGADE,HOME,EZLYNX,PA,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,True,True,10000,4,30000,2,5000,RELEASED,,1000800,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,PA,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,UAT,76,676767,nate.richardson@stateauto.com,Test!111,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000800,,
+PERSONAL,RENEGADE,HOME,EZLYNX,PA,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,UAT,404,Not Required,OPX107583,opx107583a,True,True,10000,4,30000,2,30000,RELEASED,,1000800,,
+PERSONAL,RENEGADE,HOME,EZLYNX,PA,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000800,agencycode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,PA,,Universal Property,UNPR2,https://atlasbridge.com/,UAT,425,Not Required,ezlynx,33n7hscPQsyTQPF2,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000800,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,SC,,Assurance America,ASSURANCE,https://auto.assuranceamerica.com/login,UAT,565,sc10041,EZLYNXSC,test,True,True,10000,4,30000,2,5000,RELEASED,,1000861,agencycode_assurancexml,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,SC,,Bristol West,BRWE,https://www.iaproducers.com/Producers/FMLogIn.aspx,UAT,52,3999999,rtrqa,rtr2010qa,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000861,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,SC,,Dairyland,DAIRYLAND,https://agent.dairylandagent.com/,UAT,,,,,True,False,10000,4,30000,2,30000,NOT_RELEASED,,1000861,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,SC,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,UAT,370,5875290000,A00276,Ezlynx2021,True,True,10000,4,30000,2,5000,RELEASED,,1000861,agency_code,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,SC,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,UAT,348,,,,True,True,10000,4,30000,2,5000,RELEASED,,1000861,agentnumber,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,SC,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000861,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,SC,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000861,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,SC,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,UAT,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000861,agencycodeauto_statexml,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,SC,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,UAT,404,Not Required,OPX107583,opx107583a,True,True,10000,4,30000,2,5000,RELEASED,,1000861,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,SC,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000861,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,SC,,Cabrillo Coastal,CABRILLO,https://portal.openly.com,UAT,,,,,True,False,10000,4,30000,2,30000,NOT_RELEASED,,1000871,,
+PERSONAL,RENEGADE,HOME,EZLYNX,SC,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,UAT,370,5875290000,A00276,Ezlynx21,True,True,10000,4,30000,2,5000,RELEASED,,1000871,encompass_contractno,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,SC,,Heritage,HERITAGE,https://hrtgagents.com/,UAT,523,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000871,,
+PERSONAL,RENEGADE,HOME,EZLYNX,SC,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,UAT,348,,,,True,True,10000,4,30000,2,5000,RELEASED,,1000871,agentnumber,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,SC,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000871,,
+PERSONAL,RENEGADE,HOME,EZLYNX,SC,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000871,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,SC,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,UAT,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000871,,
+PERSONAL,RENEGADE,HOME,EZLYNX,SC,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,UAT,404,Not Required,OPX107583,opx107583a,True,True,10000,4,30000,2,30000,RELEASED,,1000871,,
+PERSONAL,RENEGADE,HOME,EZLYNX,SC,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000871,agencycode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,SC,,Universal Property,UNPR2,https://atlasbridge.com/,UAT,425,Not Required,ezlynx,33n7hscPQsyTQPF2,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000871,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TN,,Bristol West,BRWE,https://www.iaproducers.com/Producers/FMLogIn.aspx,UAT,52,4199999,rtrqa,rtr2010qa,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000862,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TN,,Dairyland,DAIRYLAND,https://agent.dairylandagent.com/,UAT,334,1168868,EZL@sentry.com,testing1rsa,True,True,10000,4,30000,2,5000,RELEASED,,1000862,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TN,,Elephant Insurance,ELEPHANT,https://account.elephant.com/,UAT,574,HI-00001,KEIN21-007,Not Required,True,True,10000,4,30000,2,30000,RELEASED,,1000862,agentnumber_elephant,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TN,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,UAT,604,,A00276,Ezlynx2021,True,True,10000,4,30000,2,5000,RELEASED,,1000862,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TN,,Foremost,FOREMOST,https://www.foremoststar.com,UAT,479,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000862,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TN,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,UAT,348,,,,True,True,10000,4,30000,2,5000,RELEASED,,1000862,agentnumber,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TN,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000862,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TN,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,True,True,10000,4,30000,2,5000,RELEASED,,1000862,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TN,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,UAT,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000862,agencycodeauto_statexml,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,TN,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,UAT,404,Not Required,OPX107583,opx107583a,True,True,10000,4,30000,2,5000,RELEASED,,1000862,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TN,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000862,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,TN,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,UAT,604,,A00276,Ezlynx2021,True,True,10000,4,30000,2,5000,RELEASED,,1000872,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TN,,Foremost,FOREMOST,https://www.foremoststar.com,UAT,479,920001999,INX02,Lynx1022,True,True,10000,4,30000,2,30000,RELEASED,,1000872,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TN,,Lemonade,LEMONADE,https://dashboard.lemonade.com/login#email,UAT,603,,newdevelopment@ezlynx.com,EZL02021,True,True,10000,4,30000,2,30000,RELEASED,,1000872,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TN,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,UAT,348,,,,True,True,10000,4,30000,2,5000,RELEASED,,1000872,agentnumber,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,TN,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000872,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TN,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,True,True,10000,4,30000,2,5000,RELEASED,,1000872,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,TN,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,UAT,,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000872,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TN,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,UAT,404,Not Required,OPX107583,opx107583a,True,True,10000,4,30000,2,30000,RELEASED,,1000872,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TN,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000872,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Amwins,AMWINS,https://www.amwinsauto.com,UAT,518,999901,RTREZTEST,ezBridgeTest,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000844,agencycode_amwins,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Assurance America,ASSURANCE,https://auto.assuranceamerica.com/login,UAT,565,tx0000,testtx,test,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000844,agencycode_assurancexml,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Bristol West,BRWE,https://www.iaproducers.com/Producers/FMLogIn.aspx,UAT,52,4299999,rtrqa,rtr2010qa,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000844,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Clearcover,CLEARCOVER,https://agents.clearcover.com/admin/all-users,UAT,532,2883fb21-c91c-419a-ba79-f2642b6b0b13,ezlynx_agent_1@example.com,Testing1!,True,True,10000,4,30000,2,5000,RELEASED,,1000844,agenciesxml,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Cover Financial,COVER,,UAT,570,TEST1122,newdevelopment@ezlynx.com,Ezlynx@123,True,False,10000,4,30000,2,30000,NOT_RELEASED,,1000844,produceraaahomexml,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Dairyland,DAIRYLAND,https://agent.dairylandagent.com/,UAT,334,1168868,EZL@sentry.com,testing1rsa,True,True,10000,4,30000,2,5000,RELEASED,,1000844,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Elephant Insurance,ELEPHANT,https://account.elephant.com/,UAT,574,HI-00001,KEIN21-007,Not Required,True,True,10000,4,30000,2,5000,RELEASED,,1000844,agentnumber_elephant,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Embark,EMBARK,https://www.embarkgeneral.com,UAT,561,,,,True,False,10000,4,30000,2,30000,NOT_RELEASED,,1000844,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,UAT,370,5875290000,A00276,Ezlynx2021,True,True,10000,4,30000,2,5000,RELEASED,,1000844,agency_code,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Foremost,FOREMOST,https://www.foremoststar.com,UAT,479,Not Required,1HH8101,metlife1,True,True,10000,4,30000,2,5000,RELEASED,,1000844,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Gainsco,GAINSCO,https://portal.gainscoconnect.com/,UAT,480,99913,EZLYNXTEST,ezlynxtest,True,True,10000,4,30000,2,5000,RELEASED,,1000844,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Kemper / Infinity,KEMPER,https://www.kemper.com/agent-portal,UAT,224,Check Appointment,5003,752283,True,True,10000,4,30000,2,5000,RELEASED,,1000844,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Market Scout,MARKETSCOUT,,UAT,,,,,True,False,10000,4,30000,2,30000,NOT_RELEASED,,1000844,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Mercury,MERCURY,,UAT,87,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000844,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,25,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000844,agentloginid,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000844,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Sprinters,SPRINTERS,,UAT,,,,,True,False,10000,4,30000,2,30000,NOT_RELEASED,,1000844,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,UAT,76,676767,nate.richardson@stateauto.com,Test!111,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000844,agencycodeauto_statexml,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,UAT,404,Not Required,OPX107583,opx107583a,True,True,10000,4,30000,2,5000,RELEASED,,1000844,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,TX,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000844,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Cabrillo Coastal,CABRILLO,https://portal.openly.com,UAT,378,Not Required,777777,TangoTango1,True,True,10000,4,30000,2,30000,RELEASED,,1000835,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,UAT,370,5875290000,A00276,Ezlynx2021,True,True,10000,4,30000,2,5000,RELEASED,,1000835,encompass_contractno,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Foremost,FOREMOST,https://www.foremoststar.com,UAT,479,920001999,INX02,Lynx1022,True,True,10000,4,30000,2,30000,RELEASED,,1000835,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Homeowners of America Ins Co.,HOMEOWNERSAMERICA,https://hoaic.com/,UAT,535,Not Required,tbarb,tbarb,False,True,10000,4,30000,2,30000,NOT_RELEASED,,1000835,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Lemonade,LEMONADE,https://dashboard.lemonade.com/login#email,UAT,603,,newdevelopment@ezlynx.com,EZL02021,True,True,10000,4,30000,2,30000,RELEASED,,1000835,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Market Scout,MARKETSCOUT,,UAT,,,,,True,False,10000,4,30000,2,30000,NOT_RELEASED,,1000835,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Mercury,MERCURY,,UAT,307,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000835,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000835,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000835,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,UAT,,676767,nate.richardson@stateauto.com,Test!111,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000835,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Stillwater,STILLWATER,https://stillwaterinsurance.com/SalesPortal/dashboard,UAT,404,Not Required,OPX107583,opx107583a,True,True,10000,4,30000,2,30000,RELEASED,,1000835,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Swyfft,SWYFTT,,UAT,,,,,True,False,10000,4,30000,2,30000,NOT_RELEASED,,1000835,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,NOT_RELEASED,,1000835,agencycode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Velocity,VELOCITY,https://policy.velocityrisk.com/,UAT,476,Not Required,ezlusr,VR2029,True,False,10000,4,30000,2,30000,NOT_RELEASED,,1000835,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Wellington Insurance Group,WELLINGTON,https://www.wellingtoninsgroup.com/,UAT,436,Not Required,MBAEZIND,MBAEZIND,True,True,10000,4,30000,2,30000,RELEASED,Agency Code Error,1000835,,
+PERSONAL,RENEGADE,HOME,EZLYNX,TX,,Weston Specialty,WESTON,https://weston-ins.com/,UAT,464,Not Required,dbyrd,9999,False,False,10000,4,30000,2,30000,NOT_RELEASED,Agency Code Error,1000835,,
+PERSONAL,RENEGADE,AUTO,EZLYNX,VA,,Assurance America,ASSURANCE,https://auto.assuranceamerica.com/login,UAT,565,VA10045,EZLYNXVA,test,True,True,10000,4,30000,2,5000,RELEASED,,1000804,agencycode_assurancexml,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,VA,,Clearcover,CLEARCOVER,https://agents.clearcover.com/admin/all-users,UAT,532,2883fb21-c91c-419a-ba79-f2642b6b0b13,ezlynx_agent_1@example.com,Testing1!,True,True,10000,4,30000,2,5000,RELEASED,,1000804,agenciesxml,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,VA,,Elephant Insurance,ELEPHANT,https://account.elephant.com/,UAT,574,HI-00001,KEIN21-007,Not Required,True,True,10000,4,30000,2,5000,RELEASED,,1000804,agentnumber_elephant,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,VA,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,True,True,10000,4,30000,2,5000,RELEASED,,1000804,custpermid1,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,VA,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,UAT,76,676767,nate.richardson@stateauto.com,Test!111,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000804,agencycodeauto_statexml,NUMERIC
+PERSONAL,RENEGADE,AUTO,EZLYNX,VA,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000804,cboAgentCode,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,VA,,Encompass,ENCOMPASS,https://dashboard.encompassinsurance.com/foragents,UAT,370,5875290000,A00276,Ezlynx2021,True,True,10000,4,30000,2,5000,RELEASED,,1000816,encompass_contractno,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,VA,,Foremost,FOREMOST,https://www.foremoststar.com,UAT,479,,,,False,True,10000,4,30000,2,30000,NOT_RELEASED,,1000816,,
+PERSONAL,RENEGADE,HOME,EZLYNX,VA,,Lemonade,LEMONADE,https://dashboard.lemonade.com/login#email,UAT,603,,newdevelopment@ezlynx.com,EZL02021,True,True,10000,4,30000,2,30000,RELEASED,,1000816,,
+PERSONAL,RENEGADE,HOME,EZLYNX,VA,,Nationwide,NATIONWIDE,https://agentcenter.nationwide.com,UAT,348,Not Shared,,,True,True,10000,4,30000,2,5000,RELEASED,,1000816,agentnumber,NUMERIC
+PERSONAL,RENEGADE,HOME,EZLYNX,VA,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,377,,,,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000816,,
+PERSONAL,RENEGADE,HOME,EZLYNX,VA,,Safeco,SAFECO,https://now.agent.safeco.com/start,UAT,35,003103,003103,password1,True,True,10000,4,30000,2,5000,RELEASED,,1000816,agentid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,VA,,State Auto,STATEAUTO,https://saconnect.stateauto.com/,UAT,76,676767,nate.richardson@stateauto.com,Test!111,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000816,,
+PERSONAL,RENEGADE,HOME,EZLYNX,VA,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,True,True,10000,4,30000,2,5000,RELEASED,,1000816,agencycode,STRING
+PERSONAL,RENEGADE,AUTO,EZLYNX,WV,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,25,86588,86588,ezl$123,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000897,agentloginid,STRING
+PERSONAL,RENEGADE,HOME,EZLYNX,WV,,Progressive,PROGRESSIVE,http://www.foragentsonly.com/,UAT,377,86588,86588,ezl$123,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000902,,
+PERSONAL,RENEGADE,HOME,EZLYNX,WV,,Travelers,TRAVELERS,https://www.travelers.com/foragents,UAT,13,0A0165,ezlynx,2011Ezlynx,False,True,10000,4,30000,2,5000,NOT_RELEASED,,1000902,agencycode,STRING
