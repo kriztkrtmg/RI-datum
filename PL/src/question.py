@@ -324,7 +324,7 @@ class QuestionSchemaGenerator(object):
             columns (list): A list of column names in the data frame.
             question_document (dict): A dictionary representing a question document to be updated.
         """
-        stateDefaults = self.create_agency_standard(
+        state_defaults = self.create_agency_standard(
             df_agstandard,
             row["question-elementName"],
             row['question-products']
@@ -345,8 +345,8 @@ class QuestionSchemaGenerator(object):
                     question_document['defaults'] = {'defaultValue': field_value}
                 elif updated_field != 'defaultValue':
                     question_document[updated_field] = field_value
-                if stateDefaults is not None:
-                    question_document['defaults'] = {'stateDefaults' : stateDefaults}
+                if state_defaults is not None:
+                    question_document['defaults'] = {'stateDefaults' : state_defaults}
     
     def additional_question_nature_processing(self, row, question_document):
         """Do processing in question with Additonal questionNature
