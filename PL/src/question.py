@@ -293,7 +293,29 @@ class QuestionSchemaGenerator(object):
         else:
             logger.info('Question Defaults Created')
 
-    def default_and_parent_question_processing(self, row, columns, question_document):
+    def create_agency_standard(self, agency_standard_df, element_name, product):
+        """Create agency standard block if exist
+
+        Args:
+            agency_standard_df (pd.Dataframe): agency standard sheet
+            element_name (string): elementName
+            product (string): procuct (HOME/AUTO)
+
+        Returns:
+            list: list of objects for agency standard
+        """
+        agency_standard_df = agency_standard_df[
+            (agency_standard_df["elementName"] == element_name) &
+            (agency_standard_df["products"] == product)
+        ]
+        if agency_standard_df.empty:
+            return None
+        agency_standard_df["value"] = [str(d) for d in agency_standard_df["value"]]
+        agency_standard_df["states"] = [d.split(',') for d in agency_standard_df["states"]]
+        agency_standard_df = agency_standard_df[["value","states"]]
+        return agency_standard_df.to_dict(orient="records")
+
+    def default_and_parent_question_processing(self, row, columns, question_document, df_agstandard):
         """Process the default and parent question fields in a row of a data frame and update a question document.
 
         Args:
@@ -302,6 +324,11 @@ class QuestionSchemaGenerator(object):
             columns (list): A list of column names in the data frame.
             question_document (dict): A dictionary representing a question document to be updated.
         """
+        stateDefaults = self.create_agency_standard(
+            df_agstandard,
+            row["question-elementName"],
+            row['question-products']
+            )
         question_cols = [k for k in columns if k.startswith('question-') and k != 'question-carriers']
         for field in question_cols:
             if pd.notna(row[field]):
@@ -318,6 +345,8 @@ class QuestionSchemaGenerator(object):
                     question_document['defaults'] = {'defaultValue': field_value}
                 elif updated_field != 'defaultValue':
                     question_document[updated_field] = field_value
+                if stateDefaults is not None:
+                    question_document['defaults'] = {'stateDefaults' : stateDefaults}
     
     def additional_question_nature_processing(self, row, question_document):
         """Do processing in question with Additonal questionNature
@@ -427,16 +456,19 @@ class QuestionSchemaGenerator(object):
                 question_document.pop(field, None)
 
 
-    def create_question_configuration(self, filename):
+    def create_question_configuration(self, qns_filename, ags_filename):
         """Create Question Configuration
 
         Args:
-            filename (str): CSV file name for questions
+            qns_filename (str): CSV file name for questions
         """
         try:
-            csv_file_path = os.path.join(self.csv_path, filename + '.csv')
+            csv_file_path = os.path.join(self.csv_path, qns_filename + '.csv')
+            csv_ags_file_path = os.path.join(self.csv_path, ags_filename + '.csv')
             df_questions = pd.read_csv(csv_file_path, dtype=str)
             df_questions.replace(r" ", "", inplace=True)
+            df_agstandard = pd.read_csv(csv_ags_file_path, dtype=str)
+            df_agstandard.replace(r" ", "", inplace=True)
             columns = df_questions.columns
             # Create a list based on which processing of nested configs will be easier
             question_container = list()
@@ -446,7 +478,7 @@ class QuestionSchemaGenerator(object):
                     'insuranceLine': self.insurance_line,
                     'status': 'CREATED'
                 }
-                self.default_and_parent_question_processing(row, columns, question_document)
+                self.default_and_parent_question_processing(row, columns, question_document, df_agstandard)
                 self.additional_question_nature_processing(row, question_document)
                 self.attributes_and_depencencies_processing(row, columns, question_document)
                 self.miscellaneous_question_processing(question_document)
