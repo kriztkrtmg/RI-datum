@@ -169,7 +169,7 @@ if __name__ == '__main__':
                 qns_class = QuestionSchemaGenerator(qns_args)
                 qns_class.create_carrier_specific_filter(CARRIER_SHEET_NAME)
                 qns_class.create_question_defaults(CARRIER_SHEET_NAME)
-                container = qns_class.create_question_configuration(QUESTION_SHEET_NAME)
+                container = qns_class.create_question_configuration(QUESTION_SHEET_NAME, AGENCY_STANDARD_SHEET_NAME)
                 # prism_container = prism_class.questions(container)
                 # deploy_configurations(connection = connect, col_name=collection_name,
                 #     deploy_container=prism_container, data_base = SERVICE_PRISM)
