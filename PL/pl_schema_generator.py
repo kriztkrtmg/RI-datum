@@ -77,7 +77,7 @@ else:
 # SERVICE_PRISM = arguments.database + "RatingDB"
 
 integer_fields = ['subHeaderPriority', 'row', 'column', 'priority']
-bool_fields = ['display', 'propagation', 'bindable', 'mandatory', 'validation', 'selected', 'neglectsOther',
+bool_fields = ['display', 'propagation', 'fullQuote', 'mandatory', 'validation', 'selected', 'neglectsOther',
             'generateRegexUsingParentAnswer', 'eligiblility', 'checkCarrierIneligibility', 'isArray', 'discount',
             'premiumFactor', 'mapped', 'isNCCIDrillDowns', 'isPrimaryClassCodeSpecific', 'displayGroupDisclaimer']
 nested_fields = ['validationCondition', 'propagationCondition',
