@@ -204,7 +204,7 @@ class QuestionSchemaGenerator(object):
             'integrationType']].to_dict(orient='records')))
         combined_df = combined_df.reindex(columns=group_fields + ['products'])
         combined_df = combined_df.assign(
-            rest=lambda r: r[['bindable', 'carrierCode', 'premiumFactor', 'mapped', 'discount']]
+            rest=lambda r: r[['fullQuote', 'carrierCode', 'premiumFactor', 'mapped', 'discount']]
             .to_dict(orient='records'))
         final_df = combined_df[['rest', 'products']]
         final_df.reset_index(inplace=True, drop=True)
@@ -222,11 +222,11 @@ class QuestionSchemaGenerator(object):
         Returns:
             list: list of combined filters
         """
-        fields_list = ['bindable', 'carrierCode', 'productCode', 'questionCode', 'carrierQuestionCategory', 'states',
+        fields_list = ['fullQuote', 'carrierCode', 'productCode', 'questionCode', 'carrierQuestionCategory', 'states',
                     'excludedStates', 'industryCode', 'excludedIndustries', 'ncciCodes', 'industryGroup',
                     'isNCCIDrillDowns', 'isPrimaryClassCodeSpecific', 'premiumFactor', 'mapped', 'discount',
                                         'integrationType']
-        group_fields = ['bindable', 'carrierCode',
+        group_fields = ['fullQuote', 'carrierCode',
                         'premiumFactor', 'mapped', 'discount']
         refined_df = sliced_df.reindex(columns=fields_list)
         group_by = refined_df.groupby(by=group_fields, axis=0, as_index=True,
