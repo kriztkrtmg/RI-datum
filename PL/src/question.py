@@ -293,7 +293,7 @@ class QuestionSchemaGenerator(object):
         else:
             logger.info('Question Defaults Created')
 
-    def create_agency_standard(self, agency_standard_df, element_name, product):
+    def create_agency_standard(self, row, question_document, agency_standard_df):
         """Create agency standard block if exist
 
         Args:
@@ -304,18 +304,20 @@ class QuestionSchemaGenerator(object):
         Returns:
             list: list of objects for agency standard
         """
-        agency_standard_df = agency_standard_df[
-            (agency_standard_df["elementName"] == element_name) &
-            (agency_standard_df["products"] == product)
+        ags_df = agency_standard_df[
+            (agency_standard_df["elementName"] == row['question-elementName']) &
+            (agency_standard_df["products"] == row['question-products'])
         ]
-        if agency_standard_df.empty:
-            return None
-        agency_standard_df["value"] = [str(d) for d in agency_standard_df["value"]]
-        agency_standard_df["states"] = [d.split(',') for d in agency_standard_df["states"]]
-        agency_standard_df = agency_standard_df[["value","states"]]
-        return agency_standard_df.to_dict(orient="records")
+        if not ags_df.empty:
+            ags_df["value"] = [str(d) for d in ags_df["value"]]
+            ags_df["states"] = [d.split(',') for d in ags_df["states"]]
+            ags_df = ags_df[["value","states"]]
+            if 'defaults' in question_document:
+                question_document['defaults']['stateDefaults'] = ags_df.to_dict(orient="records")
+            else:
+                question_document['defaults'] = {'stateDefaults' : ags_df.to_dict(orient="records")}
 
-    def default_and_parent_question_processing(self, row, columns, question_document, df_agstandard):
+    def default_and_parent_question_processing(self, row, columns, question_document):
         """Process the default and parent question fields in a row of a data frame and update a question document.
 
         Args:
@@ -324,11 +326,6 @@ class QuestionSchemaGenerator(object):
             columns (list): A list of column names in the data frame.
             question_document (dict): A dictionary representing a question document to be updated.
         """
-        state_defaults = self.create_agency_standard(
-            df_agstandard,
-            row["question-elementName"],
-            row['question-products']
-            )
         question_cols = [k for k in columns if k.startswith('question-') and k != 'question-carriers']
         for field in question_cols:
             if pd.notna(row[field]):
@@ -345,9 +342,7 @@ class QuestionSchemaGenerator(object):
                     question_document['defaults'] = {'defaultValue': field_value}
                 elif updated_field != 'defaultValue':
                     question_document[updated_field] = field_value
-                if state_defaults is not None:
-                    question_document['defaults'] = {'stateDefaults' : state_defaults}
-    
+
     def additional_question_nature_processing(self, row, question_document):
         """Do processing in question with Additonal questionNature
 
@@ -478,7 +473,8 @@ class QuestionSchemaGenerator(object):
                     'insuranceLine': self.insurance_line,
                     'status': 'CREATED'
                 }
-                self.default_and_parent_question_processing(row, columns, question_document, df_agstandard)
+                self.default_and_parent_question_processing(row, columns, question_document)
+                self.create_agency_standard(row, question_document, df_agstandard)
                 self.additional_question_nature_processing(row, question_document)
                 self.attributes_and_depencencies_processing(row, columns, question_document)
                 self.miscellaneous_question_processing(question_document)
