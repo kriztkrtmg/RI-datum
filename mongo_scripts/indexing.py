@@ -18,10 +18,11 @@ PRODUCT_CODE = 'carriers.products.productCode'
 collection_mapping = {
         "create": {
             "devPhoenixDB": {
-                    "md_questions": ["questionNature", "headerId", "parentQuestionId", "carriers.bindable",
-                                    CARRIER_CODE, "carriers.products", PRODUCT_CODE,
-                                    "parentQuestionIds", "display", "questionNature", "insuranceLine", "status",
-                                    "propagationCondition", "dependentQuestionIds", "acordPath"],
+                    "md_questions": ["questionNature", "headerId", "carriers.fullQuote", "status",
+                                    CARRIER_CODE, "carriers.products", PRODUCT_CODE, "defaults.stateDefaults.value",
+                                    "defaults.stateDefaults.states", "parentQuestionIds", "display",
+                                    "questionNature", "insuranceLine","propagationCondition",
+                                    "dependentQuestionIds", "acordPath"],
                     "md_choices": ["questionId", "elementName", CARRIER_CODE,
                                 PRODUCT_CODE],
                     "md_choice_api_configurations": ["questionIds", "identifier"],

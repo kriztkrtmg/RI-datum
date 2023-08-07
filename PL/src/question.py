@@ -204,7 +204,7 @@ class QuestionSchemaGenerator(object):
             'integrationType']].to_dict(orient='records')))
         combined_df = combined_df.reindex(columns=group_fields + ['products'])
         combined_df = combined_df.assign(
-            rest=lambda r: r[['bindable', 'carrierCode', 'premiumFactor', 'mapped', 'discount']]
+            rest=lambda r: r[['fullQuote', 'carrierCode', 'premiumFactor', 'mapped', 'discount']]
             .to_dict(orient='records'))
         final_df = combined_df[['rest', 'products']]
         final_df.reset_index(inplace=True, drop=True)
@@ -222,11 +222,11 @@ class QuestionSchemaGenerator(object):
         Returns:
             list: list of combined filters
         """
-        fields_list = ['bindable', 'carrierCode', 'productCode', 'questionCode', 'carrierQuestionCategory', 'states',
+        fields_list = ['fullQuote', 'carrierCode', 'productCode', 'questionCode', 'carrierQuestionCategory', 'states',
                     'excludedStates', 'industryCode', 'excludedIndustries', 'ncciCodes', 'industryGroup',
                     'isNCCIDrillDowns', 'isPrimaryClassCodeSpecific', 'premiumFactor', 'mapped', 'discount',
                                         'integrationType']
-        group_fields = ['bindable', 'carrierCode',
+        group_fields = ['fullQuote', 'carrierCode',
                         'premiumFactor', 'mapped', 'discount']
         refined_df = sliced_df.reindex(columns=fields_list)
         group_by = refined_df.groupby(by=group_fields, axis=0, as_index=True,
@@ -293,6 +293,30 @@ class QuestionSchemaGenerator(object):
         else:
             logger.info('Question Defaults Created')
 
+    def create_agency_standard(self, row, question_document, agency_standard_df):
+        """Create agency standard block if exist
+
+        Args:
+            agency_standard_df (pd.Dataframe): agency standard sheet
+            element_name (string): elementName
+            product (string): procuct (HOME/AUTO)
+
+        Returns:
+            list: list of objects for agency standard
+        """
+        ags_df = agency_standard_df[
+            (agency_standard_df["elementName"] == row['question-elementName']) &
+            (agency_standard_df["products"] == row['question-products'])
+        ]
+        if not ags_df.empty:
+            ags_df["value"] = [str(d) for d in ags_df["value"]]
+            ags_df["states"] = [d.split(',') for d in ags_df["states"]]
+            ags_df = ags_df[["value","states"]]
+            if 'defaults' in question_document:
+                question_document['defaults']['stateDefaults'] = ags_df.to_dict(orient="records")
+            else:
+                question_document['defaults'] = {'stateDefaults' : ags_df.to_dict(orient="records")}
+
     def default_and_parent_question_processing(self, row, columns, question_document):
         """Process the default and parent question fields in a row of a data frame and update a question document.
 
@@ -318,7 +342,7 @@ class QuestionSchemaGenerator(object):
                     question_document['defaults'] = {'defaultValue': field_value}
                 elif updated_field != 'defaultValue':
                     question_document[updated_field] = field_value
-    
+
     def additional_question_nature_processing(self, row, question_document):
         """Do processing in question with Additonal questionNature
 
@@ -427,16 +451,19 @@ class QuestionSchemaGenerator(object):
                 question_document.pop(field, None)
 
 
-    def create_question_configuration(self, filename):
+    def create_question_configuration(self, qns_filename, ags_filename):
         """Create Question Configuration
 
         Args:
-            filename (str): CSV file name for questions
+            qns_filename (str): CSV file name for questions
         """
         try:
-            csv_file_path = os.path.join(self.csv_path, filename + '.csv')
+            csv_file_path = os.path.join(self.csv_path, qns_filename + '.csv')
+            csv_ags_file_path = os.path.join(self.csv_path, ags_filename + '.csv')
             df_questions = pd.read_csv(csv_file_path, dtype=str)
             df_questions.replace(r" ", "", inplace=True)
+            df_agstandard = pd.read_csv(csv_ags_file_path, dtype=str)
+            df_agstandard.replace(r" ", "", inplace=True)
             columns = df_questions.columns
             # Create a list based on which processing of nested configs will be easier
             question_container = list()
@@ -447,6 +474,7 @@ class QuestionSchemaGenerator(object):
                     'status': 'CREATED'
                 }
                 self.default_and_parent_question_processing(row, columns, question_document)
+                self.create_agency_standard(row, question_document, df_agstandard)
                 self.additional_question_nature_processing(row, question_document)
                 self.attributes_and_depencencies_processing(row, columns, question_document)
                 self.miscellaneous_question_processing(question_document)
