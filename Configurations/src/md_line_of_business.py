@@ -91,7 +91,6 @@ class LineOfBusinessGenerator(object):
             state_code_df = pd.DataFrame(state_code_mapper)
             appointment_df = appointment_df[
                 (appointment_df['renegadeAppointment'].str.lower() == 'true') &
-                (appointment_df['raterOrCarrierAppointment'].str.lower() == 'true') &
                 (appointment_df['environmentType'] == self.environment_type) &
                 (appointment_df['status'] == 'RELEASED')]
             appointment_df = self.clean_data_frame(appointment_df)
