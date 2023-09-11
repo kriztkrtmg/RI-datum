@@ -129,7 +129,8 @@ class CarrierInformationGenerator(object):
             appointment_df = load_csv(appointment_file_path)
             auth_df = load_csv(auth_file_path)
             appointment_df = appointment_df[
-                appointment_df['environmentType'] == self.environment_type]
+                (appointment_df['environmentType'] == self.environment_type) &
+                (appointment_df['integrationType'] != 'RENEGADE_APPOINTED')]
             appointment_df.drop(columns=['templateId','environmentType'], inplace=True)
             all_docs = dict((id_comb, df) for id_comb, df in appointment_df.groupby([
                 'agencyId','productCode','carrierCode']))
