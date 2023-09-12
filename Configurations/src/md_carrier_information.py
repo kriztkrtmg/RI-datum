@@ -103,8 +103,9 @@ class CarrierInformationGenerator(object):
                 "integrationType": integration_type,
                 "environmentType": each_env,
                 "processingComponents": processing_components,
-                "authorizationInfos" : auth_info,
             }
+            if auth_info:
+                carrier_endpoint["authorizationInfos"] = auth_info
             api_request = self.create_api_request(env_df)
             if api_request:
                 carrier_endpoint["apiRequests"] = api_request
@@ -128,7 +129,8 @@ class CarrierInformationGenerator(object):
             appointment_df = load_csv(appointment_file_path)
             auth_df = load_csv(auth_file_path)
             appointment_df = appointment_df[
-                appointment_df['environmentType'] == self.environment_type]
+                (appointment_df['environmentType'] == self.environment_type) &
+                (appointment_df['integrationType'] != 'RENEGADE_APPOINTED')]
             appointment_df.drop(columns=['templateId','environmentType'], inplace=True)
             all_docs = dict((id_comb, df) for id_comb, df in appointment_df.groupby([
                 'agencyId','productCode','carrierCode']))
