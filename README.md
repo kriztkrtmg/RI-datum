@@ -1,20 +1,18 @@
-# Introduction 
-TODO: Give a short introduction of your project. Let this section explain the objectives or the motivation behind this project. 
+# Data deployment process from local machine(data_deployment.py)
 
-# Getting Started
-TODO: Guide users through getting your code up and running on their own system. In this section you can talk about:
-1.	Installation process
-2.	Software dependencies
-3.	Latest releases
-4.	API references
-
-# Build and Test
-TODO: Describe and show how to build your code and run the tests. 
-
-# Contribute
-TODO: Explain how other users and developers can contribute to make your code better. 
-
-If you want to learn more about creating good readme files then refer the following [guidelines](https://docs.microsoft.com/en-us/azure/devops/repos/git/create-a-readme?view=azure-devops). You can also seek inspiration from the below readme files:
-- [ASP.NET Core](https://github.com/aspnet/Home)
-- [Visual Studio Code](https://github.com/Microsoft/vscode)
-- [Chakra Core](https://github.com/Microsoft/ChakraCore)
+1. After successive bitbucket dataSOT repository's  pipeline run, compressed zip file is uploaded in non_prod/prod s3 bucket. Such uploaded zip file is needed for data deployment.
+2. Requirement before running *data_deployment.py*.
+```
+    1. datum.zip (script will download this file if you've aws cli setup, else need to download manually from aws bucket)
+    2. .env file
+```
+3. If you've setup aws cli in your local machine for both non_prod and prod, then *data_deployment.py* script will download the zip file for you. Else you need to download zip file manually from respective aws s3 bucket and store in same directory as of *data_deployment.py*.
+4. You should have .env file in same directory as of *data_deployment.py* that will store s3 bucket information and  mongo credential.
+```
+NON_PROD_CONNECTION = "mongo_non_prod_connection_string"
+PROD_CONNECTION = "mongo_prod_connection_string"
+non_prod_s3_file_location = "s3://non_prod_bucket_name/datum/datum.zip"
+prod_s3_file_location = "s3://prod_bucket_name/datum/datum.zip"
+```
+5. Finally, you should be able to run *data_deployment.py* script locally after .env file setup and datum.zip file. 
+6. Since the script will not delete datum.zip, ***you should delete datum.zip file manually before next local data deployment process***. The reason behind not deleting datum.zip file from script is that you might need to confirm some processes before deployment. Also you might have downloaded zip file manually - so it will be time consuming for you to download again and again if script removes zip file.
