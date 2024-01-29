@@ -229,7 +229,7 @@ class QuestionSchemaGenerator(object):
         group_fields = ['fullQuote', 'carrierCode',
                         'premiumFactor', 'mapped', 'discount']
         refined_df = sliced_df.reindex(columns=fields_list)
-        group_by = refined_df.groupby(by=group_fields, axis=0, as_index=True,
+        group_by = refined_df.groupby(by=group_fields, as_index=True,
                                 sort=True, group_keys=True, observed=False, dropna=True)
         group_by = (dict(list(group_by)))
         combined_filter = list()
@@ -237,7 +237,6 @@ class QuestionSchemaGenerator(object):
             document = self.process_each_questions_per_carrier(
                 sub_df, group_fields)
             combined_filter.append(document)
-
         return combined_filter
 
     def create_carrier_specific_filter(self, sheet_name):
@@ -467,7 +466,7 @@ class QuestionSchemaGenerator(object):
             columns = df_questions.columns
             # Create a list based on which processing of nested configs will be easier
             question_container = list()
-            df_questions = df_questions[df_questions['question-products'].isin(self.lobs)]
+            df_questions = df_questions[df_questions['question-products'].apply(lambda val: any(item in val.split(',') for item in self.lobs))]
             for _, row in df_questions.iterrows():
                 question_document = {
                     'insuranceLine': self.insurance_line,

@@ -14,7 +14,6 @@ from src.question import QuestionSchemaGenerator
 from src.choice import ChoiceSchemaGenerator
 from util.config import SGException, logger
 from src.prism import PrismContainer
-
 #########################################################
 ###****------ Selecting mongo instance ---------****###
 #########################################################
@@ -50,7 +49,10 @@ pd.options.mode.chained_assignment = None
 #########################################################
 
 INSURANCE_LINE = 'PERSONAL'
-lobs = [arguments.lob]
+if arguments.lob == "HOME":
+    lobs = ["FLOOD","HOME"]
+else:
+    lobs = [arguments.lob]
 
 script_path = os.path.dirname(os.path.realpath(__file__))
 csv_path = os.path.join(script_path, 'csv')
@@ -61,7 +63,8 @@ CHOICE_SHEET_NAME = 'Choices'
 COVERAGE_SHEET_NAME = 'Coverages'
 COVERAGE_DEFAULT_SHEET_NAME = 'defaultCoverages'
 AGENCY_STANDARD_SHEET_NAME = 'AgencyStandards'
-EZLYNX_CARRIERS = get_ezlynx_carriers(lobs[0])
+
+EZLYNX_CARRIERS = get_ezlynx_carriers(lobs)
 
 collection_to_update = {
     'md_questions': arguments.questions,

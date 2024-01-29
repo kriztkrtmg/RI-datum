@@ -245,7 +245,7 @@ class ChoiceSchemaGenerator(object):
         choice_documents = list()
         group_fields = ['name', 'code']
         sliced_df.drop_duplicates(inplace=True)
-        group_by = sliced_df.groupby(by=group_fields, axis=0, as_index=True,
+        group_by = sliced_df.groupby(by=group_fields, as_index=True,
                             sort=True, group_keys=True, observed=False, dropna=True)
         group_by = (dict(list(group_by)))
         for _, val in group_by.items():
@@ -294,7 +294,7 @@ class ChoiceSchemaGenerator(object):
             df_choices = pd.read_csv(csv_file_path, dtype=str)
             df_choices.replace(r" ", "", inplace=True)
             df_choices = process_ezlynx_config(df_choices, self.ezlynx_carriers)
-            df_choices = df_choices[df_choices['productCode'].isin(self.lobs)]
+            df_choices = df_choices[df_choices['productCode'].apply(lambda val: any(item in val.split(',') for item in self.lobs))]
             unique_question_ids = df_choices['questionId'].unique()
             choice_container = list()
             for unique_question_id in unique_question_ids:

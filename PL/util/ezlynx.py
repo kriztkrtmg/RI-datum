@@ -10,13 +10,13 @@ def get_ezlynx_carriers(product):
     """get list of ezlynx carriers per product
 
     Args:
-        product (string): AUTO / HOME
+        product (list): List of products - AUTO, HOME, FLOOD
 
     Returns:
         list: returns list of carriers
     """
     data_frame = appointment_df[
-        (appointment_df['productCode'] == product) &
+        (appointment_df['productCode'].isin(product)) &
         (appointment_df['integrationType'] == 'EZLYNX') &
         (appointment_df['environmentType'] == 'UAT') &
         (appointment_df['renegadeAppointment'].str.lower() == 'true') &
