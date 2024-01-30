@@ -26,7 +26,10 @@ parser.add_argument('--lineOfBusiness', '-lob',
         help='flag indicating md_line_of_business needs to be deployed', action='store_true')
 argument = parser.parse_args()
 
-ENV_CONNECTION = os.getenv('LOCAL_MONGO')
+if argument.enviroment == "prod":
+    ENV_CONNECTION = os.getenv('PROD_MONGO')
+else:
+    ENV_CONNECTION = os.getenv('LOCAL_MONGO')
 
 collection_to_update = {
     "md_carrierInformation": argument.carrierInformation,

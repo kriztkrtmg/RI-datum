@@ -19,7 +19,6 @@ from src.prism import PrismContainer
 #########################################################
 
 load_dotenv()
-CONNECTION_STRING = os.getenv('LOCAL_MONGO')
 
 #########################################################
 ###****-------- Argument configuration -----------****###
@@ -40,6 +39,7 @@ parser.add_argument('--coverages', '-co',
 parser.add_argument('--defaultCoverages', '-dc',
     help='flag indicating md_default_coverages needs to be deployed', action='store_true')
 arguments = parser.parse_args()
+
 
 # Ignore warning for chained assignment
 pd.options.mode.chained_assignment = None
@@ -75,8 +75,10 @@ collection_to_update = {
 
 if arguments.database == "prod":
     SERVICE_PHOENIX = "phoenixDB"
+    CONNECTION_STRING = os.getenv('PROD_MONGO')
 else:
     SERVICE_PHOENIX = arguments.database + "PhoenixDB"
+    CONNECTION_STRING = os.getenv('LOCAL_MONGO')
 # SERVICE_PRISM = arguments.database + "RatingDB"
 
 integer_fields = ['subHeaderPriority', 'row', 'column', 'priority']
