@@ -26,7 +26,7 @@ parser.add_argument('--lineOfBusiness', '-lob',
         help='flag indicating md_line_of_business needs to be deployed', action='store_true')
 argument = parser.parse_args()
 
-if argument.enviroment == "prod":
+if argument.environment == "prod":
     ENV_CONNECTION = os.getenv('PROD_MONGO')
 else:
     ENV_CONNECTION = os.getenv('LOCAL_MONGO')
