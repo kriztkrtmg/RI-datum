@@ -249,6 +249,7 @@ class ChoiceSchemaGenerator(object):
                             sort=True, group_keys=True, observed=False, dropna=True)
         group_by = (dict(list(group_by)))
         for _, val in group_by.items():
+            val["productCode"] = [d.split(",") for d in val["productCode"]]
             carrier_code = val['carrierCode']
             if not carrier_code.isnull().values.any():
                 combined_df = val.assign(carriers = lambda r: list(
@@ -291,7 +292,7 @@ class ChoiceSchemaGenerator(object):
         """
         try:
             csv_file_path = os.path.join(self.csv_path, filename + '.csv')
-            df_choices = pd.read_csv(csv_file_path, dtype=str)
+            df_choices = pd.read_csv(csv_file_path, dtype=str, na_filter=False)
             df_choices.replace(r" ", "", inplace=True)
             df_choices = process_ezlynx_config(df_choices, self.ezlynx_carriers)
             df_choices = df_choices[df_choices['productCode'].apply(lambda val: any(item in val.split(',') for item in self.lobs))]

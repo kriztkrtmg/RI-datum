@@ -10,5 +10,5 @@ def load_csv(csv_path: str) -> pd.DataFrame:
     Returns:
         pd.DataFrame: dataframe of required csv
     """
-    temp_df = pd.read_csv(csv_path, dtype=str)
+    temp_df = pd.read_csv(csv_path, dtype=str, na_filter=False)
     return temp_df
