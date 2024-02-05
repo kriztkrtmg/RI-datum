@@ -148,6 +148,7 @@ class CarrierInformationGenerator(object):
                     "stateConfig": self.create_state_config(doc_data_frame),
                     "agencyId": each_doc[0]
                 }
+                create_document = {key:val for key,val in create_document.items() if val}
                 carrier_info_container.append(create_document)
         except SGException as exe_unknown:
             raise SGException(message="Exception occured", 
