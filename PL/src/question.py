@@ -247,7 +247,7 @@ class QuestionSchemaGenerator(object):
         """
         try:
             csv_file_path = os.path.join(self.csv_path, sheet_name + '.csv')
-            dataframe = pd.read_csv(csv_file_path, dtype=str, na_filter=False)
+            dataframe = pd.read_csv(csv_file_path, dtype=str)
             dataframe.replace(r" ", "", inplace=True)
             dataframe = process_ezlynx_config(dataframe, self.ezlynx_carriers)
             unique_question_ids = dataframe['questionId'].unique()
@@ -276,7 +276,7 @@ class QuestionSchemaGenerator(object):
             fields_list = ['questionId', 'carrierCode',
                            'productCode', 'defaultValue']
             csv_file_path = os.path.join(self.csv_path, filename + '.csv')
-            dataframe = pd.read_csv(csv_file_path, dtype=str, na_filter=False)
+            dataframe = pd.read_csv(csv_file_path, dtype=str)
             dataframe.replace(r" ", "", inplace=True)
             dataframe = dataframe[~dataframe['defaultValue'].isna()]
             refined_df = dataframe.reindex(columns=fields_list)
@@ -459,9 +459,9 @@ class QuestionSchemaGenerator(object):
         try:
             csv_file_path = os.path.join(self.csv_path, qns_filename + '.csv')
             csv_ags_file_path = os.path.join(self.csv_path, ags_filename + '.csv')
-            df_questions = pd.read_csv(csv_file_path, dtype=str, na_filter=False)
+            df_questions = pd.read_csv(csv_file_path, dtype=str)
             df_questions.replace(r" ", "", inplace=True)
-            df_agstandard = pd.read_csv(csv_ags_file_path, dtype=str, na_filter=False)
+            df_agstandard = pd.read_csv(csv_ags_file_path, dtype=str)
             df_agstandard.replace(r" ", "", inplace=True)
             columns = df_questions.columns
             # Create a list based on which processing of nested configs will be easier
