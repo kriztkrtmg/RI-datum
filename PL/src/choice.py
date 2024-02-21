@@ -188,10 +188,12 @@ class ChoiceSchemaGenerator(object):
                         carrier_document['products'].append(val[0])
                     else:
                         carrier_document[key] = val
-            carriers_list.append(carrier_document)
+            if 'carrierCode' in carrier_document:
+                carriers_list.append(carrier_document)
             choice_document.update(carriers_and_choices.get('choices'))
 
-        choice_document['carriers'] = carriers_list
+        if carriers_list:
+            choice_document['carriers'] = carriers_list
 
     def clean_and_combine_choice_documents(self, json_data):
         """This method is used to clean and combine choices documents
