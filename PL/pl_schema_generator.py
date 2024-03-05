@@ -28,7 +28,7 @@ parser = argparse.ArgumentParser(
     description="Personal Line Question/Choices Schema Generator", usage='%(prog)s [options]',)
 parser.add_argument('--lob', '-l', choices=["AUTO", "HOME"], help='This is the name of lob you \
     want to deploy for Personal Line namely HOME or AUTO (default: %(default)s)S', required=True)
-parser.add_argument('--database', '-db', default="dev", choices=["dev", "qa", "uat", "prod"],
+parser.add_argument('--database', '-db', default="dev", choices=["dev", "qa", "prod"],
     help='This is the name of database you want to deploy to (default: %(default)s)S')
 parser.add_argument('--questions', '-q',
     help='flag indicating md_questions needs to be deployed', action='store_true')
@@ -73,12 +73,12 @@ collection_to_update = {
     'md_default_coverages': arguments.defaultCoverages
 }
 
+CONNECTION_STRING = os.getenv(arguments.database.upper() + "_MONGO")
+
 if arguments.database == "prod":
     SERVICE_PHOENIX = "phoenixDB"
-    CONNECTION_STRING = os.getenv('PROD_MONGO')
 else:
     SERVICE_PHOENIX = arguments.database + "PhoenixDB"
-    CONNECTION_STRING = os.getenv('LOCAL_MONGO')
 # SERVICE_PRISM = arguments.database + "RatingDB"
 
 integer_fields = ['subHeaderPriority', 'row', 'column', 'priority']
@@ -161,7 +161,7 @@ def check_mongo(connection_string, max_server_sel_delay):
 
 
 if __name__ == '__main__':
-    connect = check_mongo(CONNECTION_STRING, 1000)
+    connect = check_mongo(CONNECTION_STRING, 5000)
     container = []
     logger.info(
         f'Transforming Data for Deploying {collection_check_list} for {arguments.lob}')
