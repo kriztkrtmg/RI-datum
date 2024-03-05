@@ -1,21 +1,20 @@
 """Importing modules"""
 import os
 import argparse
-from pymongo import MongoClient
 import pymongo.errors as pyE
-from src.md_carrier_information import CarrierInformationGenerator
-from src.md_ezlynx_templates import EzlynxTemplatesGenerator
-from src.md_line_of_business import LineOfBusinessGenerator
-from util.config import SGException, logger
+from pymongo import MongoClient
 from util.config_crud import CRUD
-# from util.cache_refresh import process_cache_refresh
+from util.config import SGException, logger
+from src.md_line_of_business import LineOfBusinessGenerator
+from src.md_ezlynx_templates import EzlynxTemplatesGenerator
+from src.md_carrier_information import CarrierInformationGenerator
 from dotenv import load_dotenv
 
 load_dotenv()
 
 parser = argparse.ArgumentParser(
     description="Configuration Deploy", usage='%(prog)s [options]')
-parser.add_argument('--environment', '-env', default="dev", choices=["dev", "qa", "uat", "prod"],
+parser.add_argument('--environment', '-env', default="dev", choices=["dev", "qa", "prod"],
                     help='This is the name of environment you want to \
 	                deploy configurations (default: %(default)s)S')
 parser.add_argument('--carrierInformation', '-ci',
@@ -26,10 +25,7 @@ parser.add_argument('--lineOfBusiness', '-lob',
         help='flag indicating md_line_of_business needs to be deployed', action='store_true')
 argument = parser.parse_args()
 
-if argument.environment == "prod":
-    ENV_CONNECTION = os.getenv('PROD_MONGO')
-else:
-    ENV_CONNECTION = os.getenv('LOCAL_MONGO')
+ENV_CONNECTION = os.getenv(argument.environment.upper() + "_MONGO")
 
 collection_to_update = {
     "md_carrierInformation": argument.carrierInformation,
@@ -56,7 +52,7 @@ else:
 collection_check_list = [k for k, val in collection_to_update.items() if val]
 
 if not collection_check_list:
-    parser.error('You need to provide atleast one of the collections to deploy')
+    parser.error('You need to provide atleast one collection to deploy')
 
 def check_mongo(connection, max_server_sel_delay):
     """Check for mongo connection
@@ -114,7 +110,7 @@ def deploy_config(connection, data_base, collection, document_list):
         logger.info(f"{len(to_delete)} documents DELETED, Deleted Documents: {deleted_ids}")
 
 if __name__ == '__main__':
-    CONNECTION = check_mongo(connection=ENV_CONNECTION, max_server_sel_delay=1000)
+    CONNECTION = check_mongo(connection=ENV_CONNECTION, max_server_sel_delay=5000)
     try:
         for collection_name in collection_check_list:
             class_name = class_config.get(collection_name)
@@ -125,5 +121,3 @@ if __name__ == '__main__':
         logger.exception(f'Error={E}')
     else:
         logger.info('Deployment is completed')
-        logger.info('Proceeding to refresh rating cache.')
-        # process_cache_refresh(argument.environment)

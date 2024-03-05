@@ -16,34 +16,64 @@ logging.basicConfig(stream=sys.stdout,
 logger = logging.getLogger(__name__)
 logger.info('Logger Setup Completed')
 
-API_VERSION = "2"
-token_url = {
-        "prod": "https://auth.renegadeinsurance.com/realms/master/protocol/openid-connect/token/",
-        "non_prod": "https://uat.sf.auth.renegadeinsurance.com/realms/master/protocol/openid-connect/token/"
-    }
-cache_config = {
-    "dev" : f"dev.api.v{API_VERSION}.renegadeinsurance.com",
-    "qa" : f"qa.api.v{API_VERSION}.renegadeinsurance.com",
-    "uat" : f"uat.api.v{API_VERSION}.renegadeinsurance.com",
-    "prod" : "api.renegadeinsurance.com"
-}
-prod_header_info = {
-    "Content-Type": "application/x-www-form-urlencoded",
-    "Authorization": "Basic cHJvZC5zZi5jbGllbnQ6NGhnN2dJRHBHV01ybVN0bWlZNzNxM0ZmYUJkMHFyRUY=",
-    "Cookie": "KEYCLOAK_LOCALE=en; KEYCLOAK_LOCALE=en"
-}
-prod_payload = {
-    "grant_type": "password",
-    "username": "prod.sf.user",
-    "password": "@sM0FR<ESUS<yO=Y6K.#"
-}
-non_prod_header_info = {
-    "Content-Type": "application/x-www-form-urlencoded",
-    "Authorization": "Basic dWF0LnNmLmNsaWVudDpsa09JR0NQSTlCTGZhdHc3OHNEclF1dWxTTDh1M1M3Rg==",
-    "Cookie": "KEYCLOAK_LOCALE=en; KEYCLOAK_LOCALE=en"
-}
-non_prod_payload = {
-    "grant_type": "password",
-    "username": "uat.sf.user",
-    "password": "!yy{W^J7kUF8FwX93st+"
+STATE_CODE_MAPPER = {
+    "AL" : "Alabama",
+	"AK" : "Alaska",
+	"AS" : "American Samoa",
+	"AZ" : "Arizona",
+	"AR" : "Arkansas",
+	"CA" : "California",
+	"CO" : "Colorado",
+	"CT" : "Connecticut",
+	"DE" : "Delaware",
+	"DC" : "District Of Columbia",
+	"FM" : "Federated States Of Micronesia",
+	"FL" : "Florida",
+	"GA" : "Georgia",
+	"GU" : "Guam",
+	"HI" : "Hawaii",
+	"ID" : "Idaho",
+	"IL" : "Illinois",
+	"IN" : "Indiana",
+	"IA" : "Iowa",
+	"KS" : "Kansas",
+	"KY" : "Kentucky",
+	"LA" : "Louisiana",
+	"ME" : "Maine",
+	"MH" : "Marshall Islands",
+	"MD" : "Maryland",
+	"MA" : "Massachusetts",
+	"MI" : "Michigan",
+	"MN" : "Minnesota",
+	"MS" : "Mississippi",
+	"MO" : "Missouri",
+	"MT" : "Montana",
+	"NE" : "Nebraska",
+	"NV" : "Nevada",
+	"NH" : "New Hampshire",
+	"NJ" : "New Jersey",
+	"NM" : "New Mexico",
+	"NY" : "New York",
+	"NC" : "North Carolina",
+	"ND" : "North Dakota",
+	"MP" : "Northern Mariana Islands",
+	"OH" : "Ohio",
+	"OK" : "Oklahoma",
+	"OR" : "Oregon",
+	"PW" : "Palau",
+	"PA" : "Pennsylvania",
+	"PR" : "Puerto Rico",
+	"RI" : "Rhode Island",
+	"SC" : "South Carolina",
+	"SD" : "South Dakota",
+	"TN" : "Tennessee",
+	"TX" : "Texas",
+	"UT" : "Utah",
+	"VT" : "Vermont",
+	"VI" : "Virgin Islands",
+	"VA" : "Virginia",
+	"WA" : "Washington",
+	"WV" : "West Virginia",
+	"WI" : "Wisconsin",
+	"WY" : "Wyoming"
 }
