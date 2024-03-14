@@ -179,8 +179,11 @@ class ChoiceSchemaGenerator(object):
             grouped_data: A dictionary containing grouped data.
         """
         carriers_list = []
+        productCode = []
         for carriers_and_choices in list(grouped_data.values()):
             carriers = carriers_and_choices.get('carriers')
+            choices = carriers_and_choices.get('choices')
+            productCode.append(choices.get('productCode'))
             carrier_document = {'products': []}
             for carrier in carriers:
                 for key, val in carrier.items():
@@ -190,8 +193,10 @@ class ChoiceSchemaGenerator(object):
                         carrier_document[key] = val
             if 'carrierCode' in carrier_document:
                 carriers_list.append(carrier_document)
-            choice_document.update(carriers_and_choices.get('choices'))
-
+            choice_document.update(choices)
+        productCode = [item for sublist in productCode for item in sublist]
+        choice_document["productCode"] = sorted(set(productCode))
+        
         if carriers_list:
             choice_document['carriers'] = carriers_list
 
@@ -208,7 +213,6 @@ class ChoiceSchemaGenerator(object):
         acord_data = False
         acord_details = None
         choice_document = {}
-
         for item in json.loads(json_data):
             if not acord_data:
                 acord_details = item.get('acordDetails')
@@ -220,7 +224,6 @@ class ChoiceSchemaGenerator(object):
 
         grouped_data = self.clean_grouped_choice_data(json_data, grouped_data)
         self.create_choice_carrier_block(choice_document, grouped_data)
-
         if acord_details:
             acord_dict = list()
             acord_name = acord_details.get('acordName')
