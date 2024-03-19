@@ -2,9 +2,9 @@
 import os
 import json
 import pandas as pd
-from util.config import SGException, logger
+from util.config import SGException, logger, STATE_CODE_MAPPER
 from util.read_csv import load_csv
-from util.settings import state_code_mapper
+# from util.settings import state_code_mapper
 
 pd.set_option('mode.chained_assignment', None)
 
@@ -19,7 +19,6 @@ class LineOfBusinessGenerator(object):
 
     def __init__(self, env):
         self.environment_type = "PROD" if env == "prod" else "UAT"
-
 
     def clean_data_frame(self, data_frame):
         """Filter dataframe used to create md_line_of_business
@@ -37,6 +36,7 @@ class LineOfBusinessGenerator(object):
         data_frame.drop_duplicates(subset=[
             'insuranceLine','agencyId','productCode','carrierCode',
             'integrationType','state'], inplace=True)
+        data_frame["stateOrProvinceName"] = data_frame["state"].map(STATE_CODE_MAPPER)
         return data_frame
 
     def create_jurisdiction(self, data_frame):
@@ -49,12 +49,10 @@ class LineOfBusinessGenerator(object):
             dict: returns jurisdiction dict
         """
         data_frame.drop(columns=['insuranceLine','carrierName','carrierWebsite','status'], inplace=True)
-        data_frame.rename(columns={
-            "state": "stateOrProvinceCode",
-            "name": "stateOrProvinceName"}, inplace=True)
+        data_frame.rename(columns={"state": "stateOrProvinceCode"}, inplace=True)
         data_dict = data_frame.to_dict(orient="records")
         for each_dict in data_dict:
-            if isinstance(each_dict.get('excludedPostalCodes'), float):
+            if len(each_dict.get('excludedPostalCodes')) == 0:
                 each_dict.pop('excludedPostalCodes')
             else:
                 each_dict['excludedPostalCodes'] = (str(each_dict['excludedPostalCodes'])).split(",")
@@ -88,27 +86,24 @@ class LineOfBusinessGenerator(object):
             lob_documents = []
             appointment_file_path = os.path.join(csv_path, 'AppointmentSheet.csv')
             appointment_df = load_csv(appointment_file_path)
-            state_code_df = pd.DataFrame(state_code_mapper)
             appointment_df = appointment_df[
                 (appointment_df['renegadeAppointment'].str.lower() == 'true') &
                 (appointment_df['environmentType'] == self.environment_type) &
                 (appointment_df['status'] == 'RELEASED')]
             appointment_df = self.clean_data_frame(appointment_df)
-            appointment_df = pd.merge(appointment_df, state_code_df, how='left', on='state')
             all_docs = dict((doc, _df) for doc, _df in appointment_df.groupby([
                 'agencyId','productCode','carrierCode']))
             for each_doc in all_docs:
                 temp_df = all_docs.get(each_doc)
                 temp_df.drop(columns=['agencyId','productCode','carrierCode'], inplace=True)
-                carrier_website = temp_df['carrierWebsite'].unique()[0]
                 create_document = {
                     "_id": "_".join(each_doc),
                     "code": each_doc[1],
                     "carrierCode": each_doc[-1],
                     "broadLineBusinessCode": self.code_lookup(
-                        temp_df['insuranceLine'].unique()[0]),
-                    "carrierName": temp_df['carrierName'].unique()[0],
-                    "carrierWebsite": carrier_website,
+                        temp_df['insuranceLine'].iloc[0]),
+                    "carrierName": temp_df['carrierName'].iloc[0],
+                    "carrierWebsite": temp_df['carrierWebsite'].iloc[0],
                     "enabled": True,
                     "_class": "com.renegade.phoenix.metadata.LineOfBusinessMetaData",
                     "carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_"

@@ -4,7 +4,7 @@ import pandas as pd
 from util.config import SGException, logger
 from util.read_csv import load_csv
 
-pd.set_option('mode.chained_assignment', None)
+# pd.set_option('mode.chained_assignment', None)
 
 configuration_path = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 csv_path = os.path.join(configuration_path, 'csv')
@@ -32,11 +32,9 @@ class CarrierInformationGenerator(object):
         data_frame = data_frame[state_config_keys]
         for column in int_cols:
             data_frame[column] = pd.to_numeric(
-                data_frame[column], downcast='integer', errors='ignore').astype('Int64')
+                data_frame[column], downcast='integer', errors='coerce').astype('Int64')
         data_dict = data_frame.to_dict(orient="records")
-        data_dict = [dict((k, v) for k, v in each_dict.items()
-                        if not isinstance(v, (pd._libs.missing.NAType,float)))
-                        for each_dict in data_dict]
+        data_dict = [{k: v for k, v in row.items() if not (pd.isna(v) or v in ["","None"] )} for row in data_dict]
         return data_dict
     
     def create_api_request(self, env_dataframe):
@@ -51,10 +49,10 @@ class CarrierInformationGenerator(object):
         api_request_cols = ["requestType","requestUrl","httpMethod"]
         env_dataframe = env_dataframe[api_request_cols]
         env_dataframe.dropna(inplace=True)
-        if not env_dataframe.empty:
-            return env_dataframe.to_dict(orient="records")
+        data_dict = env_dataframe.to_dict(orient="records")
+        data_dict = [{k: v for k, v in row.items() if not (pd.isna(v) or v in ["","None"] )} for row in data_dict]
+        return data_dict
     
-
     def create_carrier_endpoint_config(self, auth_data_frame, integration_type, carrier_code):
         """create carrierEndpointConfigs section
 
@@ -82,35 +80,21 @@ class CarrierInformationGenerator(object):
         all_envs = dict((env, df) for env, df in auth_data_frame.groupby('environment'))
         for each_env in all_envs:
             env_df = all_envs.get(each_env)
-            auth_info = {}
-            if isinstance(env_df['authorization-userName'].unique()[0], str):
-                auth_info['userName'] = env_df['authorization-userName'].unique()[0]
-            if isinstance(env_df['authorization-password'].unique()[0], str):
-                auth_info['password'] = env_df['authorization-password'].unique()[0]
-            if isinstance(env_df['authorization-accountUserName'].unique()[0], str):
-                auth_info['accountUserName'] = env_df['authorization-accountUserName'].unique()[0]
-            if isinstance(env_df['authorization-clientId'].unique()[0], str):
-                auth_info['clientId'] = env_df['authorization-clientId'].unique()[0]
-            if isinstance(env_df['authorization-token'].unique()[0], str):
-                auth_info['token'] = env_df['authorization-token'].unique()[0]
-            if isinstance(env_df['authorization-requestUrl'].unique()[0], str):
-                auth_info['requestUrl'] = env_df['authorization-requestUrl'].unique()[0]
-            if isinstance(env_df['authorization-permitId'].unique()[0], str):
-                auth_info['permitId'] = env_df['authorization-permitId'].unique()[0]
-            if isinstance(env_df['authorization-loginId'].unique()[0], str):
-                auth_info['loginId'] = env_df['authorization-loginId'].unique()[0]
+            auth_cols = [col.split('-')[-1] for col in env_df.columns if col.startswith('authorization-')]
+            auth_info = {col : env_df['authorization-'+col].iloc[0] for col in auth_cols}
+            auth_info = {key: value for key, value in auth_info.items() if value}
             carrier_endpoint = {
                 "integrationType": integration_type,
                 "environmentType": each_env,
-                "processingComponents": processing_components,
+                "processingComponents": processing_components
             }
             if auth_info:
                 carrier_endpoint["authorizationInfos"] = auth_info
             api_request = self.create_api_request(env_df)
             if api_request:
                 carrier_endpoint["apiRequests"] = api_request
-            if isinstance(env_df['baseBridgeUrl'].unique()[0], str):
-                carrier_endpoint['baseBridgeUrl'] = env_df['baseBridgeUrl'].unique()[0]
+            if len(env_df['baseBridgeUrl'].iloc[0]) != 0:
+                carrier_endpoint['baseBridgeUrl'] = env_df['baseBridgeUrl'].iloc[0]
             result.append(carrier_endpoint)
         return result
 
@@ -131,7 +115,7 @@ class CarrierInformationGenerator(object):
             appointment_df = appointment_df[
                 (appointment_df['environmentType'] == self.environment_type) &
                 (appointment_df['integrationType'] != 'RENEGADE_APPOINTED')]
-            appointment_df.drop(columns=['templateId','environmentType'], inplace=True)
+            appointment_df.drop(columns=['environmentType'], inplace=True)
             all_docs = dict((id_comb, df) for id_comb, df in appointment_df.groupby([
                 'agencyId','productCode','carrierCode']))
             carrier_info_container = []
@@ -148,6 +132,7 @@ class CarrierInformationGenerator(object):
                     "stateConfig": self.create_state_config(doc_data_frame),
                     "agencyId": each_doc[0]
                 }
+                create_document = {key:val for key,val in create_document.items() if val}
                 carrier_info_container.append(create_document)
         except SGException as exe_unknown:
             raise SGException(message="Exception occured", 

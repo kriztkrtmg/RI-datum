@@ -37,7 +37,7 @@ def create_agency_standard(agency_standard_df, element_name, product):
     """
     agency_standard_df = agency_standard_df[
         (agency_standard_df["elementName"] == element_name) &
-        (agency_standard_df["products"] == product)
+        (agency_standard_df["products"].isin(product))
     ]
     if agency_standard_df.empty:
         pl.logger.info(f"AGENCY STANDARD NOT FOUND FOR ELEMENT NAME {element_name}")
@@ -130,10 +130,13 @@ def process_environment(agency_standard_df, dataframe_collections):
     """
     dictionary_list = []
     for each_dataframe in dataframe_collections:
+        product_items = set(each_dataframe["products"])
+        product_items = ",".join(product_items)
+        product_items = list(set(product_items.split(",")))
         agency_standard = create_agency_standard(
             agency_standard_df,
             each_dataframe["elementName"].iloc[0],
-            each_dataframe["products"].iloc[0]
+            product_items
             )
         products = ",".join(set(each_dataframe["products"]))
         products = sorted(set(products.split(",")))

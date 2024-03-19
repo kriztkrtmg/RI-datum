@@ -179,8 +179,11 @@ class ChoiceSchemaGenerator(object):
             grouped_data: A dictionary containing grouped data.
         """
         carriers_list = []
+        productCode = []
         for carriers_and_choices in list(grouped_data.values()):
             carriers = carriers_and_choices.get('carriers')
+            choices = carriers_and_choices.get('choices')
+            productCode.append(choices.get('productCode'))
             carrier_document = {'products': []}
             for carrier in carriers:
                 for key, val in carrier.items():
@@ -188,10 +191,14 @@ class ChoiceSchemaGenerator(object):
                         carrier_document['products'].append(val[0])
                     else:
                         carrier_document[key] = val
-            carriers_list.append(carrier_document)
-            choice_document.update(carriers_and_choices.get('choices'))
-
-        choice_document['carriers'] = carriers_list
+            if 'carrierCode' in carrier_document:
+                carriers_list.append(carrier_document)
+            choice_document.update(choices)
+        productCode = [item for sublist in productCode for item in sublist]
+        choice_document["productCode"] = sorted(set(productCode))
+        
+        if carriers_list:
+            choice_document['carriers'] = carriers_list
 
     def clean_and_combine_choice_documents(self, json_data):
         """This method is used to clean and combine choices documents
@@ -206,7 +213,6 @@ class ChoiceSchemaGenerator(object):
         acord_data = False
         acord_details = None
         choice_document = {}
-
         for item in json.loads(json_data):
             if not acord_data:
                 acord_details = item.get('acordDetails')
@@ -218,7 +224,6 @@ class ChoiceSchemaGenerator(object):
 
         grouped_data = self.clean_grouped_choice_data(json_data, grouped_data)
         self.create_choice_carrier_block(choice_document, grouped_data)
-
         if acord_details:
             acord_dict = list()
             acord_name = acord_details.get('acordName')
@@ -245,10 +250,11 @@ class ChoiceSchemaGenerator(object):
         choice_documents = list()
         group_fields = ['name', 'code']
         sliced_df.drop_duplicates(inplace=True)
-        group_by = sliced_df.groupby(by=group_fields, axis=0, as_index=True,
+        group_by = sliced_df.groupby(by=group_fields, as_index=True,
                             sort=True, group_keys=True, observed=False, dropna=True)
         group_by = (dict(list(group_by)))
         for _, val in group_by.items():
+            val["productCode"] = [d.split(",") for d in val["productCode"]]
             carrier_code = val['carrierCode']
             if not carrier_code.isnull().values.any():
                 combined_df = val.assign(carriers = lambda r: list(
@@ -291,10 +297,10 @@ class ChoiceSchemaGenerator(object):
         """
         try:
             csv_file_path = os.path.join(self.csv_path, filename + '.csv')
-            df_choices = pd.read_csv(csv_file_path, dtype=str)
+            df_choices = pd.read_csv(csv_file_path, dtype=str, na_filter=False)
             df_choices.replace(r" ", "", inplace=True)
             df_choices = process_ezlynx_config(df_choices, self.ezlynx_carriers)
-            df_choices = df_choices[df_choices['productCode'].isin(self.lobs)]
+            df_choices = df_choices[df_choices['productCode'].apply(lambda val: any(item in val.split(',') for item in self.lobs))]
             unique_question_ids = df_choices['questionId'].unique()
             choice_container = list()
             for unique_question_id in unique_question_ids:

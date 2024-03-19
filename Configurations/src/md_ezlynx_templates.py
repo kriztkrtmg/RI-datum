@@ -1,10 +1,7 @@
 """Import modules"""
 import os
-import pandas as pd
 from util.config import SGException, logger
 from util.read_csv import load_csv
-
-pd.set_option('mode.chained_assignment', None)
 
 configuration_path = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 csv_path = os.path.join(configuration_path, 'csv')
@@ -40,17 +37,10 @@ class EzlynxTemplatesGenerator():
         """
         try:
             ezlynx_templates_container = []
-            appointment_file_path = os.path.join(csv_path, 'AppointmentSheet.csv')
-            appointment_df = load_csv(appointment_file_path)
-            appointment_df = appointment_df[
-                (appointment_df['agencyId'] == 'RENEGADE') &
-                (appointment_df['integrationType'] == 'EZLYNX') &
-                (appointment_df['renegadeAppointment'].str.lower() == 'true') &
-                (appointment_df['raterOrCarrierAppointment'].str.lower() == 'true')]
-            required_columns = ["productCode","state","environmentType","templateId"]
-            appointment_df = appointment_df[required_columns]
-            appointment_df.drop_duplicates(inplace=True)
-            all_docs = dict((id_comb, df) for id_comb, df in appointment_df.groupby([
+            ezlynx_template_file_path = os.path.join(csv_path, 'EzlynxTemplate.csv')
+            template_df = load_csv(ezlynx_template_file_path)
+            template_df.drop_duplicates(inplace=True)
+            all_docs = dict((id_comb, df) for id_comb, df in template_df.groupby([
                 'productCode','state']))
             for each_doc in all_docs:
                 doc_data_frame = all_docs.get(each_doc)

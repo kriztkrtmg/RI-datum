@@ -14,13 +14,11 @@ from src.question import QuestionSchemaGenerator
 from src.choice import ChoiceSchemaGenerator
 from util.config import SGException, logger
 from src.prism import PrismContainer
-
 #########################################################
 ###****------ Selecting mongo instance ---------****###
 #########################################################
 
 load_dotenv()
-CONNECTION_STRING = os.getenv('LOCAL_MONGO')
 
 #########################################################
 ###****-------- Argument configuration -----------****###
@@ -30,7 +28,7 @@ parser = argparse.ArgumentParser(
     description="Personal Line Question/Choices Schema Generator", usage='%(prog)s [options]',)
 parser.add_argument('--lob', '-l', choices=["AUTO", "HOME"], help='This is the name of lob you \
     want to deploy for Personal Line namely HOME or AUTO (default: %(default)s)S', required=True)
-parser.add_argument('--database', '-db', default="dev", choices=["dev", "qa", "uat", "prod"],
+parser.add_argument('--database', '-db', default="dev", choices=["dev", "qa", "prod"],
     help='This is the name of database you want to deploy to (default: %(default)s)S')
 parser.add_argument('--questions', '-q',
     help='flag indicating md_questions needs to be deployed', action='store_true')
@@ -42,6 +40,7 @@ parser.add_argument('--defaultCoverages', '-dc',
     help='flag indicating md_default_coverages needs to be deployed', action='store_true')
 arguments = parser.parse_args()
 
+
 # Ignore warning for chained assignment
 pd.options.mode.chained_assignment = None
 
@@ -50,7 +49,10 @@ pd.options.mode.chained_assignment = None
 #########################################################
 
 INSURANCE_LINE = 'PERSONAL'
-lobs = [arguments.lob]
+if arguments.lob == "HOME":
+    lobs = ["FLOOD","HOME"]
+else:
+    lobs = [arguments.lob]
 
 script_path = os.path.dirname(os.path.realpath(__file__))
 csv_path = os.path.join(script_path, 'csv')
@@ -61,7 +63,8 @@ CHOICE_SHEET_NAME = 'Choices'
 COVERAGE_SHEET_NAME = 'Coverages'
 COVERAGE_DEFAULT_SHEET_NAME = 'defaultCoverages'
 AGENCY_STANDARD_SHEET_NAME = 'AgencyStandards'
-EZLYNX_CARRIERS = get_ezlynx_carriers(lobs[0])
+
+EZLYNX_CARRIERS = get_ezlynx_carriers(lobs)
 
 collection_to_update = {
     'md_questions': arguments.questions,
@@ -69,6 +72,8 @@ collection_to_update = {
     'md_pl_coverage': arguments.coverages,
     'md_default_coverages': arguments.defaultCoverages
 }
+
+CONNECTION_STRING = os.getenv(arguments.database.upper() + "_MONGO")
 
 if arguments.database == "prod":
     SERVICE_PHOENIX = "phoenixDB"
@@ -156,7 +161,7 @@ def check_mongo(connection_string, max_server_sel_delay):
 
 
 if __name__ == '__main__':
-    connect = check_mongo(CONNECTION_STRING, 1000)
+    connect = check_mongo(CONNECTION_STRING, 5000)
     container = []
     logger.info(
         f'Transforming Data for Deploying {collection_check_list} for {arguments.lob}')
