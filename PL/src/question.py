@@ -263,6 +263,7 @@ class QuestionSchemaGenerator(object):
         else:
             logger.info('Carrier Specific Filter Created')
 
+
     def create_question_defaults(self, filename):
         """creating a question default
 
@@ -278,15 +279,16 @@ class QuestionSchemaGenerator(object):
             csv_file_path = os.path.join(self.csv_path, filename + '.csv')
             dataframe = pd.read_csv(csv_file_path, dtype=str)
             dataframe.replace(r" ", "", inplace=True)
-            dataframe = dataframe[~dataframe['defaultValue'].isna()]
-            refined_df = dataframe.reindex(columns=fields_list)
-            unique_question_ids = refined_df['questionId'].unique()
-            for unique_question_id in unique_question_ids:
-                sliced_df = dataframe[dataframe['questionId'] == unique_question_id]
-                default_values = sliced_df['defaultValue'].unique().tolist()
-                if len(default_values) > 0:
-                    logger.warning(
-                        f"QuestionId {unique_question_id} have defaults in carrierSpecificFilter.")
+            dataframe = dataframe[pd.notna(dataframe['defaultValue'])]
+            if not dataframe.empty:
+                refined_df = dataframe.reindex(columns=fields_list)
+                unique_question_ids = refined_df['questionId'].unique()
+                for unique_question_id in unique_question_ids:
+                    sliced_df = dataframe[dataframe['questionId'] == unique_question_id]
+                    default_values = sliced_df['defaultValue'].unique().tolist()
+                    if len(default_values) > 0:
+                        logger.warning(
+                            f"QuestionId {unique_question_id} have defaults in carrierSpecificFilter.")
         except SGException as exception:
             raise SGException(scope="create_question_defaults") from exception
         else:
