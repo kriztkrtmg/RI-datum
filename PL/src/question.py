@@ -309,7 +309,7 @@ class QuestionSchemaGenerator(object):
             (agency_standard_df["products"] == row['question-products'])
         ]
         if not ags_df.empty:
-            ags_df["value"] = [str(d) if d is not None else 'None' for d in ags_df["value"]]
+            ags_df["value"] = [str(d) if d is not None and not pd.isna(d) else 'None' for d in ags_df["value"]]
             ags_df["states"] = [d.split(',') for d in ags_df["states"]]
             ags_df = ags_df[["value","states"]]
             if 'defaults' in question_document:
