@@ -20,7 +20,7 @@ def handle_states(row):
     Returns:
         string: calculated states
     """
-    if isinstance(row["excluded_states"], str):
+    if isinstance(row["excluded_states"], str) and row["excluded_states"] :
         return ",".join(sorted(set(total_states) - set(row["excluded_states"].split(","))))
     return row["states"]
 
@@ -177,9 +177,9 @@ def deploy_coverage(coverage_filename, ags_filename, ezlynx_carriers):
     try:
         cov_csv_file_path = os.path.join(pl.csv_path, coverage_filename + '.csv')
         ags_csv_file_path = os.path.join(pl.csv_path, ags_filename + '.csv')
-        coverages_df = pd.read_csv(cov_csv_file_path, dtype=str)
+        coverages_df = pd.read_csv(cov_csv_file_path, dtype=str,keep_default_na=False)
         coverages_df = process_ezlynx_config(coverages_df, ezlynx_carriers)
-        agency_standard_df = pd.read_csv(ags_csv_file_path, dtype=str)
+        agency_standard_df = pd.read_csv(ags_csv_file_path, dtype=str,keep_default_na=False)
         coverages_df['priority'] = [int(d) for d in coverages_df['priority']]
         coverages_df['states'] = coverages_df.apply(handle_states, axis=1)
         coverages_df.drop(columns=['excluded_states','Remarks','Additional Remarks'], inplace=True)
