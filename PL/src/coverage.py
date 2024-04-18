@@ -20,7 +20,7 @@ def handle_states(row):
     Returns:
         string: calculated states
     """
-    if isinstance(row["excluded_states"], str) and row["excluded_states"]:
+    if isinstance(row["excluded_states"], str) and row["excluded_states"] :
         return ",".join(sorted(set(total_states) - set(row["excluded_states"].split(","))))
     return row["states"]
 
