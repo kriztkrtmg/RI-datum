@@ -140,7 +140,6 @@ cython_debug/
 # Excecl File
 *.xlsx
 *.csv
-
 #VScode file
 .vscode
 

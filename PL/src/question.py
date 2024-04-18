@@ -263,6 +263,7 @@ class QuestionSchemaGenerator(object):
         else:
             logger.info('Carrier Specific Filter Created')
 
+
     def create_question_defaults(self, filename):
         """creating a question default
 
