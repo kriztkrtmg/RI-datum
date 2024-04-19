@@ -155,7 +155,7 @@ def process_environment(agency_standard_df, dataframe_collections):
         if len(set(each_dataframe["priority"])) > 1:
             temp_dict["choices"] = create_choices_block(each_dataframe)
             dictionary_list.append(temp_dict)
-        elif not each_dataframe[each_dataframe["parentElementName"].notna()].empty:
+        elif not each_dataframe[each_dataframe["parentElementName"].notna() & (each_dataframe["parentElementName"] != "")].empty:
             temp_dict["range"] = create_range(each_dataframe)
             temp_dict["parentElementName"] = each_dataframe["parentElementName"].iloc[0]
             dictionary_list.append(temp_dict)
