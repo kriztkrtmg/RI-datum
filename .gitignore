@@ -148,3 +148,6 @@ cython_debug/
 
 # MAC file
 .DS_Store
+
+# ini file
+*.ini
