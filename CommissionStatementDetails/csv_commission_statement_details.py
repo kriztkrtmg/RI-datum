@@ -2,7 +2,6 @@
 import os
 import argparse
 import pandas as pd
-from simple_salesforce import Salesforce
 from queries_and_configs import *
 from connection import get_connection
 
