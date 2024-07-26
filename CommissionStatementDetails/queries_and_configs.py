@@ -62,7 +62,8 @@ ap_disbursement_soql= '''
         AcctSeed__Cash_Disbursement__r.AcctSeed__Disbursement_Date__c,
         AcctSeed__Cash_Disbursement__r.AcctSeed__Payment_Status__c,
         AcctSeed__Cash_Disbursement__r.AcctSeed__Status__c,
-        AcctSeed__Cash_Disbursement__r.AcctSeed__Reference__c
+        AcctSeed__Cash_Disbursement__r.AcctSeed__Reference__c,
+        AcctSeed__Cash_Disbursement__r.AcctSeed__Payee__c
     FROM
         AcctSeed__AP_Disbursement__c
 '''
@@ -119,6 +120,7 @@ col_rn_config = {
         "AcctSeed__Cash_Disbursement__r.AcctSeed__Payment_Status__c" : "Cash_Disbursement_Payment_Status__c",
         "AcctSeed__Cash_Disbursement__r.AcctSeed__Status__c" : "Cash_Disbursement_Posting_Status__c",
         "AcctSeed__Cash_Disbursement__r.AcctSeed__Reference__c" : "Cash_Disbursement_Reference__c",
+        "AcctSeed__Cash_Disbursement__r.AcctSeed__Payee__c" : "Cash_Disbursement_Payee__c",
         "AcctSeed__Paid_Amount__c" : "AP_Disbursement_Applied_Amount__c",
         "AcctSeed__Accounting_Period__c" : "AP_Disbursement_Accounting_Period__c",
         "AcctSeed__Disbursement_Period__c" : "AP_Disbursement_Disbursement_Period__c",

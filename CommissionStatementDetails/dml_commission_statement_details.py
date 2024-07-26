@@ -28,6 +28,8 @@ def deleteRecords():
     query = "SELECT Id FROM Commission_Statement_Details__c"
     response = sf.query_all(query)
     records_to_delete = [{'Id': record['Id']} for record in response['records']]
+    if len(records_to_delete) == 0:
+        return True
     print("Total Records to delete: ", len(records_to_delete))
     try:
         sf.bulk.Commission_Statement_Details__c.delete(records_to_delete)
