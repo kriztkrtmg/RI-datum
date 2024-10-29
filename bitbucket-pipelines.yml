@@ -7,7 +7,7 @@ pipelines:
           name: Create config.ini and Build Docker Image
           script:
             - mkdir -p datasync/
-            - cp -rf CommissionStatementDetails/requirement.txt datasync/
+            - cp -rf CommissionStatementDetails/requirements.txt datasync/
             - cp -rf CommissionStatementDetails/queries_and_configs.py datasync/
             - cp -rf CommissionStatementDetails/connection.py datasync/
             - cp -rf CommissionStatementDetails/commission_statement_details_v2.py datasync/
