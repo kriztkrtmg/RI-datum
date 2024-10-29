@@ -1,5 +1,8 @@
 image: atlassian/default-image:4
 
+options:
+  docker: true
+
 pipelines:
   branches:
     feature/*:
