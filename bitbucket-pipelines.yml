@@ -31,7 +31,7 @@ pipelines:
       - step:
           name: Run ECS Task
           script:
-            - pipe: atlassian/aws-cli-run:1.0.0
+            - pipe: atlassian/aws-cli-run
               variables:
                 AWS_ACCESS_KEY_ID: $PROD_RI_AWS_ACCESS_KEY_ID
                 AWS_SECRET_ACCESS_KEY: $PROD_RI_AWS_SECRET_ACCESS_KEY
