@@ -10,10 +10,11 @@ pipelines:
             - cp -rf CommissionStatementDetails/requirements.txt datasync/
             - cp -rf CommissionStatementDetails/queries_and_configs.py datasync/
             - cp -rf CommissionStatementDetails/connection.py datasync/
-            - cp -rf CommissionStatementDetails/commission_statement_details_v2.py datasync/
+            - cp -rf CommissionStatementDetails/commission_statement_details_v3.py datasync/
             - cp -rf CommissionStatementDetails/Dockerfile datasync/
             - echo "[prod]" > datasync/config.ini
             - echo "UN = ${SF_UN_PROD}" >> datasync/config.ini
             - echo "PW = ${SF_PWD_PROD}" >> datasync/config.ini
             - echo "TKN = ${SF_TKN_PROD}" >> datasync/config.ini
             - cat datasync/config.ini
+            - docker build -t csd-datasync-image datasync/
