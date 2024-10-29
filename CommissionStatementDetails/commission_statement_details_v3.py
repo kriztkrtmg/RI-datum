@@ -121,6 +121,7 @@ def create_metadata():
     ap_disbursement_df = get_normalize_csv(ap_disbursement_csv_path, ap_disbursement_soql, 'ap_disbursement')
     merged_df = process_merges(billing_df, payable_df, payable_line_df, commission_rate_df, ap_disbursement_df)
     merged_df.to_csv(outfile_csv_path, index=False)
+    logger.info("Metadata length :", len(merged_df))
     logger.info("Metadata extracted and merged successfully...")
 
 def type_conversion(data_frame):
