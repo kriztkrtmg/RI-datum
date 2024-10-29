@@ -233,8 +233,8 @@ if __name__ == "__main__":
     sf = get_connection(config_ini_file_path, args.environment)
 
     logger.info("Extracting metadata...")
-    # if not os.path.exists(outfile_csv_path):
-    #     create_metadata()
+    if not os.path.exists(outfile_csv_path):
+        create_metadata()
     
     # data_frame = pd.read_csv(outfile_csv_path, dtype=str)
     # insert_list, delete_list = determine_insert_delete_records(data_frame)
