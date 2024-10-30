@@ -7,7 +7,7 @@ pipelines:
   branches:
     feature/*:
       - step:
-          name: Build Docker Image
+          name: Build and Push Docker Image
           script:
             - mkdir -p datasync/
             - cp -rf CommissionStatementDetails/requirements.txt datasync/
@@ -29,7 +29,7 @@ pipelines:
                 TAGS: csd-datasync-image-prod
 
       - step:
-          name: Run ECS Task
+          name: Run ECS Task - Sync commission data to Commission_Statement_Details__c object
           image: atlassian/pipelines-awscli
           script:
             - export AWS_ACCESS_KEY_ID=$PROD_RI_AWS_ACCESS_KEY_ID
@@ -39,5 +39,6 @@ pipelines:
               aws ecs run-task --cluster $ECS_CLUSTER \
               --task-definition $ECS_TASK_DEFINITION \
               --launch-type FARGATE \
+              --count 1 \
               --network-configuration "awsvpcConfiguration={subnets=[$PROD_ECS_PRIVATE_1A, $PROD_ECS_PRIVATE_1B],securityGroups=[$SECURITY_GROUP],assignPublicIp=ENABLED}"
 
