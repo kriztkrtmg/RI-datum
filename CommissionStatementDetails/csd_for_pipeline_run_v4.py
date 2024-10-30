@@ -260,12 +260,5 @@ if __name__ == "__main__":
         shutil.rmtree(source_folder_path)
         shutil.rmtree(output_folder_path)
     logger.info("Process completed...")
-    x = 5
-    y = {"name": "John Doe","age": 30,"city": "New York","is_student": False,"courses": ["Math", "Science", "History"],"address": {"street": "123 Main St","zip": "10001"}}
-    result_string = json.dumps(y, indent=4)
-    MESSAGE_FOR_SNS.append(f"Total Records to Insert: {x}")
-    MESSAGE_FOR_SNS.append(f"Total Records Inserted: {x-1}")
-    MESSAGE_FOR_SNS.append(f"Total Records Failed to Insert: {x-4}")
-    MESSAGE_FOR_SNS.append(f"Insert Error report: {result_string}")
     if MESSAGE_FOR_SNS:
         send_sns_message(MESSAGE_FOR_SNS)
