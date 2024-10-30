@@ -34,6 +34,8 @@ pipelines:
             - echo "UN = ${SF_UN_PROD}" >> datasync/config.ini
             - echo "PW = ${SF_PWD_PROD}" >> datasync/config.ini
             - echo "TKN = ${SF_TKN_PROD}" >> datasync/config.ini
+            - echo "AWS_ECR_REPO = $AWS_ECR_REPO"
+            - echo "AWS_ECR_IMAGE_TAG = $AWS_ECR_IMAGE_TAG"
             - docker build -t $AWS_ECR_REPO:$AWS_ECR_IMAGE_TAG datasync/
             - pipe: atlassian/aws-ecr-push-image:2.4.2
               variables:
