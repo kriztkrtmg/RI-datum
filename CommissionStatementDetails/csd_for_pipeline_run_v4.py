@@ -228,14 +228,21 @@ def insertRecords(list_of_records):
 
 def send_sns_message(message_logs):
     sns_client = boto3.client('sns', region_name = 'us-east-1')
-    message_logs[0] = "Commission data sync report"
-    report_string = "\n\n".join(message_logs)
+    if message_logs:
+        message_logs[0] = "Commission Data Sync Report"
+        report_string = "\n\n".join(message_logs)
+    else:
+        message_logs = [
+            "Commission Data Sync Report",
+            "Today’s evaluation indicates that the commission data is fully synchronized and up to date. Therefore, there is no need to perform any sync actions at this moment."
+            ]
+        report_string = "\n\n".join(message_logs)
     try:
         response = sns_client.publish(
             TopicArn = os.getenv('SNS_TOPIC_ARN'),
             Message = report_string
         )
-        logger.info(f"SNS Message published successfully")
+        logger.info(f"SNS Message published successfully : {response}")
     except Exception as e:
         logger.info(f"Error in sending SNS message: {e}")
 
@@ -260,5 +267,4 @@ if __name__ == "__main__":
         shutil.rmtree(source_folder_path)
         shutil.rmtree(output_folder_path)
     logger.info("Process completed...")
-    if MESSAGE_FOR_SNS:
-        send_sns_message(MESSAGE_FOR_SNS)
+    send_sns_message(MESSAGE_FOR_SNS)
