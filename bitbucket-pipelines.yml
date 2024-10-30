@@ -28,7 +28,7 @@ pipelines:
             - cp -rf CommissionStatementDetails/requirements.txt datasync/
             - cp -rf CommissionStatementDetails/queries_and_configs.py datasync/
             - cp -rf CommissionStatementDetails/connection.py datasync/
-            - cp -rf CommissionStatementDetails/commission_statement_details_v3.py datasync/
+            - cp -rf CommissionStatementDetails/csd_for_pipeline_run_v4.py datasync/
             - cp -rf CommissionStatementDetails/Dockerfile datasync/
             - echo "[prod]" > datasync/config.ini
             - echo "UN = ${SF_UN_PROD}" >> datasync/config.ini
