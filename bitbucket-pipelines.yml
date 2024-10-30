@@ -36,9 +36,8 @@ pipelines:
             - export AWS_SECRET_ACCESS_KEY=$PROD_RI_AWS_SECRET_ACCESS_KEY
             - export AWS_DEFAULT_REGION=$PROD_RI_AWS_DEFAULT_REGION
             - |
-              aws ecs run-task --cluster "$ECS_CLUSTER" \
-              --task-definition "$ECS_TASK_DEFINITION" \
+              aws ecs run-task --cluster $ECS_CLUSTER \
+              --task-definition $ECS_TASK_DEFINITION \
               --launch-type FARGATE \
-              --network-configuration "awsvpcConfiguration={subnets=[$PROD_ECS_PRIVATE_1A, $PROD_ECS_PRIVATE_1B],securityGroups=[$SECURITY_GROUP],assignPublicIp=ENABLED}" \
-              --overrides '{"containerOverrides":[{"name": "'"$ECS_CONTAINER"'", "image": "'"$ECR_IMAGE"'"}]}'
+              --network-configuration "awsvpcConfiguration={subnets=[$PROD_ECS_PRIVATE_1A, $PROD_ECS_PRIVATE_1B],securityGroups=[$SECURITY_GROUP],assignPublicIp=ENABLED}"
 
