@@ -226,18 +226,18 @@ def insertRecords(list_of_records):
         MESSAGE_FOR_SNS.append(f"Total Records Failed to Insert: {failed_count}")
 
 
-def send_sns_message(message_logs):
-    sns_client = boto3.client('sns', region_name = os.getenv('PROD_RI_AWS_DEFAULT_REGION'))
-    message_logs[0] = "Commission data sync report"
-    report_string = "\n\n".join(message_logs)
-    try:
-        response = sns_client.publish(
-            TopicArn = os.getenv('SNS_TOPIC_ARN'),
-            Message = report_string
-        )
-        logger.info(f"SNS Message published successfully")
-    except Exception as e:
-        logger.info(f"Error in sending SNS message: {e}")
+# def send_sns_message(message_logs):
+#     sns_client = boto3.client('sns', region_name = os.getenv('PROD_RI_AWS_DEFAULT_REGION'))
+#     message_logs[0] = "Commission data sync report"
+#     report_string = "\n\n".join(message_logs)
+#     try:
+#         response = sns_client.publish(
+#             TopicArn = os.getenv('SNS_TOPIC_ARN'),
+#             Message = report_string
+#         )
+#         logger.info(f"SNS Message published successfully")
+#     except Exception as e:
+#         logger.info(f"Error in sending SNS message: {e}")
 
 ###-------------------- CREATE METADATA RESULT CSV ------------------------------------------------------###
     
@@ -267,5 +267,5 @@ if __name__ == "__main__":
     MESSAGE_FOR_SNS.append(f"Total Records Inserted: {x-1}")
     MESSAGE_FOR_SNS.append(f"Total Records Failed to Insert: {x-4}")
     MESSAGE_FOR_SNS.append(f"Insert Error report: {result_string}")
-    if MESSAGE_FOR_SNS:
-        send_sns_message(MESSAGE_FOR_SNS)
+    # if MESSAGE_FOR_SNS:
+    #     send_sns_message(MESSAGE_FOR_SNS)
