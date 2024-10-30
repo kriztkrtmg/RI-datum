@@ -1,9 +1,17 @@
 """
-    Delete existing, Create & Insert Metadata for Commission_Statement_Details__c
+    Commission data syncing process for Salesforce Commission_Statement_Details__c Object.
+        - Create metadata records for Commission_Statement_Details__c.
+        - Compare with the existing records.
+        - Delete the changed records.
+        - Insert the changed records with new records.
+    
+    ## author : "Christopher Thokar"
+    ## credits : "Sandeep Sigdel"
 """
 import os
-import io
+import sys
 import json
+import boto3
 import shutil
 import logging
 import hashlib
@@ -22,21 +30,16 @@ parser.add_argument('--environment', '-env', choices=['prod','qa'])
 parser.add_argument('--resetFolders', '-reset', choices=['y', 'n'], default= 'n')
 args = parser.parse_args()
 
-log_stream = io.StringIO()
-logger = logging.getLogger("dualLogger")
-logger.setLevel(logging.INFO)
+logging.basicConfig(stream=sys.stdout,
+                    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+                    datefmt='%d-%b-%y %H:%M:%S',
+                    level=logging.INFO)
 
-console_handler = logging.StreamHandler()
-console_handler.setLevel(logging.INFO)
-memory_handler = logging.StreamHandler(log_stream)
-memory_handler.setLevel(logging.INFO)
-
-if logger.hasHandlers():
-    logger.handlers.clear()
-logger.addHandler(console_handler)
-logger.addHandler(memory_handler)
+logger = logging.getLogger(__name__)
+logger.info('Logger Setup Completed')
 
 BATCH_SIZE = 5000
+MESSAGE_FOR_SNS = []
 root_dir = os.path.dirname(os.path.realpath(__file__))
 config_ini_file_path = os.path.join(root_dir, 'config.ini')
 source_folder_path = os.path.join(root_dir, 'src_renamed_cols')
@@ -121,7 +124,6 @@ def create_metadata():
     ap_disbursement_df = get_normalize_csv(ap_disbursement_csv_path, ap_disbursement_soql, 'ap_disbursement')
     merged_df = process_merges(billing_df, payable_df, payable_line_df, commission_rate_df, ap_disbursement_df)
     merged_df.to_csv(outfile_csv_path, index=False)
-    logger.info(f"Metadata length : {len(merged_df)}")
     logger.info("Metadata extracted and merged successfully...")
 
 def type_conversion(data_frame):
@@ -191,6 +193,7 @@ def insertRecords(list_of_records):
     else:
         logger.info(f"Bulk insert job started...")
         logger.info(f"Total Records to insert: {len(list_of_records)}")
+        MESSAGE_FOR_SNS.append(f"Total Records to insert: {len(list_of_records)}")
         error_result = []
         success_count = 0
         failed_count = 0
@@ -215,17 +218,26 @@ def insertRecords(list_of_records):
             result_dict = result_df.to_dict(orient='records')
             result_string = json.dumps(result_dict, indent=4)
             logger.info(f"Insert Error report : {result_string}")
+            MESSAGE_FOR_SNS.append(f"Insert Error report : {result_string}")
 
         logger.info(f"Total Records Inserted : {success_count}")
+        MESSAGE_FOR_SNS.append(f"Total Records Inserted : {success_count}")
         logger.info(f"Total Records Failed to Insert: {failed_count}")
+        MESSAGE_FOR_SNS.append(f"Total Records Failed to Insert: {failed_count}")
 
-# Function to retrieve the final log as a single string
-def get_final_log_output():
-    memory_handler.flush()
-    final_log_output = log_stream.getvalue()
-    memory_handler.close()
-    log_stream.close()
-    return final_log_output
+
+def send_sns_message(message_logs):
+    sns_client = boto3.client('sns', region_name = os.getenv('PROD_RI_AWS_DEFAULT_REGION'))
+    message_logs[0] = "Commission data sync report"
+    report_string = "\n\n".join(message_logs)
+    try:
+        response = sns_client.publish(
+            TopicArn = os.getenv('SNS_TOPIC_ARN'),
+            Message = report_string
+        )
+        logger.info(f"SNS Message published successfully")
+    except Exception as e:
+        logger.info(f"Error in sending SNS message: {e}")
 
 ###-------------------- CREATE METADATA RESULT CSV ------------------------------------------------------###
     
@@ -248,5 +260,12 @@ if __name__ == "__main__":
         shutil.rmtree(source_folder_path)
         shutil.rmtree(output_folder_path)
     logger.info("Process completed...")
-    all_logs = get_final_log_output()
-    print(all_logs)
+    x = 5
+    y = {"name": "John Doe","age": 30,"city": "New York","is_student": False,"courses": ["Math", "Science", "History"],"address": {"street": "123 Main St","zip": "10001"}}
+    result_string = json.dumps(y, indent=4)
+    MESSAGE_FOR_SNS.append(f"Total Records to Insert: {x}")
+    MESSAGE_FOR_SNS.append(f"Total Records Inserted: {x-1}")
+    MESSAGE_FOR_SNS.append(f"Total Records Failed to Insert: {x-4}")
+    MESSAGE_FOR_SNS.append(f"Insert Error report: {result_string}")
+    if MESSAGE_FOR_SNS:
+        send_sns_message(MESSAGE_FOR_SNS)
