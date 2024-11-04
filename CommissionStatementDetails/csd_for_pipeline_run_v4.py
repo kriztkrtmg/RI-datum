@@ -104,7 +104,7 @@ def config_policyId(row):
         return row['Policy_Id__c_Billing']
     elif not isinstance(row['Policy_Id__c_Billing'], str) and isinstance(row['Policy_Id__c_Payable'], str):
         return row['Policy_Id__c_Payable']
-    return "Not Same"
+    return f"Policy is different between billing with its related payable records. BillingId: {row['Billing_Id__c']} --- PayableId: {row['Payable_Id__c']}"
 
 def process_merges(billing_df, payable_df, payable_line_df, commission_rate_df, ap_disbursement_df):
     merged_df = pd.merge(billing_df, payable_df, on=['Billing_Id__c'], how='outer', suffixes=['_Billing', '_Payable'])
