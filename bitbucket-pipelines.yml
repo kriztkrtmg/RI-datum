@@ -20,7 +20,7 @@ definitions:
 
 pipelines:
   branches:
-    feature/*:
+    master:
       - step:
           name: Build and Push Docker Image
           script:
