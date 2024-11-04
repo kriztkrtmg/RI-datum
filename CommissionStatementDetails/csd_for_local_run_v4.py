@@ -54,6 +54,8 @@ ap_disbursement_csv_path = os.path.join(source_folder_path, 'ap_disbursement.csv
 commission_rate_csv_path = os.path.join(source_folder_path, 'commission_rate.csv')
 outfile_csv_path = os.path.join(output_folder_path, 'Commission_Statement_Details.csv')
 error_report_csv_path = os.path.join(output_folder_path, 'insert_error.csv')
+records_to_delete_csv_path = os.path.join(output_folder_path, 'records_to_delete.csv')
+records_to_insert_csv_path = os.path.join(output_folder_path, 'records_to_insert.csv')
 
 
 ###-------------------- GET CSV ----------------------------------------------------------------###
@@ -161,6 +163,12 @@ def determine_insert_delete_records(data_frame):
     existing_comparison_keys = {d['Comparison_Key__c'] for d in csd_list}
     records_to_insert = [d for d in fresh_json if d['Comparison_Key__c'] not in existing_comparison_keys]
 
+    logger.info(f"Total Records to delete: {len(total_records_to_delete)}")
+    pd.DataFrame(total_records_to_delete).to_csv(records_to_delete_csv_path, index=False)
+
+    logger.info(f"Total Records to insert: {len(records_to_insert)}")
+    pd.DataFrame(records_to_insert).to_csv(records_to_insert_csv_path, index=False)
+
     return records_to_insert, total_records_to_delete
 
 ###-------------------- PROCESS DATA INSERTION & DELETION --------------------------------------###
@@ -225,8 +233,8 @@ if __name__ == "__main__":
     if not os.path.exists(outfile_csv_path):
         create_metadata()
     
-    # data_frame = pd.read_csv(outfile_csv_path, dtype=str)
-    # insert_list, delete_list = determine_insert_delete_records(data_frame)
+    data_frame = pd.read_csv(outfile_csv_path, dtype=str)
+    insert_list, delete_list = determine_insert_delete_records(data_frame)
     
     # if deleteRecords(delete_list):
     #     insertRecords(insert_list)
