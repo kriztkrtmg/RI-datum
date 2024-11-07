@@ -256,11 +256,11 @@ if __name__ == "__main__":
     if not os.path.exists(outfile_csv_path):
         create_metadata()
     
-    # data_frame = pd.read_csv(outfile_csv_path, dtype=str)
-    # insert_list, delete_list = determine_insert_delete_records(data_frame)
+    data_frame = pd.read_csv(outfile_csv_path, dtype=str)
+    insert_list, delete_list = determine_insert_delete_records(data_frame)
     
-    # if deleteRecords(delete_list):
-    #     insertRecords(insert_list)
+    if deleteRecords(delete_list):
+        insertRecords(insert_list)
     
     if(args.resetFolders == 'y'):
         print('Deleting extracted files...')
