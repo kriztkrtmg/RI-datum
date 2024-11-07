@@ -1,10 +1,15 @@
 """
-    Delete existing, Create & Insert Metadata for Commission_Statement_Details__c
+    Commission data syncing process for Salesforce Commission_Statement_Details__c Object.
+        - Create metadata records for Commission_Statement_Details__c.
+        - Compare with the existing records.
+        - Delete the changed records.
+        - Insert the changed records with new records.
+    
+    ## author : "Christopher Thokar"
+    ## credits : "Sandeep Sigdel"
 """
 import os
-import io
-import json
-import shutil
+import sys
 import logging
 import hashlib
 import argparse
@@ -19,22 +24,15 @@ from simple_salesforce import Salesforce, SalesforceMalformedRequest
 
 parser = argparse.ArgumentParser(description="Argument configs for org selection")
 parser.add_argument('--environment', '-env', choices=['prod','qa'])
-parser.add_argument('--resetFolders', '-reset', choices=['y', 'n'], default= 'n')
 args = parser.parse_args()
 
-log_stream = io.StringIO()
-logger = logging.getLogger("dualLogger")
-logger.setLevel(logging.INFO)
+logging.basicConfig(stream=sys.stdout,
+                    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+                    datefmt='%d-%b-%y %H:%M:%S',
+                    level=logging.INFO)
 
-console_handler = logging.StreamHandler()
-console_handler.setLevel(logging.INFO)
-memory_handler = logging.StreamHandler(log_stream)
-memory_handler.setLevel(logging.INFO)
-
-if logger.hasHandlers():
-    logger.handlers.clear()
-logger.addHandler(console_handler)
-logger.addHandler(memory_handler)
+logger = logging.getLogger(__name__)
+logger.info('Logger Setup Completed')
 
 BATCH_SIZE = 5000
 root_dir = os.path.dirname(os.path.realpath(__file__))
@@ -56,6 +54,8 @@ ap_disbursement_csv_path = os.path.join(source_folder_path, 'ap_disbursement.csv
 commission_rate_csv_path = os.path.join(source_folder_path, 'commission_rate.csv')
 outfile_csv_path = os.path.join(output_folder_path, 'Commission_Statement_Details.csv')
 error_report_csv_path = os.path.join(output_folder_path, 'insert_error.csv')
+records_to_delete_csv_path = os.path.join(output_folder_path, 'records_to_delete.csv')
+records_to_insert_csv_path = os.path.join(output_folder_path, 'records_to_insert.csv')
 
 
 ###-------------------- GET CSV ----------------------------------------------------------------###
@@ -101,7 +101,7 @@ def config_policyId(row):
         return row['Policy_Id__c_Billing']
     elif not isinstance(row['Policy_Id__c_Billing'], str) and isinstance(row['Policy_Id__c_Payable'], str):
         return row['Policy_Id__c_Payable']
-    return "Not Same"
+    return f"Policy is different between billing with its related payable records. BillingId: {row['Billing_Id__c']} --- PayableId: {row['Payable_Id__c']}"
 
 def process_merges(billing_df, payable_df, payable_line_df, commission_rate_df, ap_disbursement_df):
     merged_df = pd.merge(billing_df, payable_df, on=['Billing_Id__c'], how='outer', suffixes=['_Billing', '_Payable'])
@@ -163,6 +163,12 @@ def determine_insert_delete_records(data_frame):
     existing_comparison_keys = {d['Comparison_Key__c'] for d in csd_list}
     records_to_insert = [d for d in fresh_json if d['Comparison_Key__c'] not in existing_comparison_keys]
 
+    logger.info(f"Total Records to delete: {len(total_records_to_delete)}")
+    pd.DataFrame(total_records_to_delete).to_csv(records_to_delete_csv_path, index=False)
+
+    logger.info(f"Total Records to insert: {len(records_to_insert)}")
+    pd.DataFrame(records_to_insert).to_csv(records_to_insert_csv_path, index=False)
+
     return records_to_insert, total_records_to_delete
 
 ###-------------------- PROCESS DATA INSERTION & DELETION --------------------------------------###
@@ -211,20 +217,10 @@ def insertRecords(list_of_records):
         result_df = pd.DataFrame(error_result)
         if not result_df.empty:
             result_df.to_csv(error_report_csv_path, index=False)
-            result_dict = result_df.to_dict(orient='records')
-            result_string = json.dumps(result_dict, indent=4)
-            logger.info(f"Insert Error report : {result_string}")
 
         logger.info(f"Total Records Inserted : {success_count}")
         logger.info(f"Total Records Failed to Insert: {failed_count}")
 
-# Function to retrieve the final log as a single string
-def get_final_log_output():
-    memory_handler.flush()
-    final_log_output = log_stream.getvalue()
-    memory_handler.close()
-    log_stream.close()
-    return final_log_output
 
 ###-------------------- CREATE METADATA RESULT CSV ------------------------------------------------------###
     
@@ -233,19 +229,13 @@ if __name__ == "__main__":
     sf = get_connection(config_ini_file_path, args.environment)
 
     logger.info("Extracting metadata...")
-    # if not os.path.exists(outfile_csv_path):
-    #     create_metadata()
+    if not os.path.exists(outfile_csv_path):
+        create_metadata()
     
-    # data_frame = pd.read_csv(outfile_csv_path, dtype=str)
-    # insert_list, delete_list = determine_insert_delete_records(data_frame)
+    data_frame = pd.read_csv(outfile_csv_path, dtype=str)
+    insert_list, delete_list = determine_insert_delete_records(data_frame)
     
     # if deleteRecords(delete_list):
     #     insertRecords(insert_list)
-    
-    if(args.resetFolders == 'y'):
-        print('Deleting extracted files...')
-        shutil.rmtree(source_folder_path)
-        shutil.rmtree(output_folder_path)
+
     logger.info("Process completed...")
-    all_logs = get_final_log_output()
-    print(all_logs)
