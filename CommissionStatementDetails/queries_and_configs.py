@@ -1,5 +1,13 @@
 ###-------------------- QUERIES ----------------------------------------------------------------###
 
+commission_statement_details_soql = '''
+    SELECT
+        Id,
+        Comparison_Key__c
+    FROM
+        Commission_Statement_Details__c
+'''
+
 ###-------------------- Query 1: Billing -> Policy ---------------------------------------------###
 billing_soql = '''
     SELECT

@@ -1,6 +1,5 @@
 FROM python:3.11
 WORKDIR /app
-COPY requirements.txt .
+COPY requirements.txt connection.py csd_for_pipeline_run_v4.py queries_and_configs.py config.ini .
 RUN pip3 install --no-cache-dir -r requirements.txt
-COPY . .
-CMD ["python3", "commission_statement_details_v2.py", "-env", "prod"]
+CMD ["python3", "csd_for_pipeline_run_v4.py", "-env", "prod", "-reset", "y"]
