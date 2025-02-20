@@ -86,7 +86,7 @@ bool_fields = ['display', 'propagation', 'fullQuote', 'mandatory', 'validation',
             'generateRegexUsingParentAnswer', 'eligiblility', 'checkCarrierIneligibility', 'isArray', 'discount',
             'premiumFactor', 'mapped', 'isNCCIDrillDowns', 'isPrimaryClassCodeSpecific', 'displayGroupDisclaimer']
 nested_fields = ['validationCondition', 'propagationCondition',
-            'subQuestions', 'carriers', 'disclaimers']
+            'subQuestions', 'carriers', 'disclaimers', 'validationMessageMap']
 list_fields = ['groupCodes', 'questionIds', 'states', 'excludedStates', 'products', 'parentQuestionIds',
             'excludedIndustries', 'industries', 'dependentQuestionIds']
 string_fields = ['subHeaderTitle', 'subHeaderCode', '_id', 'headerId', 'questionNature', 'questionCategory', 'label',
