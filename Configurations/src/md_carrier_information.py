@@ -1,5 +1,6 @@
 """Import modules"""
 import os
+import json
 import pandas as pd
 from util.config import SGException, logger
 from util.read_csv import load_csv
@@ -15,6 +16,13 @@ class CarrierInformationGenerator(object):
     def __init__(self, env):
         self.environment_type = "PROD" if env == "prod" else "UAT"
 
+    def safe_json_parse(self, data):
+        try:
+            return json.loads(data) if data else None
+        except json.JSONDecodeError:
+            logger.error(f"Invalid JSON format: {data}")
+            return None
+
     def create_state_config(self, data_frame):
         """create stateConfig section
 
@@ -27,12 +35,15 @@ class CarrierInformationGenerator(object):
         """
         state_config_keys = [
             "initialInterval","maxAttempts","maxInterval","multiplier",
-            "responseWaitTime","state","integrationType","carrierId","subcodeFieldName","subcodeFieldType"]
+            "responseWaitTime","state","integrationType","carrierId","subcodeFieldName","subcodeFieldType","propertyValues"]
         int_cols = ["initialInterval","maxAttempts","maxInterval","multiplier","responseWaitTime"]
+        json_cols = ["propertyValues"]
         data_frame = data_frame[state_config_keys]
         for column in int_cols:
             data_frame[column] = pd.to_numeric(
                 data_frame[column], downcast='integer', errors='coerce').astype('Int64')
+        for column in json_cols:
+            data_frame[column] = data_frame[column].apply(self.safe_json_parse)
         data_dict = data_frame.to_dict(orient="records")
         data_dict = [{k: v for k, v in row.items() if not (pd.isna(v) or v in ["","None"] )} for row in data_dict]
         return data_dict
