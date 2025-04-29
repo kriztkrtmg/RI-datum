@@ -106,7 +106,7 @@ class LineOfBusinessGenerator(object):
                     "carrierWebsite": temp_df['carrierWebsite'].iloc[0],
                     "enabled": True,
                     "_class": "com.renegade.phoenix.metadata.LineOfBusinessMetaData",
-                    "carrierLogo":"https://sage-image.s3.amazonaws.com/sage_icons/carriers/ic_"
+                    "carrierLogo":"https://s3.amazonaws.com/ri.sage-image/carriers/ic_"
                         + (each_doc[-1]).lower()+ ".png",
                     "jurisdictions": self.create_jurisdiction(temp_df)   
                 }
