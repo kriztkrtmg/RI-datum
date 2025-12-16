@@ -40,5 +40,4 @@ class DataExtractor(object):
         policy_details_df = self.get_policy_details()
         policy_details_df = policy_details_df[required_columns]
         policy_details_df = policy_details_df.rename(columns=field_mapper)
-        policy_details_df.to_excel('policy_v3.xlsx', index=False)
         return policy_details_df

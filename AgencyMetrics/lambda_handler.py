@@ -17,8 +17,6 @@ def lambda_handler(event, context):
         runner_script = os.path.join(script_dir, 'agency_metrics_runner.py')
         cmd = [sys.executable, runner_script, '-env', env]
         print(f"Executing command: {' '.join(cmd)}")
-        print(f"Working directory: {script_dir}")
-        print(f"Script exists: {os.path.exists(runner_script)}")
 
         result = subprocess.run(
             cmd,
@@ -27,16 +25,6 @@ def lambda_handler(event, context):
             text=True,
             timeout=14*60  # 14 minutes timeout
         )
-
-        print("=" * 80)
-        print("STDOUT:")
-        print(result.stdout)
-        print("=" * 80)
-        print("STDERR:")
-        print(result.stderr)
-        print("=" * 80)
-        print(f"Return code: {result.returncode}")
-        print("=" * 80)
 
         if result.returncode == 0:
             print("✓ agency_metrics_runner.py completed successfully")
