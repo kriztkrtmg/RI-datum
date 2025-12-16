@@ -3,17 +3,18 @@
 run_script() {
     SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
     PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-    
-    mkdir -p snapshot/{Config,Connector,Extractor,Loader,util}
-    cp -rf AgencyMetrics/Connector/*.py snapshot/Connector/
-    cp -rf AgencyMetrics/Extractor/*.py snapshot/Extractor/
-    cp -rf AgencyMetrics/Loader/*.py snapshot/Loader/
-    cp -rf AgencyMetrics/util/*.py snapshot/util/
 
-    cp -rf AgencyMetrics/agency_metrics_runner.py snapshot/
-    cp -rf AgencyMetrics/lambda_handler.py snapshot/
-    cp -rf AgencyMetrics/requirements.txt snapshot/
-    cp -rf AgencyMetrics/Dockerfile snapshot/
+    mkdir -p snapshot/{Config,Connector,Extractor,Loader,util}
+
+    cp -rf "${PROJECT_ROOT}/AgencyMetrics/Connector/"*.py snapshot/Connector/
+    cp -rf "${PROJECT_ROOT}/AgencyMetrics/Extractor/"*.py snapshot/Extractor/
+    cp -rf "${PROJECT_ROOT}/AgencyMetrics/Loader/"*.py snapshot/Loader/
+    cp -rf "${PROJECT_ROOT}/AgencyMetrics/util/"*.py snapshot/util/
+
+    cp -rf "${PROJECT_ROOT}/AgencyMetrics/agency_metrics_runner.py" snapshot/
+    cp -rf "${PROJECT_ROOT}/AgencyMetrics/lambda_handler.py" snapshot/
+    cp -rf "${PROJECT_ROOT}/AgencyMetrics/requirements.txt" snapshot/
+    cp -rf "${PROJECT_ROOT}/AgencyMetrics/DockerFile" snapshot/
 
     echo "[SF-PROD]" > snapshot/Config/agency_config.ini
     echo "password = ${SF_PWD_PROD}" >> snapshot/Config/agency_config.ini
