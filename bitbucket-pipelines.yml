@@ -63,6 +63,12 @@ definitions:
           - export AWS_ACCESS_KEY_ID=$PROD_RI_AWS_ACCESS_KEY_ID
           - export AWS_SECRET_ACCESS_KEY=$PROD_RI_AWS_SECRET_ACCESS_KEY
           - export AWS_DEFAULT_REGION=$PROD_RI_AWS_DEFAULT_REGION
+          - if [ "$BITBUCKET_BRANCH" = "master" ]; then
+            export ENV_VALUE="prod";
+            else
+            export ENV_VALUE="prod";
+            fi
+          - echo "Branch:" $BITBUCKET_BRANCH
           - |
             PAYLOAD="{\"environment\": \"prod\"}"
             echo "Payload: $PAYLOAD"
