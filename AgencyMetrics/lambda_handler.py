@@ -8,34 +8,23 @@ def lambda_handler(event, context):
     """
     Lambda handler for the Agency Metrics Snapshot Project
     {
-        "environment": "dev", "qa", or "prod"
+        "environment": "qa", or "prod"
     }
     """
     try:
-        print(f"Lambda handler started. Event: {json.dumps(event)}")
         env = event.get('environment', os.environ.get('ENV_ARG', 'qa'))
-        print(f"Environment: {env}")
         script_dir = os.path.dirname(os.path.abspath(__file__))
         runner_script = os.path.join(script_dir, 'agency_metrics_runner.py')
         cmd = [sys.executable, runner_script, '-env', env]
         print(f"Executing command: {' '.join(cmd)}")
-        print(f"Working directory: {script_dir}")
+
         result = subprocess.run(
             cmd,
-            cwd=script_dir,  # Set working directory
+            cwd=script_dir,
             capture_output=True,
             text=True,
             timeout=14*60  # 14 minutes timeout
         )
-
-        print("=" * 50)
-        print("STDOUT:")
-        print(result.stdout)
-        print("=" * 50)
-        print("STDERR:")
-        print(result.stderr)
-        print("=" * 50)
-        print(f"Return code: {result.returncode}")
 
         if result.returncode == 0:
             print("✓ agency_metrics_runner.py completed successfully")

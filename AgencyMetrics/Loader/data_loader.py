@@ -5,7 +5,7 @@ class DataLoader(object):
 
     def __init__(self, supabase_conn):
         self.supabase_conn = supabase_conn
-        self.batch_size = 200
+        self.batch_size = 1000
 
     def insert_data_in_batches(self, table_name, data_frame):
         try:

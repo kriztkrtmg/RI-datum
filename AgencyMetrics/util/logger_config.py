@@ -1,7 +1,6 @@
 import sys
 import logging
 
-
 class SGException(Exception):
     """Raise if anything is wrong"""
 
@@ -10,7 +9,6 @@ class SGException(Exception):
         self.scope = scope
         self.error = error
         super(SGException, self).__init__(message, scope, *args)
-
 
 logging.basicConfig(
     stream=sys.stdout,
