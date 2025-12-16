@@ -150,5 +150,5 @@ pipelines:
 
     manual-agency-metrics-pipeline:
       - step: *Build-Agency-Lambda-Docker
-      # - step: *Update-Agency-Lambda-Function
-      # - step: *Invoke-Agency-Lambda-Function
+      - step: *Update-Agency-Lambda-Function
+      - step: *Invoke-Agency-Lambda-Function

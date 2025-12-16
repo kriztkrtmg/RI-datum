@@ -11,28 +11,28 @@ args = parser.parse_args()
 
 logger.info(f"Environment: {args.environment}")
 
-# def get_dummy_data_frame():
-#     import pandas as pd
-#     df = pd.DataFrame({
-#         'policy_id': [1, 2, 3],
-#         'policy_number': ['Policy 1', 'Policy 2', 'Policy 3'],
-#         'account_id': [1, 2, 1],
-#         'account_name': ['Account Name 1', 'Account Name 2', 'Account Name 1'],
-#         'account_type': ['Individual_Account_Customer', 'Business_Account_Customer', 'Individual_Account_Customer'],
-#         'customer_id': [1, 2, 1],
-#         'status': ['Active', 'Inactive', 'Active'],
-#         'department': ['Personal', 'Commercial', 'Personal'],
-#         'line_of_business': ['Homeowners', 'Business Owners', 'Personal Auto'],
-#         'carrier_id': ['IC_HOMEOWNERS', 'IC_BUSINESS_OWNERS', 'IC_PERSONAL_AUTO'],
-#         'carrier_name': ['Homeowners', 'Business Owners', 'Personal Auto'],
-#         'state_code': ['CA', 'NY', 'CA'],
-#         'valid_from': ['2021-01-01T00:00:00Z', '2021-01-02T00:00:00Z', '2021-01-03T00:00:00Z'],
-#     })
-#     return df
+def get_dummy_data_frame():
+    import pandas as pd
+    df = pd.DataFrame({
+        'policy_id': [1, 2, 3],
+        'policy_number': ['Policy 1', 'Policy 2', 'Policy 3'],
+        'account_id': [1, 2, 1],
+        'account_name': ['Account Name 1', 'Account Name 2', 'Account Name 1'],
+        'account_type': ['Individual_Account_Customer', 'Business_Account_Customer', 'Individual_Account_Customer'],
+        'customer_id': [1, 2, 1],
+        'status': ['Active', 'Inactive', 'Active'],
+        'department': ['Personal', 'Commercial', 'Personal'],
+        'line_of_business': ['Homeowners', 'Business Owners', 'Personal Auto'],
+        'carrier_id': ['IC_HOMEOWNERS', 'IC_BUSINESS_OWNERS', 'IC_PERSONAL_AUTO'],
+        'carrier_name': ['Homeowners', 'Business Owners', 'Personal Auto'],
+        'state_code': ['CA', 'NY', 'CA'],
+        'valid_from': ['2021-01-01T00:00:00Z', '2021-01-02T00:00:00Z', '2021-01-03T00:00:00Z'],
+    })
+    return df
 
 if __name__ == "__main__":
     connector = Connector(args.environment)
-    print("HAHA")
+    # print("HAHA")
     # extractor = DataExtractor(connector.get_salesforce_connector())
     # data_frame = extractor.extract_data()
     # loader = DataLoader(connector.get_supabase_connector())
@@ -40,10 +40,10 @@ if __name__ == "__main__":
 
     # extractor = DataExtractor(connector.get_salesforce_connector())
     # data_frame = extractor.extract_data()
-    # loader = DataLoader(connector.get_supabase_connector())
-    # get_dummy_data_frame = get_dummy_data_frame()
-    # loader.load_data('policies_history', get_dummy_data_frame)
-    # print(get_dummy_data_frame)
+    loader = DataLoader(connector.get_supabase_connector())
+    get_dummy_data_frame = get_dummy_data_frame()
+    loader.load_data('policies_history', get_dummy_data_frame)
+    print(get_dummy_data_frame)
     # loader.load_data('policies_history', data_frame)
 
     # Navigate to Folder
