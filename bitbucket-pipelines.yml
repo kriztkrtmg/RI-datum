@@ -29,7 +29,7 @@ definitions:
           - if [ "$BITBUCKET_BRANCH" = "master" ]; then
             export ENV_VALUE="prod";
             else
-            export ENV_VALUE="qa";
+            export ENV_VALUE="prod";
             fi
           - echo "Branch:" $BITBUCKET_BRANCH
           - echo "Environment:" $ENV_VALUE
