@@ -14,7 +14,7 @@ run_script() {
     cp -rf "${PROJECT_ROOT}/AgencyMetrics/agency_metrics_runner.py" snapshot/
     cp -rf "${PROJECT_ROOT}/AgencyMetrics/lambda_handler.py" snapshot/
     cp -rf "${PROJECT_ROOT}/AgencyMetrics/requirements.txt" snapshot/
-    cp -rf "${PROJECT_ROOT}/AgencyMetrics/DockerFile" snapshot/
+    cp -rf "${PROJECT_ROOT}/AgencyMetrics/DockerFile" snapshot/Dockerfile
 
     echo "[SF-PROD]" > snapshot/Config/agency_config.ini
     echo "password = ${SF_PWD_PROD}" >> snapshot/Config/agency_config.ini
@@ -30,7 +30,7 @@ run_script() {
     echo "url = ${SUPABASE_URL_PROD}" >> snapshot/Config/agency_config.ini
     echo "key = ${SUPABASE_KEY_PROD}" >> snapshot/Config/agency_config.ini
 
-    echo "[SUPABASE-QA]" >> snapshot/Config/agency_config.ini
-    echo "url = ${SUPABASE_URL_QA}" >> snapshot/Config/agency_config.ini
-    echo "key = ${SUPABASE_KEY_QA}" >> snapshot/Config/agency_config.ini
+    # echo "[SUPABASE-QA]" >> snapshot/Config/agency_config.ini
+    # echo "url = ${SUPABASE_URL_QA}" >> snapshot/Config/agency_config.ini
+    # echo "key = ${SUPABASE_KEY_QA}" >> snapshot/Config/agency_config.ini
 }
