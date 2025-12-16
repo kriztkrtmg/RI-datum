@@ -4,19 +4,92 @@ options:
   docker: true
   
 definitions:
-  step: &Run-ECS-Task
-    name: Run ECS Task - Sync commission data
-    image: atlassian/pipelines-awscli
-    script:
-      - export AWS_ACCESS_KEY_ID=$PROD_RI_AWS_ACCESS_KEY_ID
-      - export AWS_SECRET_ACCESS_KEY=$PROD_RI_AWS_SECRET_ACCESS_KEY
-      - export AWS_DEFAULT_REGION=$PROD_RI_AWS_DEFAULT_REGION
-      - |
-        aws ecs run-task --cluster $ECS_CLUSTER \
-        --task-definition $ECS_TASK_DEFINITION \
-        --launch-type FARGATE \
-        --count 1 \
-        --network-configuration "awsvpcConfiguration={subnets=[$PROD_ECS_PRIVATE_1A, $PROD_ECS_PRIVATE_1B],securityGroups=[$SECURITY_GROUP],assignPublicIp=ENABLED}"
+  steps:
+    - step: &Run-ECS-Task
+        name: Run ECS Task - Sync commission data
+        image: atlassian/pipelines-awscli
+        script:
+          - export AWS_ACCESS_KEY_ID=$PROD_RI_AWS_ACCESS_KEY_ID
+          - export AWS_SECRET_ACCESS_KEY=$PROD_RI_AWS_SECRET_ACCESS_KEY
+          - export AWS_DEFAULT_REGION=$PROD_RI_AWS_DEFAULT_REGION
+          - |
+            aws ecs run-task --cluster $ECS_CLUSTER \
+            --task-definition $ECS_TASK_DEFINITION \
+            --launch-type FARGATE \
+            --count 1 \
+            --network-configuration "awsvpcConfiguration={subnets=[$PROD_ECS_PRIVATE_1A, $PROD_ECS_PRIVATE_1B],securityGroups=[$SECURITY_GROUP],assignPublicIp=ENABLED}"
+    
+    - step: &Invoke-Agency-Lambda-Function
+        name: Invoke Agency Lambda Function
+        image: atlassian/pipelines-awscli
+        script:
+          - export AWS_ACCESS_KEY_ID=$PROD_RI_AWS_ACCESS_KEY_ID
+          - export AWS_SECRET_ACCESS_KEY=$PROD_RI_AWS_SECRET_ACCESS_KEY
+          - export AWS_DEFAULT_REGION=$PROD_RI_AWS_DEFAULT_REGION
+          - if [ "$BITBUCKET_BRANCH" = "master" ]; then
+            export ENV_VALUE="prod";
+            else
+            export ENV_VALUE="qa";
+            fi
+          - echo "Branch:" $BITBUCKET_BRANCH
+          - echo "Environment:" $ENV_VALUE
+          - |
+            PAYLOAD="{\"environment\": \"$ENV_VALUE\"}"
+            echo "Payload: $PAYLOAD"
+
+            RESPONSE=$(aws lambda invoke \
+              --function-name $SNAPSHOT_AGENCY_METRICS_FUNCTION \
+              --payload "$PAYLOAD" \
+              --cli-read-timeout 900 \
+              --cli-connect-timeout 60 \
+              response.json)
+
+              echo "Lambda Response: $RESPONSE"
+              STATUS_CODE=$(echo $RESPONSE | jq -r '.StatusCode')
+              FUNCTION_STATUS=$(cat response.json | jq -r '.statusCode // 200')
+
+              if [ "$STATUS_CODE" != "200" ] || [ "$FUNCTION_STATUS" != "200" ]; then
+                echo "Snapshot Agency Metrics Lambda Function failed to execute"
+                exit 1
+              fi
+              echo "Snapshot Agency Metrics Lambda Function Completed"
+
+    - step: &Build-Agency-Lambda-Docker
+        name: Docker - Build and Push for Lambda
+        image: atlassian/pipelines-awscli
+        script:
+          - source AgencyMetrics/util/bitbucket-script.sh
+          - run_script
+          - cat snapshot/Config/agency_config.ini
+          - docker build -t agency-metrics-snapshot-lambda:agency-metrics-snapshot-image snapshot/
+          - pipe: atlassian/aws-ecr-push-image:2.4.2
+            variables:
+              AWS_ACCESS_KEY_ID: $PROD_RI_AWS_ACCESS_KEY_ID
+              AWS_SECRET_ACCESS_KEY: $PROD_RI_AWS_SECRET_ACCESS_KEY
+              AWS_DEFAULT_REGION: $PROD_RI_AWS_DEFAULT_REGION
+              IMAGE_NAME: agency-metrics-snapshot-lambda
+              TAGS: agency-metrics-snapshot-image
+
+    - step: &Update-Agency-Lambda-Function
+        name: Lambda - Update Resolved Image URI
+        image: atlassian/pipelines-awscli
+        script:
+            - export AWS_ACCESS_KEY_ID=$PROD_RI_AWS_ACCESS_KEY_ID
+            - export AWS_SECRET_ACCESS_KEY=$PROD_RI_AWS_SECRET_ACCESS_KEY
+            - export AWS_DEFAULT_REGION=$PROD_RI_AWS_DEFAULT_REGION
+            - |
+                echo "Updating Lambda function with new image..."
+                IMAGE_URI="$AWS_ACCOUNT_ID.dkr.ecr.$PROD_RI_AWS_DEFAULT_REGION.amazonaws.com/agency-metrics-snapshot-lambda:agency-metrics-snapshot-image"
+                echo "Image URI: $IMAGE_URI"
+                
+                aws lambda update-function-code \
+                  --function-name $SNAPSHOT_AGENCY_METRICS_FUNCTION \
+                  --image-uri "$IMAGE_URI"
+                
+                echo "Waiting for Lambda function to update..."
+                aws lambda wait function-updated --function-name $SNAPSHOT_AGENCY_METRICS_FUNCTION
+                
+                echo "✅ Lambda function updated successfully with new image!"
 
 pipelines:
   # branches:
@@ -74,3 +147,8 @@ pipelines:
                 TAGS: csd-datasync-image-prod
 
       - step: *Run-ECS-Task
+
+    manual-agency-metrics-pipeline:
+      - step: *Build-Agency-Lambda-Docker
+      # - step: *Update-Agency-Lambda-Function
+      # - step: *Invoke-Agency-Lambda-Function
