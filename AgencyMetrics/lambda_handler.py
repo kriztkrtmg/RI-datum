@@ -11,9 +11,6 @@ def lambda_handler(event, context):
         "environment": "dev", "qa", or "prod"
     }
     """
-    logger.info(f"Event: {event}")
-    env = event.get('environment', os.environ.get('ENV_ARG', 'qa'))
-    logger.info(f"Environment: {env}")
     try:
         print(f"Lambda handler started. Event: {json.dumps(event)}")
         env = event.get('environment', os.environ.get('ENV_ARG', 'qa'))
