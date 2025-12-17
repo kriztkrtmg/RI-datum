@@ -9,6 +9,7 @@ class DataExtractor(object):
         self.sf_conn = sf_conn
 
     def get_policy_details(self):
+        print("Getting policy details...")
         try:
             query_result = self.sf_conn.query_all(policy_details_soql)
             records = []
