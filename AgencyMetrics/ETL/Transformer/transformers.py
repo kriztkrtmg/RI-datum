@@ -119,14 +119,22 @@ class BranchSummaryTransformer(BaseTransformer):
                 df[f"{dept}_Policies_Count"] * 100, total_policies, 0.0
             )
         
-        # Ratios
-        df["Personal_Commercial_Ratio"] = safe_divide(
-            df["Personal_Policies_Count"],
-            df["Commercial_Policies_Count"].replace(0, pd.NA), 0.0
-        )
-        df["Personal_Commercial_Trucking_Ratio"] = safe_divide(
-            df["Personal_Policies_Count"],
-            (df["Commercial_Policies_Count"] + df["Trucking_Policies_Count"]).replace(0, pd.NA), 0.0
+        # Ratios - Format as string ratios using split percentages
+        # Helper function to format ratio strings from percentage columns
+        def format_ratio_string(*cols):
+            """Format multiple percentage columns as a ratio string (e.g., '60.0/40.0')"""
+            if not all(col in df.columns for col in cols):
+                return pd.Series('', index=df.index)
+            # Round, fill NaN with 0, convert to string, then join with '/'
+            rounded_cols = [df[col].round(1).fillna(0.0).astype(str) for col in cols]
+            return rounded_cols[0].str.cat(rounded_cols[1:], sep='/')
+        
+        # Personal/Commercial Ratio
+        df['Personal_Commercial_Ratio'] = format_ratio_string('Personal_Split_Pct', 'Commercial_Split_Pct')
+        
+        # Personal/Commercial/Trucking Ratio
+        df['Personal_Commercial_Trucking_Ratio'] = format_ratio_string(
+            'Personal_Split_Pct', 'Commercial_Split_Pct', 'Trucking_Split_Pct'
         )
         
         # Averages
