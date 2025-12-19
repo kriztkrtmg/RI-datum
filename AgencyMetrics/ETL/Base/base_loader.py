@@ -3,9 +3,11 @@ import pandas as pd
 import os
 import json
 import logging
+import time
 from abc import ABC, abstractmethod
 from datetime import datetime, date
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Tuple
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from Connector.salesforce_connection import SalesforceService
 
 logger = logging.getLogger(__name__)
@@ -18,6 +20,7 @@ class BaseSalesforceBulkLoader:
     OBJECT_NAME = None
     ID_FIELD = None
     COLUMN_MAPPING = {}
+    MAX_WORKERS = 5  # Number of parallel threads for bulk uploads
 
     def __init__(self, environment: str = 'qa', output_dir: str = None):
         self._validate_config()
@@ -82,27 +85,69 @@ class BaseSalesforceBulkLoader:
             serialized.append(serialized_record)
         return serialized
 
-    def _bulk_insert(self, records: List[Dict[str, Any]]) -> tuple:
-        """Perform bulk insert and return (created_ids, errors)"""
-        created_ids, errors = [], []
+    def _bulk_insert(self, records: List[Dict[str, Any]], max_retries: int = 2, retry_delay: float = 2.0) -> Tuple[List[str], List[str]]:
+        """
+        Perform parallel bulk insert into Salesforce.
+        Preserves record order and returns (created_ids, errors).
+        """
         bulk_api = getattr(self.sf_client.bulk, self.OBJECT_NAME)
 
-        for i, batch in enumerate(self._batches(records, self.BATCH_SIZE), 1):
-            logger.info(f"Batch {i}: {len(batch)} records")
-            try:
-                results = bulk_api.insert(self._serialize_dates(batch))
-                for r in results:
-                    created_ids.append(r.get('id') if r.get('success') else None)
-                    errors.append(
-                        None if r.get('success')
-                        else r.get('errors', [{}])[0].get('message', 'Unknown error')
-                    )
-            except Exception as e:
-                logger.error(f"Batch {i} failed: {e}")
-                created_ids.extend([None] * len(batch))
-                errors.extend([str(e)] * len(batch))
+        batches = list(self._batches(records, self.BATCH_SIZE))
+        batch_results = [None] * len(batches)
 
-        return created_ids, errors
+        def upload_batch(batch: List[Dict[str, Any]], index: int):
+            for attempt in range(max_retries + 1):
+                try:
+                    logger.info(
+                        f"Batch {index + 1}/{len(batches)} "
+                        f"(records={len(batch)}, attempt={attempt + 1})"
+                    )
+
+                    results = bulk_api.insert(self._serialize_dates(batch))
+
+                    ids = [
+                        r.get("id") if r.get("success") else None
+                        for r in results
+                    ]
+                    errors = [
+                        None if r.get("success")
+                        else r.get("errors", [{}])[0].get("message", "Unknown error")
+                        for r in results
+                    ]
+
+                    return index, ids, errors
+
+                except Exception as e:
+                    logger.warning(
+                        f"Batch {index + 1} attempt {attempt + 1} failed: {e}"
+                    )
+                    if attempt < max_retries:
+                        time.sleep(retry_delay)
+                    else:
+                        return (
+                            index,
+                            [None] * len(batch),
+                            [str(e)] * len(batch),
+                        )
+
+        # Parallel execution
+        with ThreadPoolExecutor(max_workers=self.MAX_WORKERS) as executor:
+            futures = {
+                executor.submit(upload_batch, batch, i): i
+                for i, batch in enumerate(batches)
+            }
+
+            for future in as_completed(futures):
+                index, ids, errors = future.result()
+                batch_results[index] = (ids, errors)
+
+        # Flatten results (preserves original order)
+        created_ids, error_msgs = [], []
+        for ids, errors in batch_results:
+            created_ids.extend(ids)
+            error_msgs.extend(errors)
+
+        return created_ids, error_msgs
 
     def _path(self, suffix: str, ts: str, ext: str) -> str:
         """Generate output file path"""
