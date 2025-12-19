@@ -21,7 +21,7 @@ class BranchMetricSalesforceLoader(BaseSalesforceBulkLoader):
         'RenewedPolicies': 'Renew_Policies_Count__c',
         'RewrittenPolicies': 'Rewritten_Policies_Count__c',
         'CustomersWithEmail': 'Customers_With_Email__c',
-        'Retained_Customer_Count': 'Retained_Customer_Count__c',
+        'Retained_Customer_Count': 'Retained_Customers_Count__c',
         'LostCustomersCount': 'Lost_Customers_Count__c',
         'Benefits_Customer': 'Benefits_Customer__c',
         'Commercial_Customer': 'Commercial_Customer__c',
@@ -44,7 +44,6 @@ class BranchMetricSalesforceLoader(BaseSalesforceBulkLoader):
         'Avg_Policies_Per_Customer': 'Policies_Per_Customer__c',
         'Avg_Premium_Per_Customer': 'Premium_Per_Customer__c',
         'Avg_Premium_Per_Policy': 'Premium_Per_Policy__c',
-        # Metadata
         'snapshot_date': 'Snapshot_Date__c',
         'IsTestData': 'Is_TestData__c',
     }

@@ -1,4 +1,11 @@
-"""ETL pipeline: Extract from Salesforce, transform, and load to Salesforce objects"""
+"""
+ETL pipeline: Extract from Salesforce, transform, and load to Salesforce objects
+   #run the pipeline
+   python main.py --pipeline all --extract-env prod --load-env pandora
+   #run specific pipeline
+   python main.py --pipeline branch_summary --extract-env prod --load-env pandora
+
+"""
 
 import sys
 import os
@@ -16,6 +23,8 @@ from ETL.Loader.loaders import BranchMetricSalesforceLoader, DistributionSnapsho
 from ETL.Base.base_extractor import BaseExtractor
 from ETL.Base.base_transformer import BaseTransformer
 from ETL.Base.base_loader import BaseSalesforceBulkLoader
+from Config import config
+from Connector import salesforce_connection
 
 logging.basicConfig(
     level=logging.ERROR,
@@ -72,8 +81,6 @@ class ETLPipeline:
     def _set_environment(self, env: str):
         """Set Salesforce environment and reload config"""
         os.environ['SF_ENVIRONMENT'] = env
-        from Config import config
-        from Connector import salesforce_connection
         importlib.reload(config)
         importlib.reload(salesforce_connection)
     
@@ -122,8 +129,8 @@ class ETLPipeline:
 
 def main():
     parser = argparse.ArgumentParser(description='ETL: Salesforce to Salesforce')
-    parser.add_argument('--pipeline', default='branch_summary', choices=list(PIPELINES.keys()),
-                       help='Pipeline to run (default: branch_summary)')
+    parser.add_argument('--pipeline', default='all', choices=list(PIPELINES.keys()) + ['all'],
+                       help='Pipeline to run: branch_summary, distribution, or all (default: all)')
     parser.add_argument('--extract-env', default='prod', choices=['qa', 'prod'],
                        help='Source environment (default: prod)')
     parser.add_argument('--load-env', default='pandora', choices=['qa', 'pandora'],
@@ -134,12 +141,25 @@ def main():
     args = parser.parse_args()
     
     try:
-        config = PIPELINES[args.pipeline]
-        pipeline = ETLPipeline(config, args.extract_env, args.load_env, args.output_dir)
-        result = pipeline.run()
+        pipelines_to_run = list(PIPELINES.keys()) if args.pipeline == 'all' else [args.pipeline]
+        all_success = True
         
-        print("\nPipeline completed")
-        sys.exit(0 if result['failed_count'] == 0 else 1)
+        for pipeline_name in pipelines_to_run:
+            config = PIPELINES[pipeline_name]
+            print(f"\n{'='*60}")
+            print(f"Running {config.name} Pipeline")
+            print(f"{'='*60}")
+            
+            pipeline = ETLPipeline(config, args.extract_env, args.load_env, args.output_dir)
+            result = pipeline.run()
+            
+            if result['failed_count'] > 0:
+                all_success = False
+        
+        print(f"\n{'='*60}")
+        print("All Pipelines Completed")
+        print(f"{'='*60}")
+        sys.exit(0 if all_success else 1)
         
     except Exception as e:
         logger.error(f"Error: {e}")
