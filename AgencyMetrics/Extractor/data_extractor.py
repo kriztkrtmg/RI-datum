@@ -2,43 +2,61 @@ import pandas as pd
 from Extractor.queries_and_configs import *
 from util.logger_config import logger
 from collections import OrderedDict
+from Extractor.sf_queries import *
 
 class DataExtractor(object):
 
     def __init__(self, sf_conn):
         self.sf_conn = sf_conn
 
-    def get_policy_details(self):
-        print("Getting policy details...")
+        self.query_registry = {
+            # "BRANCH_SUMMARY_QUERIES": {
+            #     'branch_summary': BRANCH_SUMMARY,
+            #     'new_policies': BRANCH_NEW_POLICIES,
+            #     'cancelled_policies': BRANCH_CANCELLED_POLICIES,
+            #     'renewed_policies': BRANCH_RENEWED_POLICIES,
+            #     'rewritten_policies': BRANCH_REWRITTEN_POLICIES,
+            #     'customers_with_email': BRANCH_CUSTOMERS_WITH_EMAIL,
+            #     'department_breakdown': DEPARTMENT_BREAKDOWN,
+            #     'retained_customers_renewal': RETAINED_CUSTOMERS_RENEWAL,
+            #     'retained_customers_rewrite': RETAINED_CUSTOMERS_REWRITE,
+            #     'lost_customers': LOST_CUSTOMERS,
+            # },
+            "DISTRIBUTION_QUERIES": {
+                'state_distribution': STATE_DISTRIBUTION,
+                'carrier_distribution': CARRIER_DISTRIBUTION,
+                'lob_distribution': LOB_DISTRIBUTION
+            }
+        }
+
+    def get_sf_query_result(self, key, query):
+        print(f"Getting {key} details...")
         try:
-            query_result = self.sf_conn.query_all(policy_details_soql)
-            records = []
-            for record in query_result['records']:
-                # Remove attributes
-                record_dict = {k: v for k, v in record.items() if k != 'attributes'}
-
-                # Recursively convert OrderedDict to dict
-                def to_dict(obj):
-                    if isinstance(obj, OrderedDict):
-                        return dict(obj)
-                    elif isinstance(obj, dict):
-                        return {k: to_dict(v) for k, v in obj.items()}
-                    elif isinstance(obj, list):
-                        return [to_dict(item) for item in obj]
-                    return obj
-                
-                record_dict = {k: to_dict(v) for k, v in record_dict.items()}
-                records.append(record_dict)
-
-            # Use json_normalize to flatten nested structures
-            query_df = pd.json_normalize(records, sep='_')
+            query_result = self.sf_conn.query_all(query)
+            query_df = pd.json_normalize(query_result['records'])
+            query_df = query_df[[col for col in query_df.columns if 'attributes' not in col.lower()]]
             return query_df
         except Exception as e:
             logger.error(f"Error getting policy details: {e}")
             raise e
 
+    def get_metric_data(self, query_metric, query_group):
+        all_queried_data = {}
+        for key, value in query_group.items():
+            data_frame = self.get_sf_query_result(key, value)
+            all_queried_data[key] = data_frame
+        return all_queried_data
+
     def extract_data(self):
-        policy_details_df = self.get_policy_details()
-        policy_details_df = policy_details_df[required_columns]
-        policy_details_df = policy_details_df.rename(columns=field_mapper)
-        return policy_details_df
+        '''
+        returns dataframe for each query in query_registry
+        extracted_data = {
+            "Query Registry Key Name": {
+                "Query Key Name": DataFrame of SOQL Query String,
+                "Query Key Name": DataFrame of SOQL Query String,
+            }
+        '''
+        extracted_data = {}
+        for query_metric, query_group in self.query_registry.items():
+            extracted_data[query_metric] = self.get_metric_data(query_metric, query_group)
+        return extracted_data
