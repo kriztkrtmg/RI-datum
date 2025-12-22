@@ -135,21 +135,17 @@ ORDER BY VRNA__Branch__c ASC
 CUSTOMER_LONGEVITY = """
 SELECT 
     VRNA__Account__c,
-    VRNA__Account__r.Name,
-    VRNA__Account__r.RecordType.DeveloperName,
     VRNA__Branch__c,
     Id,
-RecordType.DeveloperName, 
     VRNA__Effective_Date__c,
-VRNA__Expiration_Date__c,
-VRNA__Account__r.Type
+    VRNA__Expiration_Date__c
 FROM VRNA__Policy__c
-WHERE CCV_Policy__c = false
+    WHERE CCV_Policy__c = false
     AND VRNA__Account__r.RecordType.DeveloperName IN ('Individual_Account_Customer', 'Business_Account_Customer')
     AND VRNA__Effective_Date__c != null
-and VRNA__Expiration_Date__c != null
-and VRNA__Branch__c != null
-and RecordType.DeveloperName like '%Written%
+    AND VRNA__Expiration_Date__c != null
+    AND VRNA__Branch__c != null
+    AND RecordType.DeveloperName in ('Written_PL', 'Written_CL', 'Written_Benefits')
 """
 
 # Distribution Queries
@@ -210,3 +206,4 @@ AND VRNA__Branch__c != null
 AND VRNA__Policy_Type__c != null
 GROUP BY VRNA__Branch__c, VRNA__Policy_Type__c
 """
+

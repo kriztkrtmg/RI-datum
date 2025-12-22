@@ -18,11 +18,118 @@ class DataTransformer(object):
 
         self.function_registry = {
             "department_breakdown" : self.process_department_breakdown,
+            "customer_longevity" : self.process_customer_longevity,
         }
 
     def snapshot_date(self, data_frame):
         data_frame['SnapshotDate'] = datetime.now().strftime('%Y-%m-%d')
         return data_frame
+
+    def calculate_days_for_range(self, effective_date, expiration_date, today):
+        """
+        Calculate days for a date range based on the three rules.
+        
+        Rule 1: If effective date > today → 0 days
+        Rule 2: If effective date ≤ today AND expiration date > today → (today - effective date) days
+        Rule 3: If both dates ≤ today → (expiration date - effective date) days
+        """
+        if effective_date > today:
+            # Rule 1: Future effective date
+            return 0
+        elif expiration_date > today:
+            # Rule 2: Past effective, future expiration
+            return (today - effective_date).days
+        else:
+            # Rule 3: Both dates in past
+            return (expiration_date - effective_date).days
+
+    def merge_overlapping_intervals(self, intervals):
+        """
+        Merge overlapping date intervals.
+        
+        Args:
+            intervals: List of (effective_date, expiration_date) tuples
+            
+        Returns:
+            List of merged (effective_date, expiration_date) tuples
+        """
+        if not intervals:
+            return []
+        
+        # Sort by effective date
+        sorted_intervals = sorted(intervals, key=lambda x: x[0])
+        merged = [sorted_intervals[0]]
+        
+        for current_eff, current_exp in sorted_intervals[1:]:
+            last_eff, last_exp = merged[-1]
+            
+            # Check if intervals overlap: max(effective1, effective2) <= min(expiration1, expiration2)
+            if max(last_eff, current_eff) <= min(last_exp, current_exp):
+                # Merge intervals: take min of effective dates and max of expiration dates
+                merged[-1] = (min(last_eff, current_eff), max(last_exp, current_exp))
+            else:
+                # No overlap, add as new interval
+                merged.append((current_eff, current_exp))
+        
+        return merged
+
+    def calculate_account_longevity(self, account_df, today):
+        """
+        Calculate total longevity days for an account, handling overlapping date ranges.
+        
+        Args:
+            account_df: DataFrame with records for a single account
+            today: Current date for calculations
+            
+        Returns:
+            Total longevity days (accounting for overlaps)
+        """
+        # Collect all date ranges
+        intervals = list(zip(
+            account_df['VRNA__Effective_Date__c'],
+            account_df['VRNA__Expiration_Date__c']
+        ))
+        
+        # Merge overlapping intervals
+        merged_intervals = self.merge_overlapping_intervals(intervals)
+        
+        # Calculate days for each merged interval and sum
+        total_days = 0
+        for eff_date, exp_date in merged_intervals:
+            days = self.calculate_days_for_range(eff_date, exp_date, today)
+            total_days += days
+        
+        return total_days
+
+    def process_customer_longevity(self, data_frame):
+        data_frame['VRNA__Effective_Date__c'] = pd.to_datetime(data_frame['VRNA__Effective_Date__c'], errors='coerce')
+        data_frame['VRNA__Expiration_Date__c'] = pd.to_datetime(data_frame['VRNA__Expiration_Date__c'], errors='coerce')
+        data_frame = data_frame[data_frame['VRNA__Expiration_Date__c'] >= data_frame['VRNA__Effective_Date__c']]
+
+        today = datetime.now()
+        temp_result = []
+        for account, account_df in data_frame.groupby('VRNA__Account__c'):
+            longevity_days = self.calculate_account_longevity(account_df, today)
+            branch = account_df['VRNA__Branch__c'].iloc[0] if len(account_df) > 0 else None
+            temp_result.append({
+                'Account': account,
+                'Branch': branch,
+                'Longevity_Days': longevity_days
+            })
+        temp_results_df = pd.DataFrame(temp_result)
+
+        branch_results = []
+        for branch, branch_df in temp_results_df.groupby('Branch'):
+            total_longevity = branch_df['Longevity_Days'].sum()
+            account_count = len(branch_df)
+            avg_longevity = total_longevity / account_count if account_count > 0 else 0
+            avg_longevity_years = (avg_longevity / 365.25).round(2)
+            branch_results.append({
+                'Branch': branch,
+                'CustomerLongevity': avg_longevity_years
+            })
+        branch_results_df = pd.DataFrame(branch_results)
+        return branch_results_df
 
 
     def metric_calculator(self, numerator, denominator, percentage_flag):

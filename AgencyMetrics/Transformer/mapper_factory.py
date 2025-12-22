@@ -17,6 +17,7 @@ class MapperFactory:
         'CommercialPremium' : 'Commercial_Premium__c',
         'CommercialSplitPercentage' : 'Commercial_Split_Percentage__c',
         'CustomersWithEmail' : 'Customers_With_Email__c',
+        'CustomerLongevity' : 'Customer_Longevity__c',
         'LostCustomersCount': 'Lost_Customers_Count__c',
         'RetainedCustomerCount': 'Retained_Customers_Count__c',
         'NewPolicies' : 'New_Policies_Count__c',
