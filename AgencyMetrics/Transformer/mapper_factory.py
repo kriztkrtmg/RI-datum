@@ -29,6 +29,11 @@ class MapperFactory:
         'TruckingPoliciesCount' : 'Trucking_Policies_Count__c',
         'TruckingPremium' : 'Trucking_Premium__c',
         'TruckingSplitPercentage' : 'Trucking_Split_Percentage__c',
+        'Avg_Policies_Per_Customer': 'Policies_Per_Customer__c',
+        'Avg_Premium_Per_Customer': 'Premium_Per_Customer__c',
+        'Avg_Premium_Per_Policy': 'Premium_Per_Policy__c',
+        'LostCustomersCount': 'Lost_Customers_Count__c',
+        'Retained_Customer_Count': 'Retained_Customers_Count__c',
         'IsTestData' : 'Is_TestData__c',
         'SnapshotDate' : 'Snapshot_Date__c'
     }

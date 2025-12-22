@@ -114,7 +114,7 @@ class DataTransformer(object):
         pivoted_customers.rename(columns=customer_rename, inplace=True)
         pivoted = pd.concat([pivoted_counts, pivoted_premiums, pivoted_customers], axis=1).reset_index()
         return pivoted
-
+    
     def calculate_metrics(self, data_frame):
         if data_frame.empty:
             return data_frame
@@ -127,6 +127,15 @@ class DataTransformer(object):
 
         for field, metric_fields in field_set.items():
             data_frame[metric_fields[0]] = self.percentage_calculator(data_frame[field], data_frame[metric_fields[1]])
+        return data_frame
+
+    def calc_average(self, data_frame):
+        data_frame['Avg_Policies_Per_Customer'] = (data_frame['TotalActivePolicies'] / data_frame['TotalCustomers']).fillna(0).round(2)
+        data_frame['Avg_Premium_Per_Customer'] = (data_frame['TotalPremium'] / data_frame['TotalCustomers']).fillna(0).round(2)
+        data_frame['Avg_Premium_Per_Policy'] = (data_frame['TotalPremium'] / data_frame['TotalActivePolicies']).fillna(0).round(2)
+        # data_frame['Retained_Customer_Count'] = (
+        #     data_frame["RetainedCustomersRewrite"].fillna(0) + data_frame["RetainedCustomersRenewal"].fillna(0)
+        # ).astype(int)
         return data_frame
 
     def process_branch_summary_data(self, query_results):
@@ -144,11 +153,14 @@ class DataTransformer(object):
                 merged_df = pd.merge(merged_df, data_frame, on='Branch', how='outer')
             merged_df = self.snapshot_date(merged_df)
             merged_df = self.calculate_metrics(merged_df)
+            merged_df = self.calc_average(merged_df)
             return merged_df
+
         
         single_df = data_frame_list[0]
         single_df = self.snapshot_date(single_df)
         single_df = self.calculate_metrics(single_df)
+        single_df = self.calc_average(single_df)
         return single_df
 
     def mapper_for_salesforce_org(self, transformed_data):
@@ -184,7 +196,7 @@ class DataTransformer(object):
             transformer_function = self.transformer_registry.get(query_metric)
             if transformer_function:
                 transformed_data[query_metric] = transformer_function(query_results)
-        # with pd.ExcelWriter('transformed_data_before_mapping.xlsx') as writer:
-        #     for key, df in transformed_data.items():
-        #         df.to_excel(writer, sheet_name=key, index=False)
+        with pd.ExcelWriter('transformed_data_before_mapping.xlsx') as writer:
+            for key, df in transformed_data.items():
+                df.to_excel(writer, sheet_name=key, index=False)
         return self.mapper_function(transformed_data)
