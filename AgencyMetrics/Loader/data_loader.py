@@ -14,9 +14,9 @@ class DataLoader(object):
 
     def insert_data_in_salesforce_batches(self, object_name, data_frame):
         try:
-            error_result = []
-            success_count = 0
-            failed_count = 0
+            # error_result = []
+            # success_count = 0
+            # failed_count = 0
             data_dict = [{k: v for k, v in record.items() if not pd.isna(v)} for record in data_frame.to_dict(orient='records')]
             logger.info(f"Bulk insert job started for {object_name}...")
             logger.info(f"Total Records to insert: {len(data_dict)}")
@@ -36,7 +36,7 @@ class DataLoader(object):
                 # else:
                 #     error_result.append({'statusCode': 'ALL_FAILED',
                 #                         'message': f'Bulk Insert failed', 'fields': []})
-            result_df = pd.DataFrame(error_result)
+            # result_df = pd.DataFrame(error_result)
             # if not result_df.empty:
             #     result_df.to_csv('error_report_salesforce.csv', index=False)
 
