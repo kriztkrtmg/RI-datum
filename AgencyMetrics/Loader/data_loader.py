@@ -26,19 +26,19 @@ class DataLoader(object):
                 
                 bulk_object = getattr(self.org_connector.bulk, object_name)
                 response = bulk_object.insert(batch_data)
-                if response:
-                    for record in response:
-                        if not record['success']:
-                            error_result.append(record['errors'][0])
-                            failed_count += 1
-                        else:
-                            success_count += 1
-                else:
-                    error_result.append({'statusCode': 'ALL_FAILED',
-                                        'message': f'Bulk Insert failed', 'fields': []})
+                # if response:
+                #     for record in response:
+                #         if not record['success']:
+                #             error_result.append(record['errors'][0])
+                #             failed_count += 1
+                #         else:
+                #             success_count += 1
+                # else:
+                #     error_result.append({'statusCode': 'ALL_FAILED',
+                #                         'message': f'Bulk Insert failed', 'fields': []})
             result_df = pd.DataFrame(error_result)
-            if not result_df.empty:
-                result_df.to_csv('error_report_salesforce.csv', index=False)
+            # if not result_df.empty:
+            #     result_df.to_csv('error_report_salesforce.csv', index=False)
 
         except Exception as e:
             logger.error(f"Error inserting data in batches: {e}")
