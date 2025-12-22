@@ -12,10 +12,12 @@ def lambda_handler(event, context):
     }
     """
     try:
-        env = event.get('environment', os.environ.get('ENV_ARG', 'qa'))
+        src_env = event.get('source_env', os.environ.get('SRC_ENV_ARG', 'prod'))
+        dest_env = event.get('destination_env', os.environ.get('DEST_ENV_ARG', 'qa'))
+        dest_org = event.get('destination_org', os.environ.get('DEST_ORG_ARG', 'salesforce'))
         script_dir = os.path.dirname(os.path.abspath(__file__))
         runner_script = os.path.join(script_dir, 'agency_metrics_runner.py')
-        cmd = [sys.executable, runner_script, '-env', env]
+        cmd = [sys.executable, runner_script, '-src_env', src_env, '-dest_env', dest_env, '-dest_org', dest_org]
         print(f"Executing command: {' '.join(cmd)}")
 
         result = subprocess.run(

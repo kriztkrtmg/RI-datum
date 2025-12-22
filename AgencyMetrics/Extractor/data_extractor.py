@@ -10,18 +10,18 @@ class DataExtractor(object):
         self.sf_conn = sf_conn
 
         self.query_registry = {
-            # "BRANCH_SUMMARY_QUERIES": {
-            #     'branch_summary': BRANCH_SUMMARY,
-            #     'new_policies': BRANCH_NEW_POLICIES,
-            #     'cancelled_policies': BRANCH_CANCELLED_POLICIES,
-            #     'renewed_policies': BRANCH_RENEWED_POLICIES,
-            #     'rewritten_policies': BRANCH_REWRITTEN_POLICIES,
-            #     'customers_with_email': BRANCH_CUSTOMERS_WITH_EMAIL,
-            #     'department_breakdown': DEPARTMENT_BREAKDOWN,
-            #     'retained_customers_renewal': RETAINED_CUSTOMERS_RENEWAL,
-            #     'retained_customers_rewrite': RETAINED_CUSTOMERS_REWRITE,
-            #     'lost_customers': LOST_CUSTOMERS,
-            # },
+            "BRANCH_SUMMARY_QUERIES": {
+                'branch_summary': BRANCH_SUMMARY,
+                'new_policies': BRANCH_NEW_POLICIES,
+                'cancelled_policies': BRANCH_CANCELLED_POLICIES,
+                'renewed_policies': BRANCH_RENEWED_POLICIES,
+                'rewritten_policies': BRANCH_REWRITTEN_POLICIES,
+                'customers_with_email': BRANCH_CUSTOMERS_WITH_EMAIL,
+                'department_breakdown': DEPARTMENT_BREAKDOWN,
+                'retained_customers_renewal': RETAINED_CUSTOMERS_RENEWAL,
+                'retained_customers_rewrite': RETAINED_CUSTOMERS_REWRITE,
+                'lost_customers': LOST_CUSTOMERS,
+            },
             "DISTRIBUTION_QUERIES": {
                 'state_distribution': STATE_DISTRIBUTION,
                 'carrier_distribution': CARRIER_DISTRIBUTION,

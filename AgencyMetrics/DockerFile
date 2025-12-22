@@ -9,9 +9,10 @@ COPY Config/ ${LAMBDA_TASK_ROOT}/Config/
 COPY Connector/ ${LAMBDA_TASK_ROOT}/Connector/
 COPY Extractor/ ${LAMBDA_TASK_ROOT}/Extractor/
 COPY Loader/ ${LAMBDA_TASK_ROOT}/Loader/
+COPY Transformer/ ${LAMBDA_TASK_ROOT}/Transformer/
 COPY util/ ${LAMBDA_TASK_ROOT}/util/
-COPY agency_metrics_runner.py ${LAMBDA_TASK_ROOT}/
 
+COPY agency_metrics_runner.py ${LAMBDA_TASK_ROOT}/
 COPY lambda_handler.py ${LAMBDA_TASK_ROOT}/
 
 CMD ["lambda_handler.lambda_handler"]

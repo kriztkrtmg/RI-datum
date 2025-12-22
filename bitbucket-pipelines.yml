@@ -64,13 +64,17 @@ definitions:
           - export AWS_SECRET_ACCESS_KEY=$PROD_RI_AWS_SECRET_ACCESS_KEY
           - export AWS_DEFAULT_REGION=$PROD_RI_AWS_DEFAULT_REGION
           - if [ "$BITBUCKET_BRANCH" = "master" ]; then
-            export ENV_VALUE="prod";
+            export SRC_ENV_ARG="prod";
+            export DEST_ENV_ARG="dev";
+            export DEST_ORG_ARG="salesforce";
             else
-            export ENV_VALUE="prod";
+            export SRC_ENV_ARG="prod";
+            export DEST_ENV_ARG="dev";
+            export DEST_ORG_ARG="salesforce";
             fi
           - echo "Branch:" $BITBUCKET_BRANCH
           - |
-            PAYLOAD="{\"environment\": \"prod\"}"
+            PAYLOAD="{\"source_env\": \"$SRC_ENV_ARG\", \"destination_env\": \"$DEST_ENV_ARG\", \"destination_org\": \"$DEST_ORG_ARG\"}"
             echo "Payload: $PAYLOAD"
 
             RESPONSE=$(aws lambda invoke \
