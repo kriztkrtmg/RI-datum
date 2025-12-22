@@ -35,7 +35,9 @@ def lambda_handler(event, context):
                 'statusCode': 200,
                 'body': json.dumps({
                     'message': f'Agency Metrics Data extraction and loading completed successfully',
-                    'environment': env,
+                    'source_env': src_env,
+                    'destination_env': dest_env,
+                    'destination_org': dest_org,
                     'output': result.stdout,
                     'stderr': result.stderr
                 })
@@ -47,7 +49,9 @@ def lambda_handler(event, context):
                 'statusCode': 500,
                 'body': json.dumps({
                     'error': f'Agency Metrics Data extraction and loading failed',
-                    'environment': env,
+                    'source_env': src_env,
+                    'destination_env': dest_env,
+                    'destination_org': dest_org,
                     'stderr': result.stderr,
                     'stdout': result.stdout,
                     'returncode': result.returncode
@@ -70,6 +74,8 @@ def lambda_handler(event, context):
             'body': json.dumps({
                 'error': str(e),
                 'process': 'Agency Metrics Data extraction and loading',
-                'environment': env if 'env' in locals() else 'unknown',
+                'source_env': src_env if 'src_env' in locals() else 'unknown',
+                'destination_env': dest_env if 'dest_env' in locals() else 'unknown',
+                'destination_org': dest_org if 'dest_org' in locals() else 'unknown',
             })
         }
