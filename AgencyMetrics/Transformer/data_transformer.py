@@ -16,17 +16,23 @@ class DataTransformer(object):
         }
         self.mapper_function = self.mapper_registry.get(self.dest_org)
 
+        self.function_registry = {
+            "department_breakdown" : self.process_department_breakdown,
+        }
+
     def snapshot_date(self, data_frame):
         data_frame['SnapshotDate'] = datetime.now().strftime('%Y-%m-%d')
         return data_frame
 
+
+    def percentage_calculator(self, numerator, denominator):
+        return (numerator / denominator.replace(0, 1) * 100).fillna(0).round(2)
+
     def process_total_policies(self, data_frame):
         total_policies = data_frame.groupby(['Branch'])['TotalPolicies'].transform('sum').replace(0, pd.NA)
-        data_frame['PolicyDistributionPercentage'] =  (
-            data_frame['TotalPolicies'] / total_policies.replace(0, 1) * 100).fillna(0).round(2)
+        data_frame['PolicyDistributionPercentage'] = self.percentage_calculator(data_frame['TotalPolicies'], total_policies)
         total_customers = data_frame.groupby(['Branch'])['TotalCustomers'].transform('sum').replace(0, pd.NA)
-        data_frame['CustomerDistributionPercentage'] = (
-            data_frame['TotalCustomers'] / total_customers.replace(0, 1) * 100).fillna(0).round(2)
+        data_frame['CustomerDistributionPercentage'] = self.percentage_calculator(data_frame['TotalCustomers'], total_customers)
         return data_frame
 
     def process_category_distribution(self, dimension_type, data_frame):
@@ -109,11 +115,26 @@ class DataTransformer(object):
         pivoted = pd.concat([pivoted_counts, pivoted_premiums, pivoted_customers], axis=1).reset_index()
         return pivoted
 
+    def calculate_metrics(self, data_frame):
+        if data_frame.empty:
+            return data_frame
+        field_set = {
+            'PersonalPoliciesCount': ('PersonalSplitPercentage', 'TotalActivePolicies'),
+            'CommercialPoliciesCount': ('CommercialSplitPercentage', 'TotalActivePolicies'),
+            'TruckingPoliciesCount': ('TruckingSplitPercentage', 'TotalActivePolicies'),
+            'BenefitsPoliciesCount': ('BenefitsSplitPercentage', 'TotalActivePolicies')
+        }
+
+        for field, metric_fields in field_set.items():
+            data_frame[metric_fields[0]] = self.percentage_calculator(data_frame[field], data_frame[metric_fields[1]])
+        return data_frame
+
     def process_branch_summary_data(self, query_results):
         data_frame_list = []
         for key, value in query_results.items():
-            if key == 'department_breakdown':
-                data_frame_list.append(self.process_department_breakdown(value))
+            function_name = self.function_registry.get(key)
+            if function_name:
+                data_frame_list.append(function_name(value))
             else:
                 data_frame_list.append(value)
         
@@ -122,9 +143,13 @@ class DataTransformer(object):
             for data_frame in data_frame_list[1:]:
                 merged_df = pd.merge(merged_df, data_frame, on='Branch', how='outer')
             merged_df = self.snapshot_date(merged_df)
+            merged_df = self.calculate_metrics(merged_df)
             return merged_df
-        data_frame_list[0] = self.snapshot_date(data_frame_list[0])
-        return data_frame_list[0]
+        
+        single_df = data_frame_list[0]
+        single_df = self.snapshot_date(single_df)
+        single_df = self.calculate_metrics(single_df)
+        return single_df
 
     def mapper_for_salesforce_org(self, transformed_data):
         final_data = {}
