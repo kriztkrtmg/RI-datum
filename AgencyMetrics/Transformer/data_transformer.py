@@ -133,6 +133,8 @@ class DataTransformer(object):
         data_frame['AveragePoliciesPerCustomer'] = self.metric_calculator(data_frame['TotalActivePolicies'], data_frame['TotalCustomers'], False)
         data_frame['AveragePremiumPerCustomer'] = self.metric_calculator(data_frame['TotalPremium'], data_frame['TotalCustomers'], False)
         data_frame['AveragePremiumPerPolicy'] = self.metric_calculator(data_frame['TotalPremium'], data_frame['TotalActivePolicies'], False)
+        data_frame['RetainedCustomerCount'] = data_frame['RetainedCustomersRewrite'].fillna(0) + data_frame['RetainedCustomersRenewal'].fillna(0)
+        data_frame['LostCustomersCount'] = data_frame['LostCustomersCount'].fillna(0)
         return data_frame
 
     def process_branch_summary_data(self, query_results):
@@ -191,7 +193,7 @@ class DataTransformer(object):
             transformer_function = self.transformer_registry.get(query_metric)
             if transformer_function:
                 transformed_data[query_metric] = transformer_function(query_results)
-        # with pd.ExcelWriter('transformed_data_before_mapping.xlsx') as writer:
-        #     for key, df in transformed_data.items():
-        #         df.to_excel(writer, sheet_name=key, index=False)
+        with pd.ExcelWriter('transformed_data_before_mapping.xlsx') as writer:
+            for key, df in transformed_data.items():
+                df.to_excel(writer, sheet_name=key, index=False)
         return self.mapper_function(transformed_data)
