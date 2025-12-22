@@ -21,8 +21,6 @@ class DataExtractor(object):
                 'retained_customers_renewal': RETAINED_CUSTOMERS_RENEWAL,
                 'retained_customers_rewrite': RETAINED_CUSTOMERS_REWRITE,
                 'lost_customers': LOST_CUSTOMERS,
-                'retained_customers_renewal': RETAINED_CUSTOMERS_RENEWAL,
-                'retained_customers_rewrite': RETAINED_CUSTOMERS_REWRITE
             }
             # },
             # "DISTRIBUTION_QUERIES": {

@@ -3,6 +3,9 @@ class MapperFactory:
     SALESFORCE_BRANCH_SUMMARY_OBJECT_NAME = 'Branch_Metric__c'
     SALESFORCE_DISTRIBUTION_OBJECT_NAME = 'Distribution_Snapshot__c'
     SALESFORCE_BRANCH_SUMMARY_MAPPING = {
+        'AveragePoliciesPerCustomer': 'Policies_Per_Customer__c',
+        'AveragePremiumPerCustomer': 'Premium_Per_Customer__c',
+        'AveragePremiumPerPolicy': 'Premium_Per_Policy__c',
         'BenefitsCustomersCount' : 'Benefits_Customer__c',
         'BenefitsPoliciesCount' : 'Benefits_Policies_Count__c',
         'BenefitsPremium' : 'Benefits_Premium__c',
@@ -14,6 +17,7 @@ class MapperFactory:
         'CommercialPremium' : 'Commercial_Premium__c',
         'CommercialSplitPercentage' : 'Commercial_Split_Percentage__c',
         'CustomersWithEmail' : 'Customers_With_Email__c',
+        'LostCustomersCount': 'Lost_Customers_Count__c',
         'NewPolicies' : 'New_Policies_Count__c',
         'PersonalCustomersCount' : 'Personal_Customer__c',
         'PersonalPoliciesCount' : 'Personal_Policies_Count__c',
@@ -29,11 +33,6 @@ class MapperFactory:
         'TruckingPoliciesCount' : 'Trucking_Policies_Count__c',
         'TruckingPremium' : 'Trucking_Premium__c',
         'TruckingSplitPercentage' : 'Trucking_Split_Percentage__c',
-        'Avg_Policies_Per_Customer': 'Policies_Per_Customer__c',
-        'Avg_Premium_Per_Customer': 'Premium_Per_Customer__c',
-        'Avg_Premium_Per_Policy': 'Premium_Per_Policy__c',
-        'LostCustomersCount': 'Lost_Customers_Count__c',
-        'Retained_Customer_Count': 'Retained_Customers_Count__c',
         'IsTestData' : 'Is_TestData__c',
         'SnapshotDate' : 'Snapshot_Date__c'
     }

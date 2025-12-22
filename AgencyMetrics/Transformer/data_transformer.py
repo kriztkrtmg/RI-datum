@@ -25,14 +25,16 @@ class DataTransformer(object):
         return data_frame
 
 
-    def percentage_calculator(self, numerator, denominator):
-        return (numerator / denominator.replace(0, 1) * 100).fillna(0).round(2)
+    def metric_calculator(self, numerator, denominator, percentage_flag):
+        if percentage_flag:
+            return (numerator / denominator.replace(0, 1) * 100).fillna(0).round(2)
+        return (numerator / denominator.replace(0, 1)).fillna(0).round(2)
 
     def process_total_policies(self, data_frame):
         total_policies = data_frame.groupby(['Branch'])['TotalPolicies'].transform('sum').replace(0, pd.NA)
-        data_frame['PolicyDistributionPercentage'] = self.percentage_calculator(data_frame['TotalPolicies'], total_policies)
+        data_frame['PolicyDistributionPercentage'] = self.metric_calculator(data_frame['TotalPolicies'], total_policies, True)
         total_customers = data_frame.groupby(['Branch'])['TotalCustomers'].transform('sum').replace(0, pd.NA)
-        data_frame['CustomerDistributionPercentage'] = self.percentage_calculator(data_frame['TotalCustomers'], total_customers)
+        data_frame['CustomerDistributionPercentage'] = self.metric_calculator(data_frame['TotalCustomers'], total_customers, True)
         return data_frame
 
     def process_category_distribution(self, dimension_type, data_frame):
@@ -126,16 +128,11 @@ class DataTransformer(object):
         }
 
         for field, metric_fields in field_set.items():
-            data_frame[metric_fields[0]] = self.percentage_calculator(data_frame[field], data_frame[metric_fields[1]])
-        return data_frame
+            data_frame[metric_fields[0]] = self.metric_calculator(data_frame[field], data_frame[metric_fields[1]], True)
 
-    def calc_average(self, data_frame):
-        data_frame['Avg_Policies_Per_Customer'] = (data_frame['TotalActivePolicies'] / data_frame['TotalCustomers']).fillna(0).round(2)
-        data_frame['Avg_Premium_Per_Customer'] = (data_frame['TotalPremium'] / data_frame['TotalCustomers']).fillna(0).round(2)
-        data_frame['Avg_Premium_Per_Policy'] = (data_frame['TotalPremium'] / data_frame['TotalActivePolicies']).fillna(0).round(2)
-        # data_frame['Retained_Customer_Count'] = (
-        #     data_frame["RetainedCustomersRewrite"].fillna(0) + data_frame["RetainedCustomersRenewal"].fillna(0)
-        # ).astype(int)
+        data_frame['AveragePoliciesPerCustomer'] = self.metric_calculator(data_frame['TotalActivePolicies'], data_frame['TotalCustomers'], False)
+        data_frame['AveragePremiumPerCustomer'] = self.metric_calculator(data_frame['TotalPremium'], data_frame['TotalCustomers'], False)
+        data_frame['AveragePremiumPerPolicy'] = self.metric_calculator(data_frame['TotalPremium'], data_frame['TotalActivePolicies'], False)
         return data_frame
 
     def process_branch_summary_data(self, query_results):
@@ -153,14 +150,12 @@ class DataTransformer(object):
                 merged_df = pd.merge(merged_df, data_frame, on='Branch', how='outer')
             merged_df = self.snapshot_date(merged_df)
             merged_df = self.calculate_metrics(merged_df)
-            merged_df = self.calc_average(merged_df)
             return merged_df
 
         
         single_df = data_frame_list[0]
         single_df = self.snapshot_date(single_df)
         single_df = self.calculate_metrics(single_df)
-        single_df = self.calc_average(single_df)
         return single_df
 
     def mapper_for_salesforce_org(self, transformed_data):
@@ -196,7 +191,7 @@ class DataTransformer(object):
             transformer_function = self.transformer_registry.get(query_metric)
             if transformer_function:
                 transformed_data[query_metric] = transformer_function(query_results)
-        with pd.ExcelWriter('transformed_data_before_mapping.xlsx') as writer:
-            for key, df in transformed_data.items():
-                df.to_excel(writer, sheet_name=key, index=False)
+        # with pd.ExcelWriter('transformed_data_before_mapping.xlsx') as writer:
+        #     for key, df in transformed_data.items():
+        #         df.to_excel(writer, sheet_name=key, index=False)
         return self.mapper_function(transformed_data)
