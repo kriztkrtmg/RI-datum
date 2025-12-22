@@ -1,4 +1,5 @@
 import pandas as pd
+from datetime import datetime
 from Transformer.mapper_factory import MapperFactory
 class DataTransformer(object):
 
@@ -14,6 +15,19 @@ class DataTransformer(object):
             "supabase": self.mapper_for_supabase_org,
         }
         self.mapper_function = self.mapper_registry.get(self.dest_org)
+
+    def snapshot_date(self, data_frame):
+        data_frame['SnapshotDate'] = datetime.now().strftime('%Y-%m-%d')
+        return data_frame
+
+    def process_total_policies(self, data_frame):
+        total_policies = data_frame.groupby(['Branch'])['TotalPolicies'].transform('sum').replace(0, pd.NA)
+        data_frame['PolicyDistributionPercentage'] =  (
+            data_frame['TotalPolicies'] / total_policies.replace(0, 1) * 100).fillna(0).round(2)
+        total_customers = data_frame.groupby(['Branch'])['TotalCustomers'].transform('sum').replace(0, pd.NA)
+        data_frame['CustomerDistributionPercentage'] = (
+            data_frame['TotalCustomers'] / total_customers.replace(0, 1) * 100).fillna(0).round(2)
+        return data_frame
 
     def process_category_distribution(self, dimension_type, data_frame):
         dimension_config_set = {
@@ -33,6 +47,8 @@ class DataTransformer(object):
         dimension_config = dimension_config_set.get(dimension_type)
         data_frame['DimensionType'] = dimension_config.get('dimension_type')
         data_frame = data_frame.rename(columns={dimension_config.get('dimension_value') : 'DimensionValue'})
+
+        self.process_total_policies(data_frame)
         return data_frame
 
     def process_distribution_data(self, query_results):
@@ -40,6 +56,7 @@ class DataTransformer(object):
         for key, value in query_results.items():
             data_frame_list.append(self.process_category_distribution(key, value))
         distribution_df = pd.concat(data_frame_list)
+        distribution_df = self.snapshot_date(distribution_df)
         return distribution_df
 
     def process_department_breakdown(self, data_frame):
@@ -104,7 +121,9 @@ class DataTransformer(object):
             merged_df = data_frame_list[0]
             for data_frame in data_frame_list[1:]:
                 merged_df = pd.merge(merged_df, data_frame, on='Branch', how='outer')
+            merged_df = self.snapshot_date(merged_df)
             return merged_df
+        data_frame_list[0] = self.snapshot_date(data_frame_list[0])
         return data_frame_list[0]
 
     def mapper_for_salesforce_org(self, transformed_data):

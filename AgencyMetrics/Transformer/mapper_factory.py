@@ -25,15 +25,19 @@ class MapperFactory:
         'TruckingCustomersCount' : 'Trucking_Customer__c',
         'TruckingPoliciesCount' : 'Trucking_Policies_Count__c',
         'TruckingPremium' : 'Trucking_Premium__c',
-        'IsTestData' : 'Is_TestData__c'
+        'IsTestData' : 'Is_TestData__c',
+        'SnapshotDate' : 'Snapshot_Date__c'
     }
     SALESFORCE_DISTRIBUTION_MAPPING = {
         'Branch' : 'Branch__c',
         'DimensionType' : 'Dimension_Type__c',
         'DimensionValue' : 'Dimension_Value__c',
         'TotalPolicies' : 'Policy_Count__c',
-        # 'TotalAnnualizedPremium' : 'Total_Annualized_Premium__c',
+        'TotalAnnualizedPremium' : 'Annualized_Premium__c',
+        'CustomerDistributionPercentage' : 'Account_Distribution_Percentage__c',
+        'PolicyDistributionPercentage' : 'Policy_Distribution_Percentage__c',
         'TotalPremium' : 'Initial_Premium__c',
         'TotalCustomers' : 'Customer_Count__c',
-        'IsTestData' : 'Is_TestData__c'
+        'IsTestData' : 'Is_TestData__c',
+        'SnapshotDate' : 'Snapshot_Date__c'
     }
