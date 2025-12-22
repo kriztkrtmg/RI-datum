@@ -35,9 +35,9 @@ if __name__ == "__main__":
         # Data Transformation
         transformer = DataTransformer(dest_org, TEST_DATA_FLAG)
         transformed_data = transformer.transform_data(extracted_data)
-        with pd.ExcelWriter('transformed_data_v2.xlsx') as writer:
-            for key, df in transformed_data.items():
-                df.to_excel(writer, sheet_name=key, index=False)
+        # with pd.ExcelWriter('transformed_data_v2.xlsx') as writer:
+        #     for key, df in transformed_data.items():
+        #         df.to_excel(writer, sheet_name=key, index=False)
 
         # Data Loading
         if dest_org == "salesforce":
