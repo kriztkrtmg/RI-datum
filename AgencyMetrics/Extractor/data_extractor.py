@@ -21,13 +21,12 @@ class DataExtractor(object):
                 'retained_customers_renewal': RETAINED_CUSTOMERS_RENEWAL,
                 'retained_customers_rewrite': RETAINED_CUSTOMERS_REWRITE,
                 'lost_customers': LOST_CUSTOMERS,
+            },
+            "DISTRIBUTION_QUERIES": {
+                'state_distribution': STATE_DISTRIBUTION,
+                'carrier_distribution': CARRIER_DISTRIBUTION,
+                'lob_distribution': LOB_DISTRIBUTION
             }
-            # },
-            # "DISTRIBUTION_QUERIES": {
-            #     # 'state_distribution': STATE_DISTRIBUTION,
-            #     # 'carrier_distribution': CARRIER_DISTRIBUTION,
-            #     # 'lob_distribution': LOB_DISTRIBUTION
-            # }
         }
 
     def get_sf_query_result(self, key, query):

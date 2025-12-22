@@ -40,13 +40,13 @@ if __name__ == "__main__":
         #         df.to_excel(writer, sheet_name=key, index=False)
 
         # Data Loading
-        # if dest_org == "salesforce":
-        #     loader = DataLoader(connector.get_salesforce_connector(dest_env, "destination"))
-        # else:
-        #     loader = DataLoader(connector.get_supabase_connector(dest_env))
+        if dest_org == "salesforce":
+            loader = DataLoader(connector.get_salesforce_connector(dest_env, "destination"))
+        else:
+            loader = DataLoader(connector.get_supabase_connector(dest_env))
 
-        # loader.load_data(transformed_data, dest_org)
-        # logger.info("Data load completed successfully!")
+        loader.load_data(transformed_data, dest_org)
+        logger.info("Data load completed successfully!")
     except Exception as e:
         error_msg = f"Error in agency_metrics_runner: {str(e)}"
         print(error_msg, file=sys.stderr, flush=True)
