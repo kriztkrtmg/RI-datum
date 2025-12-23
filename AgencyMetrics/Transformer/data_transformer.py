@@ -102,10 +102,9 @@ class DataTransformer(object):
         return total_days
 
     def process_customer_longevity(self, data_frame):
-        data_frame['VRNA__Effective_Date__c'] = pd.to_datetime(data_frame['VRNA__Effective_Date__c'], format='%d/%m/%Y', errors='coerce')
-        data_frame['VRNA__Expiration_Date__c'] = pd.to_datetime(data_frame['VRNA__Expiration_Date__c'], format='%d/%m/%Y', errors='coerce')
+        data_frame['VRNA__Effective_Date__c'] = pd.to_datetime(data_frame['VRNA__Effective_Date__c'], errors='coerce')
+        data_frame['VRNA__Expiration_Date__c'] = pd.to_datetime(data_frame['VRNA__Expiration_Date__c'], errors='coerce')
         data_frame = data_frame[data_frame['VRNA__Expiration_Date__c'] >= data_frame['VRNA__Effective_Date__c']]
-
         today = datetime.now()
         temp_result = []
         for account, account_df in data_frame.groupby('VRNA__Account__c'):
@@ -242,6 +241,7 @@ class DataTransformer(object):
         data_frame['AveragePremiumPerPolicy'] = self.metric_calculator(data_frame['TotalPremium'], data_frame['TotalActivePolicies'], False)
         data_frame['RetainedCustomerCount'] = data_frame['RetainedCustomersRewrite'].fillna(0) + data_frame['RetainedCustomersRenewal'].fillna(0)
         data_frame['LostCustomersCount'] = data_frame['LostCustomersCount'].fillna(0)
+        data_frame['CustomerRetentionRate'] = self.metric_calculator(data_frame['RetainedCustomerCount'], data_frame['TotalCustomers'], True)
         return data_frame
 
     def process_branch_summary_data(self, query_results):
@@ -261,7 +261,6 @@ class DataTransformer(object):
             merged_df = self.calculate_metrics(merged_df)
             return merged_df
 
-        
         single_df = data_frame_list[0]
         single_df = self.snapshot_date(single_df)
         single_df = self.calculate_metrics(single_df)
