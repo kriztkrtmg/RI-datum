@@ -21,7 +21,7 @@ def lambda_handler(event, context):
         test_data_flag = event.get('test_data_flag', os.environ.get('TEST_DATA_FLAG', 'true'))
         script_dir = os.path.dirname(os.path.abspath(__file__))
         runner_script = os.path.join(script_dir, 'agency_metrics_runner.py')
-        cmd = [sys.executable, runner_script, '-src_env', src_env, '-dest_env', dest_env, '-dest_org', dest_org]
+        cmd = [sys.executable, runner_script, '-src_env', src_env, '-dest_env', dest_env, '-dest_org', dest_org, '-test', test_data_flag]
         print(f"Executing command: {' '.join(cmd)}")
 
         result = subprocess.run(
