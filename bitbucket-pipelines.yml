@@ -123,10 +123,9 @@ pipelines:
 
       - step: *Run-ECS-Task
 
-    agency-pulse-build-and-run:
+    agency-pulse-build-and-update-lambda:
       - step: *Build-Agency-Lambda-Docker
       - step: *Update-Agency-Lambda-Function
-      - step: *Invoke-Agency-Lambda-Function
 
     scheduled-agency-pulse:
       - step: *Invoke-Agency-Lambda-Function
