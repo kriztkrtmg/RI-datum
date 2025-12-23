@@ -123,7 +123,7 @@ class DataTransformer(object):
             total_longevity = branch_df['Longevity_Days'].sum()
             account_count = len(branch_df)
             avg_longevity = total_longevity / account_count if account_count > 0 else 0
-            avg_longevity_years = (avg_longevity / 365.25).round(2)
+            avg_longevity_years = (avg_longevity / 365).round(2)
             branch_results.append({
                 'Branch': branch,
                 'CustomerLongevity': avg_longevity_years
