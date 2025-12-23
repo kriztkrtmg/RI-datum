@@ -8,13 +8,17 @@ def lambda_handler(event, context):
     """
     Lambda handler for the Agency Metrics Snapshot Project
     {
-        "environment": "qa", or "prod"
+        "source_env": "prod", or "qa"
+        "destination_env": "prod", or "qa", or "dev"
+        "destination_org": "salesforce", or "supabase"
+        "test_data_flag": "true", or "false"
     }
     """
     try:
         src_env = event.get('source_env', os.environ.get('SRC_ENV_ARG', 'prod'))
-        dest_env = event.get('destination_env', os.environ.get('DEST_ENV_ARG', 'qa'))
+        dest_env = event.get('destination_env', os.environ.get('DEST_ENV_ARG', 'dev'))
         dest_org = event.get('destination_org', os.environ.get('DEST_ORG_ARG', 'salesforce'))
+        test_data_flag = event.get('test_data_flag', os.environ.get('TEST_DATA_FLAG', 'true'))
         script_dir = os.path.dirname(os.path.abspath(__file__))
         runner_script = os.path.join(script_dir, 'agency_metrics_runner.py')
         cmd = [sys.executable, runner_script, '-src_env', src_env, '-dest_env', dest_env, '-dest_org', dest_org]

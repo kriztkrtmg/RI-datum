@@ -5,7 +5,7 @@ class DataTransformer(object):
 
     def __init__(self, dest_org, test_data_flag):
         self.dest_org = dest_org
-        self.test_data_flag = test_data_flag
+        self.test_data_flag = True if test_data_flag.lower() == 'true' else False
         self.transformer_registry = {
             "DISTRIBUTION_QUERIES": self.process_distribution_data,
             "BRANCH_SUMMARY_QUERIES": self.process_branch_summary_data,

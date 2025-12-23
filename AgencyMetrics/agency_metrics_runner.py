@@ -8,15 +8,14 @@ from Loader.data_loader import DataLoader
 import sys
 import traceback
 
-TEST_DATA_FLAG = True
-
 parser = argparse.ArgumentParser(description="Salesforce Agency Metrics Snapshot Project")
-parser.add_argument('--source_env', '-src_env', choices=['prod','qa'], default='prod', required=True)
-parser.add_argument('--destination_env', '-dest_env', choices=['prod','qa', 'dev'], default='dev', required=True)
-parser.add_argument('--destination_org', '-dest_org', choices=['salesforce','supabase'], default='salesforce', required=True)
+parser.add_argument('--source_env', '-src_env', choices=['prod','qa'], default='prod')
+parser.add_argument('--destination_env', '-dest_env', choices=['prod','qa', 'dev'], default='dev')
+parser.add_argument('--destination_org', '-dest_org', choices=['salesforce','supabase'], default='salesforce')
+parser.add_argument('--test_data_flag', '-test', choices=['true','false'], default='true')
 
 args = parser.parse_args()
-src_env, dest_env, dest_org = args.source_env, args.destination_env, args.destination_org
+src_env, dest_env, dest_org, test_data_flag = args.source_env, args.destination_env, args.destination_org, args.test_data_flag
 
 if __name__ == "__main__":
     try:
@@ -24,6 +23,7 @@ if __name__ == "__main__":
         logger.info(f"Source Environment: {src_env}")
         logger.info(f"Destination Environment: {dest_env}")
         logger.info(f"Destination Organization: {dest_org}")
+        logger.info(f"Processing Data for Test: {test_data_flag}")
         
         # Connector initialisation for Salesforce and Supabase
         connector = Connector(src_env, dest_env, dest_org)
@@ -33,7 +33,7 @@ if __name__ == "__main__":
         extracted_data = extractor.extract_data()
 
         # Data Transformation
-        transformer = DataTransformer(dest_org, TEST_DATA_FLAG)
+        transformer = DataTransformer(dest_org, test_data_flag)
         transformed_data = transformer.transform_data(extracted_data)
         # with pd.ExcelWriter('transformed_data_v2.xlsx') as writer:
         #     for key, df in transformed_data.items():

@@ -65,16 +65,18 @@ definitions:
           - export AWS_DEFAULT_REGION=$PROD_RI_AWS_DEFAULT_REGION
           - if [ "$BITBUCKET_BRANCH" = "master" ]; then
             export SRC_ENV_ARG="prod";
-            export DEST_ENV_ARG="dev";
+            export DEST_ENV_ARG="prod";
             export DEST_ORG_ARG="salesforce";
+            export TEST_DATA_FLAG="false";
             else
             export SRC_ENV_ARG="prod";
             export DEST_ENV_ARG="dev";
             export DEST_ORG_ARG="salesforce";
+            export TEST_DATA_FLAG="false";
             fi
           - echo "Branch:" $BITBUCKET_BRANCH
           - |
-            PAYLOAD="{\"source_env\": \"$SRC_ENV_ARG\", \"destination_env\": \"$DEST_ENV_ARG\", \"destination_org\": \"$DEST_ORG_ARG\"}"
+            PAYLOAD="{\"source_env\": \"$SRC_ENV_ARG\", \"destination_env\": \"$DEST_ENV_ARG\", \"destination_org\": \"$DEST_ORG_ARG\", \"test_data_flag\": \"$TEST_DATA_FLAG\"}"
             echo "Payload: $PAYLOAD"
 
             RESPONSE=$(aws lambda invoke \
