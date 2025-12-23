@@ -102,8 +102,8 @@ class DataTransformer(object):
         return total_days
 
     def process_customer_longevity(self, data_frame):
-        data_frame['VRNA__Effective_Date__c'] = pd.to_datetime(data_frame['VRNA__Effective_Date__c'], errors='coerce')
-        data_frame['VRNA__Expiration_Date__c'] = pd.to_datetime(data_frame['VRNA__Expiration_Date__c'], errors='coerce')
+        data_frame['VRNA__Effective_Date__c'] = pd.to_datetime(data_frame['VRNA__Effective_Date__c'], format='%d/%m/%Y', errors='coerce')
+        data_frame['VRNA__Expiration_Date__c'] = pd.to_datetime(data_frame['VRNA__Expiration_Date__c'], format='%d/%m/%Y', errors='coerce')
         data_frame = data_frame[data_frame['VRNA__Expiration_Date__c'] >= data_frame['VRNA__Effective_Date__c']]
 
         today = datetime.now()
