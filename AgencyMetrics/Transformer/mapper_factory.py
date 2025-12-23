@@ -3,6 +3,7 @@ class MapperFactory:
     SALESFORCE_BRANCH_SUMMARY_OBJECT_NAME = 'Branch_Metric__c'
     SALESFORCE_DISTRIBUTION_OBJECT_NAME = 'Distribution_Snapshot__c'
     SALESFORCE_BRANCH_SUMMARY_MAPPING = {
+        'Agency' : 'Agency__c',
         'AveragePoliciesPerCustomer': 'Policies_Per_Customer__c',
         'AveragePremiumPerCustomer': 'Premium_Per_Customer__c',
         'AveragePremiumPerPolicy': 'Premium_Per_Policy__c',
@@ -40,6 +41,7 @@ class MapperFactory:
         'SnapshotDate' : 'Snapshot_Date__c'
     }
     SALESFORCE_DISTRIBUTION_MAPPING = {
+        'Agency' : 'Agency__c',
         'Branch' : 'Branch__c',
         'DimensionType' : 'Dimension_Type__c',
         'DimensionValue' : 'Dimension_Value__c',

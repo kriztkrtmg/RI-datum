@@ -1,5 +1,6 @@
 import pandas as pd
 from Extractor.queries_and_configs import *
+from Extractor.agency_and_branch import AgencyAndBranch
 from util.logger_config import logger
 from collections import OrderedDict
 from Extractor.sf_queries import *
@@ -8,6 +9,7 @@ class DataExtractor(object):
 
     def __init__(self, sf_conn):
         self.sf_conn = sf_conn
+        self.agency_and_branch = AgencyAndBranch(sf_conn)
 
         self.query_registry = {
             "BRANCH_SUMMARY_QUERIES": {
@@ -61,3 +63,7 @@ class DataExtractor(object):
         for query_metric, query_group in self.query_registry.items():
             extracted_data[query_metric] = self.get_metric_data(query_metric, query_group)
         return extracted_data
+
+    def get_branch_agency_mapper(self):
+        print("Getting branch agency mapper...")
+        return self.agency_and_branch.get_branch_agency_mapper()

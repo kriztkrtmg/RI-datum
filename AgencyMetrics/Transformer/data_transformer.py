@@ -3,8 +3,9 @@ from datetime import datetime
 from Transformer.mapper_factory import MapperFactory
 class DataTransformer(object):
 
-    def __init__(self, dest_org, test_data_flag):
+    def __init__(self, dest_org, branch_agency_mapper, test_data_flag):
         self.dest_org = dest_org
+        self.branch_agency_mapper = branch_agency_mapper
         self.test_data_flag = True if test_data_flag.lower() == 'true' else False
         self.transformer_registry = {
             "DISTRIBUTION_QUERIES": self.process_distribution_data,
@@ -129,7 +130,6 @@ class DataTransformer(object):
             })
         branch_results_df = pd.DataFrame(branch_results)
         return branch_results_df
-
 
     def metric_calculator(self, numerator, denominator, percentage_flag):
         if percentage_flag:
@@ -281,7 +281,7 @@ class DataTransformer(object):
                 data_frame['IsTestData'] = True
             else:
                 data_frame['IsTestData'] = False
-
+            data_frame['Agency'] = data_frame['Branch'].map(self.branch_agency_mapper).fillna('')
             column_mapper = column_mapper_registry.get(key)
             required_columns = list(column_mapper.values())
             data_frame.rename(columns=column_mapper, inplace=True)

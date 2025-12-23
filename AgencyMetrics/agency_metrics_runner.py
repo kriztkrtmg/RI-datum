@@ -31,9 +31,9 @@ if __name__ == "__main__":
         # Data Extraction
         extractor = DataExtractor(connector.get_salesforce_connector(src_env, "source"))
         extracted_data = extractor.extract_data()
-
+        branch_agency_mapper = extractor.get_branch_agency_mapper()
         # Data Transformation
-        transformer = DataTransformer(dest_org, test_data_flag)
+        transformer = DataTransformer(dest_org, branch_agency_mapper, test_data_flag)
         transformed_data = transformer.transform_data(extracted_data)
         # with pd.ExcelWriter('transformed_data_v2.xlsx') as writer:
         #     for key, df in transformed_data.items():
