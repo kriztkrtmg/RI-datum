@@ -20,6 +20,7 @@ class DataExtractor(object):
                 'rewritten_policies': BRANCH_REWRITTEN_POLICIES,
                 'customers_with_email': BRANCH_CUSTOMERS_WITH_EMAIL,
                 'department_breakdown': DEPARTMENT_BREAKDOWN,
+                'new_customers': NEW_CUSTOMERS,
                 'retained_customers_renewal': RETAINED_CUSTOMERS_RENEWAL,
                 'retained_customers_rewrite': RETAINED_CUSTOMERS_REWRITE,
                 'lost_customers': LOST_CUSTOMERS,

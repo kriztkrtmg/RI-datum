@@ -103,6 +103,19 @@ WHERE VRNA__Branch__c != NULL
 GROUP BY VRNA__Branch__c
 """
 
+#new customers per branch
+NEW_CUSTOMERS = """
+SELECT 
+    VRNA__Branch__c Branch,
+    COUNT_DISTINCT(VRNA__Account__c) NewCustomersCount
+FROM VRNA__Policy__c 
+WHERE New_Business_Flag__c = true
+  AND (Renewal_Flag__c != true OR Rewrite_Flag__c != true)
+  AND RecordType.DeveloperName like '%Written%'
+GROUP BY VRNA__Branch__c
+"""
+
+
 RETAINED_CUSTOMERS_REWRITE = """
 SELECT
     VRNA__Branch__c Branch,
