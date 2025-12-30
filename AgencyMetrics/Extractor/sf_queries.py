@@ -138,7 +138,8 @@ SELECT
     VRNA__Branch__c,
     Id,
     VRNA__Effective_Date__c,
-    VRNA__Expiration_Date__c
+    VRNA__Expiration_Date__c,
+    VRNA__Cancellation_Date__c
 FROM VRNA__Policy__c
     WHERE CCV_Policy__c = false
     AND VRNA__Account__r.RecordType.DeveloperName IN ('Individual_Account_Customer', 'Business_Account_Customer')

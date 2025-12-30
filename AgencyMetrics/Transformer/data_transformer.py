@@ -105,6 +105,9 @@ class DataTransformer(object):
     def process_customer_longevity(self, data_frame):
         data_frame['VRNA__Effective_Date__c'] = pd.to_datetime(data_frame['VRNA__Effective_Date__c'], errors='coerce')
         data_frame['VRNA__Expiration_Date__c'] = pd.to_datetime(data_frame['VRNA__Expiration_Date__c'], errors='coerce')
+        data_frame['VRNA__Cancellation_Date__c'] = pd.to_datetime(data_frame['VRNA__Cancellation_Date__c'], errors='coerce')
+        data_frame['VRNA__Expiration_Date__c'] = data_frame['VRNA__Cancellation_Date__c'].fillna(data_frame['VRNA__Expiration_Date__c'])
+
         data_frame = data_frame[data_frame['VRNA__Expiration_Date__c'] >= data_frame['VRNA__Effective_Date__c']]
         today = datetime.now()
         temp_result = []
