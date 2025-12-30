@@ -22,6 +22,7 @@ class MapperFactory:
         'CustomerLongevity' : 'Customer_Longevity__c',
         'LostCustomersCount': 'Lost_Customers_Count__c',
         'RetainedCustomerCount': 'Retained_Customers_Count__c',
+        'NewCustomersCount': 'New_Customers_Count__c',
         'NewPolicies' : 'New_Policies_Count__c',
         'PersonalCustomersCount' : 'Personal_Customer__c',
         'PersonalPoliciesCount' : 'Personal_Policies_Count__c',
