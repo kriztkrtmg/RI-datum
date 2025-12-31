@@ -236,6 +236,10 @@ class DataTransformer(object):
         '''
         is_first_day = datetime.now().day == 1
 
+        # Handle empty DataFrame
+        if df.empty or df.columns.empty:
+            return pd.DataFrame(columns=['Branch', 'RetainedCustomers'])
+
         # Check which columns exist to determine which query this is from
         has_today_col = 'RetainedCustomersToday' in df.columns
         other_day_col = 'Retained_Customers_Count__c' in df.columns
@@ -250,7 +254,7 @@ class DataTransformer(object):
                 return pd.DataFrame(columns=['Branch', 'RetainedCustomers'])
             
         else:
-            # Days 2-30: Only use retained_customers, ignore retained_customers_today
+            # Days 2-31: Only use retained_customers, ignore retained_customers_today
             if other_day_col:
                 df = df.rename(columns={
                     'Retained_Customers_Count__c': 'RetainedCustomers',
