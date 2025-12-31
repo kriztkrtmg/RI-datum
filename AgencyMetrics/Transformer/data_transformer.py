@@ -20,6 +20,8 @@ class DataTransformer(object):
         self.function_registry = {
             "department_breakdown" : self.process_department_breakdown,
             "customer_longevity" : self.process_customer_longevity,
+            'retained_customers_today': self.process_retained_customers,
+            "retained_customers" : self.process_retained_customers
         }
 
     def snapshot_date(self, data_frame):
@@ -225,6 +227,45 @@ class DataTransformer(object):
         pivoted_customers.rename(columns=customer_rename, inplace=True)
         pivoted = pd.concat([pivoted_counts, pivoted_premiums, pivoted_customers], axis=1).reset_index()
         return pivoted
+
+    def process_retained_customers(self, df):
+        '''
+        Retained Customer Count is calculated on the firstday of the month and reused for the rest of the month.
+        '''
+        is_first_day = datetime.now().day == 1
+
+        source_col = (
+            'RetainedCustomersToday'
+            if is_first_day
+            else 'RetainedCustomers'
+        )
+
+        if source_col not in df.columns:
+            return pd.DataFrame(columns=['Branch', 'RetainedCustomers'])
+
+        df = df.rename(columns={source_col: 'RetainedCustomers'})
+        df['RetainedCustomers'] = df['RetainedCustomers'].fillna(0)
+
+        return df
+    
+    def fill_missing_daily_columns(self, data_frame):
+        """
+        Fills missing daily metric columns with 0 to handle empty query results
+        """
+        daily_columns = [
+            'NewPoliciesToday',
+            'RenewedPoliciesToday', 
+            'RewrittenPoliciesToday',
+            'CancelledPoliciesToday',
+            'NewCustomersToday',
+            'LostCustomersToday'
+        ]
+        
+        for col in daily_columns:
+            if col not in data_frame.columns:
+                data_frame[col] = 0
+        
+        return data_frame
     
     def calculate_metrics(self, data_frame):
         if data_frame.empty:
@@ -242,30 +283,30 @@ class DataTransformer(object):
         data_frame['AveragePoliciesPerCustomer'] = self.metric_calculator(data_frame['TotalActivePolicies'], data_frame['TotalCustomers'], False)
         data_frame['AveragePremiumPerCustomer'] = self.metric_calculator(data_frame['TotalPremium'], data_frame['TotalCustomers'], False)
         data_frame['AveragePremiumPerPolicy'] = self.metric_calculator(data_frame['TotalPremium'], data_frame['TotalActivePolicies'], False)
-        data_frame['RetainedCustomerCount'] = data_frame['RetainedCustomersRewrite'].fillna(0) + data_frame['RetainedCustomersRenewal'].fillna(0)
-        data_frame['LostCustomersCount'] = data_frame['LostCustomersCount'].fillna(0)
-        data_frame['CustomerRetentionRate'] = self.metric_calculator(data_frame['RetainedCustomerCount'], data_frame['TotalCustomers'], True)
+        data_frame['CustomerRetentionRate'] = self.metric_calculator(data_frame['RetainedCustomers'], data_frame['TotalCustomers'], True)
         return data_frame
 
     def process_branch_summary_data(self, query_results):
         data_frame_list = []
         for key, value in query_results.items():
-            function_name = self.function_registry.get(key)
-            if function_name:
-                data_frame_list.append(function_name(value))
-            else:
-                data_frame_list.append(value)
-        
+            func = self.function_registry.get(key)
+            df = func(value) if func else value
+
+            if isinstance(df, pd.DataFrame) and not df.empty:
+                data_frame_list.append(df)
+
         if len(data_frame_list) > 1:
             merged_df = data_frame_list[0]
             for data_frame in data_frame_list[1:]:
                 merged_df = pd.merge(merged_df, data_frame, on='Branch', how='outer')
             merged_df = self.snapshot_date(merged_df)
+            merged_df = self.fill_missing_daily_columns(merged_df)
             merged_df = self.calculate_metrics(merged_df)
             return merged_df
 
         single_df = data_frame_list[0]
         single_df = self.snapshot_date(single_df)
+        single_df = self.fill_missing_daily_columns(single_df)
         single_df = self.calculate_metrics(single_df)
         return single_df
 
