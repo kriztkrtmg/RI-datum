@@ -231,22 +231,35 @@ class DataTransformer(object):
     def process_retained_customers(self, df):
         '''
         Retained Customer Count is calculated on the firstday of the month and reused for the rest of the month.
+        - Day 1: Use retained_customers_today (fresh calculation)
+        - Days 2-31: Use retained_customers (from yesterday's Branch_Metric__c)
         '''
         is_first_day = datetime.now().day == 1
 
-        source_col = (
-            'RetainedCustomersToday'
-            if is_first_day
-            else 'RetainedCustomers'
-        )
+        # Check which columns exist to determine which query this is from
+        has_today_col = 'RetainedCustomersToday' in df.columns
+        other_day_col = 'Retained_Customers_Count__c' in df.columns
 
-        if source_col not in df.columns:
-            return pd.DataFrame(columns=['Branch', 'RetainedCustomers'])
+        # Enforce the requirement: only process the correct query based on day
+        if is_first_day:
+            # Day 1: Only use retained_customers_today, ignore retained_customers
+            if has_today_col:
+                df = df.rename(columns={'RetainedCustomersToday': 'RetainedCustomers'})
+                return df
+            else:
+                return pd.DataFrame(columns=['Branch', 'RetainedCustomers'])
+            
+        else:
+            # Days 2-30: Only use retained_customers, ignore retained_customers_today
+            if other_day_col:
+                df = df.rename(columns={
+                    'Retained_Customers_Count__c': 'RetainedCustomers',
+                    'Branch_Name__c': 'Branch'
+                })
+                return df
+            else:
+                return pd.DataFrame(columns=['Branch', 'RetainedCustomers'])
 
-        df = df.rename(columns={source_col: 'RetainedCustomers'})
-        df['RetainedCustomers'] = df['RetainedCustomers'].fillna(0)
-
-        return df
     
     def fill_missing_daily_columns(self, data_frame):
         """
