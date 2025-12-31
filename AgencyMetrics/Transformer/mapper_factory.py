@@ -20,8 +20,8 @@ class MapperFactory:
         'CustomersWithEmail' : 'Customers_With_Email__c',
         'CustomerRetentionRate' : 'Customer_Retention_Rate__c',
         'CustomerLongevity' : 'Customer_Longevity__c',
-        'LostCustomersCount': 'Lost_Customers_Count__c',
-        'RetainedCustomerCount': 'Retained_Customers_Count__c',
+        'LostCustomers': 'Lost_Customers_Count__c',
+        'RetainedCustomers': 'Retained_Customers_Count__c',
         'NewCustomersCount': 'New_Customers_Count__c',
         'NewPolicies' : 'New_Policies_Count__c',
         'PersonalCustomersCount' : 'Personal_Customer__c',
@@ -38,6 +38,12 @@ class MapperFactory:
         'TruckingPoliciesCount' : 'Trucking_Policies_Count__c',
         'TruckingPremium' : 'Trucking_Premium__c',
         'TruckingSplitPercentage' : 'Trucking_Split_Percentage__c',
+        'CancelledPoliciesToday' : 'Daily_Cancelled_Policies__c',
+        'LostCustomersToday' : 'Daily_Lost_Customers__c',
+        'NewCustomersToday' : 'Daily_New_Customers__c',
+        'NewPoliciesToday' : 'Daily_New_Policies__c',
+        'RenewedPoliciesToday' : 'Daily_Renewed_Policies__c',
+        'RewrittenPoliciesToday' : 'Daily_Rewritten_Policies__c',
         'IsTestData' : 'Is_TestData__c',
         'SnapshotDate' : 'Snapshot_Date__c'
     }
