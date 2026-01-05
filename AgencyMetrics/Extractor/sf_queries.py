@@ -14,7 +14,7 @@ WHERE Type LIKE '%Former_Customer%'
       WHERE VRNA__Status__c IN ('Expired', 'Cancelled', 'Non-Renewed')
       AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
         AND VRNA__Account__c != null
-        AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false)
+        AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false))
   AND Id NOT IN (
       SELECT VRNA__Account__c
       FROM VRNA__Policy__c
