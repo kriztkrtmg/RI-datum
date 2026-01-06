@@ -14,6 +14,7 @@ class DataExtractor(object):
         self.query_registry = {
             "BRANCH_SUMMARY_QUERIES": {
                 'branch_summary': BRANCH_SUMMARY,
+                'branch_summary_daily': BRANCH_SUMMARY_DAILY,
                 'new_policies': BRANCH_NEW_POLICIES,
                 'cancelled_policies': BRANCH_CANCELLED_POLICIES,
                 'renewed_policies': BRANCH_RENEWED_POLICIES,
