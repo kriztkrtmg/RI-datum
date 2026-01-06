@@ -70,6 +70,23 @@ WHERE VRNA__Branch__c != null
 GROUP BY VRNA__Branch__c
 """
 
+BRANCH_SUMMARY_DAILY = """
+SELECT
+    VRNA__Branch__c Branch,
+    COUNT(Id) ActivePoliciesToday,
+    COUNT_DISTINCT(VRNA__Account__c) TotalCustomersToday,
+    SUM(VRNA__Initial_Premium_Amount__c) TotalPremiumToday
+FROM VRNA__Policy__c
+WHERE VRNA__Branch__c != null
+    AND CCV_Policy__c = false
+    AND Active_Policy__c = true
+    AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
+    AND (VRNA__Initial_Premium_Amount__c != null OR VRNA__Annualized_Premium__c != null)
+    AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false)
+    AND VRNA__Effective_Date__c = TODAY
+GROUP BY VRNA__Branch__c
+"""
+
 # New business policies per branch
 BRANCH_NEW_POLICIES = """
 SELECT
