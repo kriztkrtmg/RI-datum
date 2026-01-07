@@ -275,7 +275,10 @@ class DataTransformer(object):
             'RewrittenPoliciesToday',
             'CancelledPoliciesToday',
             'NewCustomersToday',
-            'LostCustomersToday'
+            'LostCustomersToday',
+            'ActivePoliciesToday',
+            'TotalCustomersToday',
+            'TotalPremiumToday'
         ]
         
         for col in daily_columns:
