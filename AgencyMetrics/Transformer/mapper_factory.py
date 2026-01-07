@@ -41,7 +41,7 @@ class MapperFactory:
         'CancelledPoliciesToday' : 'Daily_Cancelled_Policies__c',
         'LostCustomersToday' : 'Daily_Lost_Customers__c',
         'NewCustomersToday' : 'Daily_New_Customers__c',
-        'ActivePoliciesToday' : 'Daily_Active_Policies__c',
+        'ActivePoliciesToday' : 'Daily_Total_Active_Policies__c',
         'TotalCustomersToday' : 'Daily_Total_Customers__c',
         'TotalPremiumToday' : 'Daily_Total_Premium__c',
         'NewPoliciesToday' : 'Daily_New_Policies__c',
