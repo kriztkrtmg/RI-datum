@@ -14,14 +14,18 @@ WHERE Type LIKE '%Former_Customer%'
       WHERE VRNA__Status__c IN ('Expired', 'Cancelled', 'Non-Renewed')
       AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
         AND VRNA__Account__c != null
-        AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false))
+        AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
+        AND VRNA__Account_Manager__r.Is_Test_User__c = false 
+        AND Customer_Service_Representative__r.Is_Test_User__c = false
   AND Id NOT IN (
       SELECT VRNA__Account__c
       FROM VRNA__Policy__c
       WHERE Active_Policy__c = true
         AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
         AND VRNA__Account__c != null
-        AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false)
+        AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
+        AND VRNA__Account_Manager__r.Is_Test_User__c = false 
+        AND Customer_Service_Representative__r.Is_Test_User__c = false
   )
   AND Branch__c != null
 GROUP BY Branch__c
@@ -40,7 +44,9 @@ WHERE Branch__c != null
         AND (VRNA__Expiration_Date__c = TODAY OR VRNA__Cancellation_Date__c = TODAY)
         AND VRNA__Superseded_By__c = null
         AND CCV_Policy__c = false
-        AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false)
+        AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
+        AND VRNA__Account_Manager__r.Is_Test_User__c = false 
+        AND Customer_Service_Representative__r.Is_Test_User__c = false
   )
   AND Id NOT IN (
       SELECT VRNA__Account__c
@@ -48,7 +54,9 @@ WHERE Branch__c != null
       WHERE VRNA__Account__c != null
         AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
         AND Active_Policy__c = true
-        AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false)
+        AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
+        AND VRNA__Account_Manager__r.Is_Test_User__c = false 
+        AND Customer_Service_Representative__r.Is_Test_User__c = false
   )
 GROUP BY Branch__c
 """
@@ -66,7 +74,28 @@ WHERE VRNA__Branch__c != null
     AND Active_Policy__c = true
     AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
     AND (VRNA__Initial_Premium_Amount__c != null OR VRNA__Annualized_Premium__c != null)
-    AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false)
+    AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
+    AND VRNA__Account_Manager__r.Is_Test_User__c = false 
+    AND Customer_Service_Representative__r.Is_Test_User__c = false
+GROUP BY VRNA__Branch__c
+"""
+
+BRANCH_SUMMARY_DAILY = """
+SELECT
+    VRNA__Branch__c Branch,
+    COUNT(Id) ActivePoliciesToday,
+    COUNT_DISTINCT(VRNA__Account__c) TotalCustomersToday,
+    SUM(VRNA__Initial_Premium_Amount__c) TotalPremiumToday
+FROM VRNA__Policy__c
+WHERE VRNA__Branch__c != null
+    AND CCV_Policy__c = false
+    AND Active_Policy__c = true
+    AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
+    AND (VRNA__Initial_Premium_Amount__c != null OR VRNA__Annualized_Premium__c != null)
+    AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
+    AND VRNA__Account_Manager__r.Is_Test_User__c = false 
+    AND Customer_Service_Representative__r.Is_Test_User__c = false
+    AND VRNA__Effective_Date__c = TODAY
 GROUP BY VRNA__Branch__c
 """
 
@@ -98,7 +127,9 @@ WHERE VRNA__Branch__c != null
     AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
     AND Active_Policy__c = true
     AND New_Business_Flag__c = true
-    AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false)
+    AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
+    AND VRNA__Account_Manager__r.Is_Test_User__c = false 
+    AND Customer_Service_Representative__r.Is_Test_User__c = false
 GROUP BY VRNA__Branch__c
 """
 
@@ -112,7 +143,9 @@ WHERE VRNA__Branch__c != null
     AND CCV_Policy__c = false
     AND Active_Policy__c = true
     AND New_Business_Flag__c = true
-    AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false)
+    AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
+    AND VRNA__Account_Manager__r.Is_Test_User__c = false 
+    AND Customer_Service_Representative__r.Is_Test_User__c = false
     AND VRNA__Effective_Date__c = TODAY
 GROUP BY VRNA__Branch__c
 """
@@ -127,7 +160,9 @@ WHERE VRNA__Branch__c != null
     AND CCV_Policy__c = false
     AND Active_Policy__c = true
     AND VRNA__Account__r.VRNA__Email__c != null
-    AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false)
+    AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
+    AND VRNA__Account_Manager__r.Is_Test_User__c = false 
+    AND Customer_Service_Representative__r.Is_Test_User__c = false
 GROUP BY VRNA__Branch__c
 """
 
@@ -143,7 +178,9 @@ WHERE VRNA__Branch__c != null
     AND Cancelled_Flag__c = true
     AND Active_Policy__c = false
     AND (NOT (VRNA__Superseded_By__r.RecordType.DeveloperName LIKE '%Written%'))
-    AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false)
+    AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
+    AND VRNA__Account_Manager__r.Is_Test_User__c = false AND
+    AND Customer_Service_Representative__r.Is_Test_User__c = false
 GROUP BY VRNA__Branch__c
 """
 
@@ -157,7 +194,9 @@ WHERE VRNA__Branch__c != null
     AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
     AND VRNA__Status__c IN ('Cancelled', 'Flat Cancelled', 'Pending Cancellation')
     AND (NOT (VRNA__Superseded_By__r.RecordType.DeveloperName LIKE '%Written%'))
-    AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false)
+    AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
+    AND VRNA__Account_Manager__r.Is_Test_User__c = false 
+    AND Customer_Service_Representative__r.Is_Test_User__c = false
     AND VRNA__Cancellation_Date__c = TODAY
 GROUP BY VRNA__Branch__c
 """
@@ -172,7 +211,9 @@ WHERE VRNA__Branch__c != null
     AND CCV_Policy__c = false
     AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
     AND Renewal_Flag__c = true
-    AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false)
+    AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
+    AND VRNA__Account_Manager__r.Is_Test_User__c = false 
+    AND Customer_Service_Representative__r.Is_Test_User__c = false
 GROUP BY VRNA__Branch__c
 """
 
@@ -188,7 +229,9 @@ WHERE VRNA__Branch__c != null
     AND VRNA__Status__c IN ('New', 'Renewal', 'Non-Renewed')
     AND VRNA__Prior_Expired_Policy__c != null
     AND VRNA__Agency_Business_Type__c = 'Renewal'
-    AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false)
+    AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
+    AND VRNA__Account_Manager__r.Is_Test_User__c = false 
+    AND Customer_Service_Representative__r.Is_Test_User__c = false
     AND Active_Policy__c = true
     AND RecordType.DeveloperName IN ('Written_PL', 'Written_P_and_C', 'Written_Benefits')
 GROUP BY VRNA__Branch__c
@@ -203,7 +246,9 @@ WHERE VRNA__Branch__c != null
     AND CCV_Policy__c = false
     AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
     AND Rewrite_Flag__c = true
-    AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false)
+    AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
+    AND VRNA__Account_Manager__r.Is_Test_User__c = false 
+    AND Customer_Service_Representative__r.Is_Test_User__c = false
 GROUP BY VRNA__Branch__c
 """
 
@@ -215,7 +260,9 @@ FROM VRNA__Policy__c
 WHERE 
  VRNA__Package_Type__c IN ('Monoline','Package Parent')
   AND Rewrite_Flag__c = true
-  AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false)
+  AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
+  AND VRNA__Account_Manager__r.Is_Test_User__c = false 
+  AND Customer_Service_Representative__r.Is_Test_User__c = false
 GROUP BY VRNA__Branch__c
 """
 # New customers per branch
@@ -229,7 +276,9 @@ WHERE New_Business_Flag__c = true
   AND (Renewal_Flag__c != true OR Rewrite_Flag__c != true)
   AND RecordType.DeveloperName LIKE '%Written%'
   AND VRNA__Branch__c != null
-  AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false)
+  AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
+  AND VRNA__Account_Manager__r.Is_Test_User__c = false 
+  AND Customer_Service_Representative__r.Is_Test_User__c = false
 GROUP BY VRNA__Branch__c
 """
 
@@ -240,7 +289,9 @@ SELECT
 FROM VRNA__Policy__c 
 WHERE New_Business_Flag__c = true
   AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
-  AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false)
+  AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
+  AND VRNA__Account_Manager__r.Is_Test_User__c = false 
+  AND Customer_Service_Representative__r.Is_Test_User__c = false
   AND VRNA__Effective_Date__c = TODAY
   AND (Renewal_Flag__c != true OR Rewrite_Flag__c != true)
   AND RecordType.DeveloperName LIKE '%Written%'
@@ -261,7 +312,9 @@ WHERE VRNA__Effective_Date__c < THIS_MONTH
     AND RecordType.Name LIKE '%written%'
     AND Active_Policy__c = true
     AND VRNA__Branch__c != null
-    AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false)
+    AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
+    AND VRNA__Account_Manager__r.Is_Test_User__c = false 
+    AND Customer_Service_Representative__r.Is_Test_User__c = false
     AND VRNA__Account__r.RecordType.DeveloperName IN ('Individual_Account_Customer', 'Business_Account_Customer')
 GROUP BY VRNA__Branch__c
 """
@@ -291,7 +344,9 @@ WHERE CCV_Policy__c = false
     AND VRNA__Expiration_Date__c != null
     AND VRNA__Branch__c != null
     AND RecordType.DeveloperName IN ('Written_PL', 'Written_CL', 'Written_Benefits')
-    AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false)
+    AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
+    AND VRNA__Account_Manager__r.Is_Test_User__c = false 
+    AND Customer_Service_Representative__r.Is_Test_User__c = false
 """
 
 # Distribution Queries
@@ -309,7 +364,9 @@ WHERE Active_Policy__c = true
     AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
     AND VRNA__Branch__c != null
     AND VRNA__Department__c != null
-    AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false)
+    AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
+    AND VRNA__Account_Manager__r.Is_Test_User__c = false 
+    AND Customer_Service_Representative__r.Is_Test_User__c = false
 GROUP BY VRNA__Branch__c, VRNA__Department__c
 """
 
@@ -327,7 +384,9 @@ WHERE Active_Policy__c = true
     AND CCV_Policy__c = false
     AND VRNA__Branch__c != null
     AND VRNA__Policy_Issuing_State_picklist__c != null
-    AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false)
+    AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
+    AND VRNA__Account_Manager__r.Is_Test_User__c = false 
+    AND Customer_Service_Representative__r.Is_Test_User__c = false
 GROUP BY VRNA__Branch__c, VRNA__Policy_Issuing_State_picklist__c
 """
 
@@ -345,7 +404,9 @@ WHERE Active_Policy__c = true
     AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
     AND VRNA__Branch__c != null
     AND VRNA__Billing_Company__r.Name != null
-    AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false)
+    AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
+    AND VRNA__Account_Manager__r.Is_Test_User__c = false 
+    AND Customer_Service_Representative__r.Is_Test_User__c = false
 GROUP BY VRNA__Branch__c, VRNA__Billing_Company__r.Name
 """
 
@@ -363,6 +424,8 @@ WHERE Active_Policy__c = true
     AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
     AND VRNA__Branch__c != null
     AND VRNA__Policy_Type__c != null
-    AND (VRNA__Primary_Producer__r.Is_Test_User__c = false OR VRNA__Account_Manager__r.Is_Test_User__c = false OR Customer_Service_Representative__r.Is_Test_User__c = false)
+    AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
+    AND VRNA__Account_Manager__r.Is_Test_User__c = false 
+    AND Customer_Service_Representative__r.Is_Test_User__c = false
 GROUP BY VRNA__Branch__c, VRNA__Policy_Type__c
 """
