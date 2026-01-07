@@ -16,7 +16,7 @@ WHERE Type LIKE '%Former_Customer%'
         AND VRNA__Account__c != null
         AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
         AND VRNA__Account_Manager__r.Is_Test_User__c = false 
-        AND Customer_Service_Representative__r.Is_Test_User__c = false
+        AND Customer_Service_Representative__r.Is_Test_User__c = false)
   AND Id NOT IN (
       SELECT VRNA__Account__c
       FROM VRNA__Policy__c
@@ -162,7 +162,7 @@ WHERE VRNA__Branch__c != null
     AND Active_Policy__c = false
     AND (NOT (VRNA__Superseded_By__r.RecordType.DeveloperName LIKE '%Written%'))
     AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
-    AND VRNA__Account_Manager__r.Is_Test_User__c = false AND
+    AND VRNA__Account_Manager__r.Is_Test_User__c = false
     AND Customer_Service_Representative__r.Is_Test_User__c = false
 GROUP BY VRNA__Branch__c
 """
