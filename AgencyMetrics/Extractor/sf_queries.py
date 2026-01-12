@@ -261,7 +261,9 @@ GROUP BY VRNA__Branch__c
 """
 
 BRANCH_REWRITTEN_POLICIES_TODAY = """
-    SELECT Id, Name, VRNA__Status__c 
+    SELECT 
+        VRNA__Branch__c Branch, 
+        COUNT(Id) RewrittenPoliciesToday
     FROM VRNA__Policy__c 
     WHERE Id IN (
         SELECT ParentId 
@@ -274,6 +276,7 @@ BRANCH_REWRITTEN_POLICIES_TODAY = """
     AND VRNA__Account_Manager__r.Is_Test_User__c = false 
     AND Customer_Service_Representative__r.Is_Test_User__c = false
     AND VRNA__Branch__c != null
+    GROUP BY VRNA__Branch__c
 """
 # New customers per branch
 NEW_CUSTOMERS = """
