@@ -275,7 +275,6 @@ BRANCH_REWRITTEN_POLICIES_TODAY = """
     AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
     AND VRNA__Account_Manager__r.Is_Test_User__c = false 
     AND Customer_Service_Representative__r.Is_Test_User__c = false
-    AND VRNA__Branch__c != null
     GROUP BY VRNA__Branch__c
 """
 # New customers per branch
