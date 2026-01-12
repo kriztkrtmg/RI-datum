@@ -39,6 +39,7 @@ class MapperFactory:
         'TruckingPremium' : 'Trucking_Premium__c',
         'TruckingSplitPercentage' : 'Trucking_Split_Percentage__c',
         'CancelledPoliciesToday' : 'Daily_Cancelled_Policies__c',
+        'CancelledPoliciesThisMonth' : 'Cancelled_Policies_This_Month__c',
         'LostCustomersToday' : 'Daily_Lost_Customers__c',
         'NewCustomersToday' : 'Daily_New_Customers__c',
         'ActivePoliciesToday' : 'Daily_Total_Active_Policies__c',

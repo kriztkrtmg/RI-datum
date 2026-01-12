@@ -32,6 +32,7 @@ class DataExtractor(object):
                 'rewritten_policies_today': BRANCH_REWRITTEN_POLICIES_TODAY,
                 'renewed_policies_today': BRANCH_RENEWED_POLICIES_TODAY,
                 'cancelled_policies_today': BRANCH_CANCELLED_POLICIES_TODAY,
+                'cancelled_policies_this_month': BRANCH_CANCELLED_POLICIES_THIS_MONTH
             },
             "DISTRIBUTION_QUERIES": {
                 'state_distribution': STATE_DISTRIBUTION,
