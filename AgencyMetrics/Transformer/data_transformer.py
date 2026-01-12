@@ -281,7 +281,7 @@ class DataTransformer(object):
         #     'TotalPremiumToday'
         # ]
 
-        daily_columns = [
+        monthly_columns = [
             'NewPoliciesThisMonth',
             'RenewedPoliciesThisMonth',
             'RewrittenPoliciesThisMonth',
@@ -292,7 +292,7 @@ class DataTransformer(object):
             'TotalCustomersThisMonth',
             'TotalPremiumThisMonth']
         
-        for col in daily_columns:
+        for col in monthly_columns:
             if col not in data_frame.columns:
                 data_frame[col] = 0
         
