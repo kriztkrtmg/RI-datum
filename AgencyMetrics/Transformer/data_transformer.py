@@ -363,7 +363,7 @@ class DataTransformer(object):
             transformer_function = self.transformer_registry.get(query_metric)
             if transformer_function:
                 transformed_data[query_metric] = transformer_function(query_results)
-        # with pd.ExcelWriter('transformed_data_before_mapping.xlsx') as writer:
-        #     for key, df in transformed_data.items():
-        #         df.to_excel(writer, sheet_name=key, index=False)
+        with pd.ExcelWriter('transformed_data_before_mapping.xlsx') as writer:
+            for key, df in transformed_data.items():
+                df.to_excel(writer, sheet_name=key, index=False)
         return self.mapper_function(transformed_data)

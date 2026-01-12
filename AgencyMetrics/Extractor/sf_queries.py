@@ -24,7 +24,7 @@ WHERE Type LIKE '%Former_Customer%'
         AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
         AND VRNA__Account__c != null
         AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
-        AND VRNA__Account_Manager__r.Is_Test_User__c = false 
+        AND VRNA__Account_Manager__r.Is_Test_ser__c = false 
         AND Customer_Service_Representative__r.Is_Test_User__c = false
   )
   AND Branch__c != null
