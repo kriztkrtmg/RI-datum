@@ -14,7 +14,7 @@ class DataExtractor(object):
         self.query_registry = {
             "BRANCH_SUMMARY_QUERIES": {
                 'branch_summary': BRANCH_SUMMARY,
-                'branch_summary_daily': BRANCH_SUMMARY_DAILY,
+                'branch_summary_this_month': BRANCH_SUMMARY_THIS_MONTH,
                 'new_policies': BRANCH_NEW_POLICIES,
                 'cancelled_policies': BRANCH_CANCELLED_POLICIES,
                 'renewed_policies': BRANCH_RENEWED_POLICIES,
@@ -26,11 +26,11 @@ class DataExtractor(object):
                 'retained_customers': RETAINED_CUSTOMERS,
                 'lost_customers': LOST_CUSTOMERS,
                 'customer_longevity': CUSTOMER_LONGEVITY,
-                'lost_customers_today': LOST_CUSTOMERS_TODAY,
-                'new_customers_today': NEW_CUSTOMERS_TODAY,
-                'new_policies_today': BRANCH_NEW_POLICIES_TODAY,
-                'rewritten_policies_today': BRANCH_REWRITTEN_POLICIES_TODAY,
-                'renewed_policies_today': BRANCH_RENEWED_POLICIES_TODAY,
+                'lost_customers_this_month': LOST_CUSTOMERS_THIS_MONTH,
+                'new_customers_this_month': NEW_CUSTOMERS_THIS_MONTH,
+                'new_policies_this_month': BRANCH_NEW_POLICIES_THIS_MONTH,
+                'rewritten_policies_this_month': BRANCH_REWRITTEN_POLICIES_THIS_MONTH,
+                'renewed_policies_this_month': BRANCH_RENEWED_POLICIES_THIS_MONTH,
                 'cancelled_policies_today': BRANCH_CANCELLED_POLICIES_TODAY,
                 'cancelled_policies_this_month': BRANCH_CANCELLED_POLICIES_THIS_MONTH
             },
