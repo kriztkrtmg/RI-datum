@@ -290,7 +290,8 @@ class DataTransformer(object):
             'LostCustomersThisMonth',
             'ActivePoliciesThisMonth',
             'TotalCustomersThisMonth',
-            'TotalPremiumThisMonth']
+            'TotalPremiumThisMonth',
+            'RetainedCustomers']
         
         for col in monthly_columns:
             if col not in data_frame.columns:
