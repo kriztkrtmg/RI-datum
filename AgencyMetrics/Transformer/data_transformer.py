@@ -269,19 +269,31 @@ class DataTransformer(object):
         """
         Fills missing daily metric columns with 0 to handle empty query results
         """
-        daily_columns = [
-            'NewPoliciesToday',
-            'RenewedPoliciesToday', 
-            'RewrittenPoliciesToday',
-            'CancelledPoliciesToday',
-            'NewCustomersToday',
-            'LostCustomersToday',
-            'ActivePoliciesToday',
-            'TotalCustomersToday',
-            'TotalPremiumToday'
-        ]
+        # daily_columns = [
+        #     'NewPoliciesToday',
+        #     'RenewedPoliciesToday', 
+        #     'RewrittenPoliciesToday',
+        #     'CancelledPoliciesToday',
+        #     'NewCustomersToday',
+        #     'LostCustomersToday',
+        #     'ActivePoliciesToday',
+        #     'TotalCustomersToday',
+        #     'TotalPremiumToday'
+        # ]
+
+        monthly_columns = [
+            'NewPoliciesThisMonth',
+            'RenewedPoliciesThisMonth',
+            'RewrittenPoliciesThisMonth',
+            'CancelledPoliciesThisMonth',
+            'NewCustomersThisMonth',
+            'LostCustomersThisMonth',
+            'ActivePoliciesThisMonth',
+            'TotalCustomersThisMonth',
+            'TotalPremiumThisMonth',
+            'RetainedCustomers']
         
-        for col in daily_columns:
+        for col in monthly_columns:
             if col not in data_frame.columns:
                 data_frame[col] = 0
         
