@@ -137,7 +137,7 @@ WHERE CCV_Policy__c = false
     AND VRNA__Effective_Date__c < TODAY
     AND VRNA__Expiration_Date__c >= TODAY 
     AND (VRNA__Cancellation_Date__c >= TODAY OR VRNA__Cancellation_Date__c = null)
-    AND VRNA__Record_Type_Code__c LIKE 'Written%'
+    AND RecordType.Name LIKE 'Written%'
     AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
     AND VRNA__Status__c IN (
         'Pending Cancellation','Written (Sold)','Renewal', 'New','Cancelled','Non-Renewed','Pending','Rewritten', ''
