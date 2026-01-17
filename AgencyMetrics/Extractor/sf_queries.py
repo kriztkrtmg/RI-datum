@@ -73,9 +73,9 @@ WHERE Id IN (
     SELECT VRNA__Account__c
     FROM VRNA__Policy__c
     WHERE (
-        (VRNA__Expiration_Date__c >= THIS_MONTH AND VRNA__Expiration_Date__c <= TODAY) 
+        (VRNA__Expiration_Date__c = THIS_MONTH AND VRNA__Expiration_Date__c <= TODAY) 
         OR 
-        (VRNA__Cancellation_Date__c >= THIS_MONTH AND VRNA__Cancellation_Date__c <= TODAY)
+        (VRNA__Cancellation_Date__c = THIS_MONTH AND VRNA__Cancellation_Date__c <= TODAY)
     )
         AND RecordType.Name LIKE 'Written%' 
         AND (VRNA__Superseded_By__r.Active_Policy__c = false OR VRNA__Superseded_By__c = null)  
