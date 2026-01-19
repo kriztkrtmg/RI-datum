@@ -11,7 +11,7 @@ WHERE Id IN (
     SELECT VRNA__Account__c
     FROM VRNA__Policy__c
     WHERE (VRNA__Expiration_Date__c < TODAY OR VRNA__Cancellation_Date__c < TODAY)
-        AND RecordType.Name LIKE 'Written%'
+        AND RecordType.DeveloperName LIKE 'Written%'
         AND (VRNA__Superseded_By__r.Active_Policy__c = false OR VRNA__Superseded_By__c = null)
         AND CCV_Policy__c = false
         AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
@@ -42,7 +42,7 @@ WHERE Id IN (
     SELECT VRNA__Account__c
     FROM VRNA__Policy__c
     WHERE (VRNA__Expiration_Date__c = TODAY OR VRNA__Cancellation_Date__c = TODAY)
-        AND RecordType.Name LIKE 'Written%' 
+        AND RecordType.DeveloperName LIKE 'Written%' 
         AND (VRNA__Superseded_By__r.Active_Policy__c = false OR VRNA__Superseded_By__c = null)  
         AND CCV_Policy__c = false 
         AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
@@ -77,7 +77,7 @@ WHERE Id IN (
         OR 
         (VRNA__Cancellation_Date__c = THIS_MONTH AND VRNA__Cancellation_Date__c <= TODAY)
     )
-        AND RecordType.Name LIKE 'Written%' 
+        AND RecordType.DeveloperName LIKE 'Written%' 
         AND (VRNA__Superseded_By__r.Active_Policy__c = false OR VRNA__Superseded_By__c = null)  
         AND CCV_Policy__c = false 
         AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
@@ -104,7 +104,7 @@ SELECT
     VRNA__Branch__c Branch,
     COUNT(Id) TotalActivePolicies,
     COUNT_DISTINCT(VRNA__Account__c) TotalCustomers,
-    SUM(VRNA__Initial_Premium_Amount__c) TotalPremium,
+    SUM(VRNA__Initial_Premium_Amount__c) TotalInitalPremium,
     SUM(VRNA__Annualized_Premium__c) TotalAnnualizedPremium
 FROM VRNA__Policy__c
 WHERE 
@@ -113,7 +113,7 @@ WHERE
     AND VRNA__Effective_Date__c < TODAY
     AND VRNA__Expiration_Date__c >= TODAY
     AND (VRNA__Cancellation_Date__c >= TODAY OR VRNA__Cancellation_Date__c = null)
-    AND RecordType.Name LIKE 'Written%'
+    AND RecordType.DeveloperName LIKE 'Written%'
     AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
     AND VRNA__Status__c IN (
         'Pending Cancellation','Written (Sold)','Renewal', 'New','Cancelled','Non-Renewed','Pending','Rewritten', ''
@@ -137,7 +137,7 @@ WHERE CCV_Policy__c = false
     AND VRNA__Effective_Date__c < TODAY
     AND VRNA__Expiration_Date__c >= TODAY 
     AND (VRNA__Cancellation_Date__c >= TODAY OR VRNA__Cancellation_Date__c = null)
-    AND RecordType.Name LIKE 'Written%'
+    AND RecordType.DeveloperName LIKE 'Written%'
     AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
     AND VRNA__Status__c IN (
         'Pending Cancellation','Written (Sold)','Renewal', 'New','Cancelled','Non-Renewed','Pending','Rewritten', ''
@@ -162,7 +162,7 @@ WHERE
     AND Days_Effective__c > 0
     AND VRNA__Expiration_Date__c >= TODAY
     AND VRNA__Effective_Date__c < TODAY 
-    AND RecordType.Name LIKE 'Written%' 
+    AND RecordType.DeveloperName LIKE 'Written%' 
     AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
     AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
     AND VRNA__Account_Manager__r.Is_Test_User__c = false 
@@ -184,7 +184,7 @@ WHERE
     AND VRNA__Expiration_Date__c >= TODAY
     AND VRNA__Effective_Date__c = THIS_MONTH
     AND VRNA__Effective_Date__c < TODAY
-    AND RecordType.Name LIKE 'Written%' 
+    AND RecordType.DeveloperName LIKE 'Written%' 
     AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
     AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
     AND VRNA__Account_Manager__r.Is_Test_User__c = false 
@@ -204,7 +204,7 @@ WHERE VRNA__Branch__c != null
     AND VRNA__Effective_Date__c < TODAY
     AND VRNA__Expiration_Date__c >= TODAY
     AND (VRNA__Cancellation_Date__c >= TODAY OR VRNA__Cancellation_Date__c = null)
-    AND RecordType.Name LIKE 'Written%'
+    AND RecordType.DeveloperName LIKE 'Written%'
     AND VRNA__Status__c IN ('Pending Cancellation', 'Written (Sold)' , 'Renewal' , 'New', 'Cancelled', 'Non-Renewed', 'Pending', 'Rewritten', '')
     AND VRNA__Account__r.VRNA__Email__c != null
     AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
@@ -281,7 +281,7 @@ WHERE VRNA__Branch__c != null
     AND VRNA__Effective_Date__c < TODAY
     AND VRNA__Expiration_Date__c >= TODAY
     AND (VRNA__Cancellation_Date__c >= TODAY OR VRNA__Cancellation_Date__c = null)
-    AND RecordType.Name LIKE 'Written%'
+    AND RecordType.DeveloperName LIKE 'Written%'
     AND VRNA__Prior_Expired_Policy__c != null
     AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
     AND VRNA__Account_Manager__r.Is_Test_User__c = false 
@@ -307,7 +307,7 @@ WHERE VRNA__Branch__c != null
     AND VRNA__Account_Manager__r.Is_Test_User__c = false 
     AND Customer_Service_Representative__r.Is_Test_User__c = false
     AND Active_Policy__c = true
-    AND RecordType.Name LIKE 'Written%'
+    AND RecordType.DeveloperName LIKE 'Written%'
 GROUP BY VRNA__Branch__c
 """
 
@@ -322,8 +322,8 @@ WHERE VRNA__Branch__c != null
     AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
     AND VRNA__Status__c IN ('Renewal', 'Pending Cancellation', 'Non-Renewed', 'Rewritten')
     AND VRNA__Agency_Business_Type__c = 'Rewrite'
-    and VRNA__Prior_Expired_Policy__c != null
-    and RecordType.Name LIKE 'Written%'
+    AND VRNA__Prior_Expired_Policy__c != null
+    AND RecordType.DeveloperName LIKE 'Written%'
     AND VRNA__Effective_Date__c < TODAY
     AND VRNA__Expiration_Date__c >= TODAY
     AND (VRNA__Cancellation_Date__c >= TODAY OR VRNA__Cancellation_Date__c = null)
@@ -344,12 +344,13 @@ WHERE Id IN (
     WHERE CreatedDate = THIS_MONTH 
         AND DataType = 'RecordType'
 ) 
+    AND CCV_Policy__c = false
     AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
     AND VRNA__Status__c IN ('Renewal', 'Pending Cancellation', 'Non-Renewed', 'Rewritten')
     AND VRNA__Agency_Business_Type__c = 'Rewrite'
     AND VRNA__Prior_Expired_Policy__c != null
-    AND RecordType.Name LIKE 'Written%'
-    AND VRNA__Effective_Date__c <= TODAY
+    AND RecordType.DeveloperName LIKE 'Written%'
+    AND VRNA__Effective_Date__c < TODAY
     AND VRNA__Expiration_Date__c >= TODAY
     AND (VRNA__Cancellation_Date__c >= TODAY OR VRNA__Cancellation_Date__c = null)
     AND VRNA__Branch__c != null
@@ -368,7 +369,7 @@ FROM VRNA__Policy__c
 WHERE New_Business_Flag__c = true
     AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
     AND (Renewal_Flag__c != true OR Rewrite_Flag__c != true)
-    AND RecordType.Name LIKE '%Written%'
+    AND RecordType.DeveloperName LIKE '%Written%'
     AND VRNA__Branch__c != null
     AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
     AND VRNA__Account_Manager__r.Is_Test_User__c = false 
@@ -419,7 +420,7 @@ WHERE New_Business_Flag__c = true
     AND Customer_Service_Representative__r.Is_Test_User__c = false
     AND VRNA__Effective_Date__c = TODAY
     AND (Renewal_Flag__c != true OR Rewrite_Flag__c != true)
-    AND RecordType.Name LIKE '%Written%'
+    AND RecordType.DeveloperName LIKE '%Written%'
     AND VRNA__Branch__c != null
     AND VRNA__Account__r.VRNA__Date_First_Policy_Written__c = TODAY
 GROUP BY VRNA__Branch__c
@@ -438,7 +439,7 @@ WHERE New_Business_Flag__c = true
     AND VRNA__Effective_Date__c = THIS_MONTH 
     AND VRNA__Effective_Date__c <= TODAY 
     AND (Renewal_Flag__c != true OR Rewrite_Flag__c != true)
-    AND RecordType.Name LIKE '%Written%'
+    AND RecordType.DeveloperName LIKE '%Written%'
     AND VRNA__Branch__c != null
     AND VRNA__Account__r.VRNA__Date_First_Policy_Written__c = THIS_MONTH 
     AND VRNA__Account__r.VRNA__Date_First_Policy_Written__c <= TODAY 
@@ -453,7 +454,7 @@ FROM VRNA__Policy__c
 WHERE VRNA__Effective_Date__c < THIS_MONTH
     AND VRNA__Expiration_Date__c >= TODAY
     AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
-    AND RecordType.Name LIKE '%written%'
+    AND RecordType.DeveloperName LIKE 'Written%'
     AND Active_Policy__c = true
     AND VRNA__Branch__c != null
     AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
@@ -464,10 +465,11 @@ GROUP BY VRNA__Branch__c
 """
 
 # Retained Customers Count For Yesterday
-RETAINED_CUSTOMERS = """
+RETAINED_CUSTOMERS_YESTERDAY = """
 SELECT 
     Branch_Name__c, 
-    Retained_Customers_Count__c
+    Retained_Customers_Count__c,
+    Customer_Retention_Rate__c
 FROM Branch_Metric__c 
 WHERE Snapshot_Date__c = YESTERDAY
 """
@@ -487,7 +489,7 @@ WHERE CCV_Policy__c = false
     AND VRNA__Effective_Date__c != null
     AND VRNA__Expiration_Date__c != null
     AND VRNA__Branch__c != null
-    AND RecordType.Name LIKE 'Written%'
+    AND RecordType.DeveloperName LIKE 'Written%'
     AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
     AND VRNA__Account_Manager__r.Is_Test_User__c = false 
     AND Customer_Service_Representative__r.Is_Test_User__c = false
@@ -507,7 +509,7 @@ WHERE VRNA__Branch__c != null
     AND VRNA__Effective_Date__c < TODAY
     AND VRNA__Expiration_Date__c >= TODAY
     AND (VRNA__Cancellation_Date__c >= TODAY OR VRNA__Cancellation_Date__c = null)
-    AND RecordType.Name LIKE 'Written%'
+    AND RecordType.DeveloperName LIKE 'Written%'
     AND VRNA__Status__c IN ('Pending Cancellation', 'Written (Sold)' , 'Renewal' , 'New', 'Cancelled', 'Non-Renewed', 'Pending', 'Rewritten', '')
     AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
     AND VRNA__Department__c != null
@@ -532,7 +534,7 @@ WHERE CCV_Policy__c = false
     AND VRNA__Effective_Date__c < TODAY
     AND VRNA__Expiration_Date__c >= TODAY
     AND (VRNA__Cancellation_Date__c >= TODAY OR VRNA__Cancellation_Date__c = null)
-    AND RecordType.Name LIKE 'Written%'
+    AND RecordType.DeveloperName LIKE 'Written%'
     AND VRNA__Status__c IN ('Pending Cancellation', 'Written (Sold)' , 'Renewal' , 'New', 'Cancelled', 'Non-Renewed', 'Pending', 'Rewritten', '')
     AND VRNA__Policy_Issuing_State_picklist__c != null
     AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
@@ -554,7 +556,7 @@ WHERE CCV_Policy__c = false
     AND VRNA__Effective_Date__c < TODAY
     AND VRNA__Expiration_Date__c >= TODAY
     AND (VRNA__Cancellation_Date__c >= TODAY OR VRNA__Cancellation_Date__c = null)
-    AND RecordType.Name LIKE 'Written%'
+    AND RecordType.DeveloperName LIKE 'Written%'
     AND VRNA__Status__c IN ('Pending Cancellation', 'Written (Sold)' , 'Renewal' , 'New', 'Cancelled', 'Non-Renewed', 'Pending', 'Rewritten', '')
     AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
     AND VRNA__Branch__c != null
@@ -577,7 +579,7 @@ FROM VRNA__Policy__c
 WHERE VRNA__Effective_Date__c < TODAY
     AND VRNA__Expiration_Date__c >= TODAY
     AND (VRNA__Cancellation_Date__c >= TODAY OR VRNA__Cancellation_Date__c = null)
-    AND RecordType.Name LIKE 'Written%'
+    AND RecordType.DeveloperName LIKE 'Written%'
     AND VRNA__Status__c IN ('Pending Cancellation', 'Written (Sold)' , 'Renewal' , 'New', 'Cancelled', 'Non-Renewed', 'Pending', 'Rewritten', '')
     AND CCV_Policy__c = false
     AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
