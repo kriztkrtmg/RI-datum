@@ -202,7 +202,6 @@ SELECT
 FROM VRNA__Policy__c
 WHERE CCV_Policy__c = false
     AND VRNA__Branch__c != null
-    AND CCV_Policy__c = false
     AND VRNA__Cancellation_Date__c != null
     AND VRNA__Cancellation_Date__c <= TODAY
     AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
