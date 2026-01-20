@@ -239,7 +239,7 @@ class DataTransformer(object):
             'LostCustomersThisMonth',
             'ActivePoliciesThisMonth',
             'TotalCustomersThisMonth',
-            'TotalPremiumThisMonth',
+            'TotalInitialPremiumThisMonth',
             'Retained_Customers_Count__c',
             'Customer_Retention_Rate__c'
         ]
@@ -280,9 +280,8 @@ class DataTransformer(object):
             data_frame[metric_fields[0]] = self.metric_calculator(data_frame[field], data_frame[metric_fields[1]], True)
 
         data_frame['AveragePoliciesPerCustomer'] = self.metric_calculator(data_frame['TotalActivePolicies'], data_frame['TotalCustomers'], False)
-        data_frame['AveragePremiumPerCustomer'] = self.metric_calculator(data_frame['TotalPremium'], data_frame['TotalCustomers'], False)
-        data_frame['AveragePremiumPerPolicy'] = self.metric_calculator(data_frame['TotalPremium'], data_frame['TotalActivePolicies'], False)
-        # data_frame['CustomerRetentionRate'] = self.metric_calculator(data_frame['RetainedCustomers'], data_frame['TotalCustomers'], True)
+        data_frame['AveragePremiumPerCustomer'] = self.metric_calculator(data_frame['TotalInitialPremium'], data_frame['TotalCustomers'], False)
+        data_frame['AveragePremiumPerPolicy'] = self.metric_calculator(data_frame['TotalInitialPremium'], data_frame['TotalActivePolicies'], False)
         return data_frame
 
     def process_branch_summary_data(self, query_results):
