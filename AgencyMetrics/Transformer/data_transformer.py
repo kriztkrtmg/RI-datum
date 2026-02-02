@@ -284,7 +284,7 @@ class DataTransformer(object):
                 data_frame['ActiveCustomersLastMonth'], 
                 True
             )
-            data_frame.drop(columns=['ActiveCustomersLastMonth'], inplace=True)
+            data_frame.drop(columns=['ActiveCustomersLastMonth', 'Retained_Customers_Count__c', 'Customer_Retention_Rate__c'], inplace=True)
             return data_frame
         else:
             data_frame.rename(columns={
