@@ -417,24 +417,6 @@ WHERE CCV_Policy__c = false
 GROUP BY VRNA__Branch__c
 """
 
-RETAINED_CUSTOMERS_TODAY = """
-SELECT
-    VRNA__Branch__c Branch,
-    COUNT_DISTINCT(VRNA__Account__c) RetainedCustomersToday
-FROM VRNA__Policy__c 
-WHERE CCV_Policy__c = false
-    AND VRNA__Branch__c != null
-    AND VRNA__Effective_Date__c < THIS_MONTH
-    AND VRNA__Expiration_Date__c >= TODAY
-    AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
-    AND RecordType.DeveloperName LIKE 'Written%'
-    AND VRNA__Account__r.RecordType.DeveloperName IN ('Individual_Account_Customer', 'Business_Account_Customer')
-    AND VRNA__Status__c IN ('Pending Cancellation', 'Written (Sold)' , 'Renewal' , 'New', 'Cancelled', 'Non-Renewed', 'Pending', 'Rewritten', '')
-    AND VRNA__Account_Manager__r.Is_Test_User__c = false 
-    AND Customer_Service_Representative__r.Is_Test_User__c = false
-    AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
-GROUP BY VRNA__Branch__c
-"""
 
 # Retained Customers Count For Yesterday
 RETAINED_CUSTOMERS_YESTERDAY = """
@@ -445,6 +427,15 @@ SELECT
 FROM Branch_Metric__c 
 WHERE Snapshot_Date__c = YESTERDAY
 """
+
+# Total Active Customers Last Month
+ACTIVE_CUSTOMERS_LAST_MONTH = """
+SELECT Branch_Name__c, 
+    Total_Customers__c
+FROM Branch_Metric__c 
+WHERE IsLatestLastMonth__c = true
+"""
+
 
 CUSTOMER_LONGEVITY = """
 SELECT 
