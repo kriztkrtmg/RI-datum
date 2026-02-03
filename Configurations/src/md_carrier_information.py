@@ -47,24 +47,47 @@ class CarrierInformationGenerator(object):
         data_dict = data_frame.to_dict(orient="records")
         data_dict = [{k: v for k, v in row.items() if not (pd.isna(v) or v in ["","None"] )} for row in data_dict]
         return data_dict
+
+    def create_config_params(self, api_type):
+        """create configParams section
+
+        Args:
+            api_type (string): api type
+
+        Returns:
+            dict: returns dictionary that will be value of configParams key in a document
+        """
+        if api_type == "REST":
+            return {
+                "API_TYPE": "REST"
+            }
+        elif api_type == "SOAP":
+            return {
+                "API_TYPE": "SOAP"
+            }
+        # No need for SOAP API type for now (03-Feb-2026)
+        return None
     
-    def create_api_request(self, env_dataframe):
+    def create_api_request(self, env_dataframe, product_code):
         """create apiRequests section
 
         Args:
             env_dataframe (pd.dataframe): filtered auth dataframe
-
+            product_code (string): product code
         Returns:
             dict: returns dictionary that will be value of apiRequests key in a document
         """
-        api_request_cols = ["requestType","requestUrl","httpMethod"]
+        api_request_cols = ["requestType","requestUrl","httpMethod","apiType"]
+        env_dataframe = env_dataframe[env_dataframe["productCode"] == product_code]
         env_dataframe = env_dataframe[api_request_cols]
         env_dataframe.dropna(inplace=True)
+        env_dataframe["configParams"] = env_dataframe["apiType"].apply(self.create_config_params)
+        env_dataframe.drop(columns=["apiType"], inplace=True)
         data_dict = env_dataframe.to_dict(orient="records")
         data_dict = [{k: v for k, v in row.items() if not (pd.isna(v) or v in ["","None"] )} for row in data_dict]
         return data_dict
     
-    def create_carrier_endpoint_config(self, auth_data_frame, integration_type, carrier_code):
+    def create_carrier_endpoint_config(self, auth_data_frame, integration_type, carrier_code, product_code):
         """create carrierEndpointConfigs section
 
         Args:
@@ -78,6 +101,7 @@ class CarrierInformationGenerator(object):
         result = []
         components = ["PRE_PROCESS","FETCH_QUOTES","POST_PROCESS"]
         auth_data_frame = auth_data_frame[auth_data_frame['integrationType'] == integration_type]
+        auth_data_frame = auth_data_frame[auth_data_frame["productCode"] == product_code]
         if integration_type == "DIRECT":
             processing_components = [
                 {"componentType": each_component, "processorBean": carrier_code}
@@ -94,6 +118,8 @@ class CarrierInformationGenerator(object):
             auth_cols = [col.split('-')[-1] for col in env_df.columns if col.startswith('authorization-')]
             auth_info = {col : env_df['authorization-'+col].iloc[0] for col in auth_cols}
             auth_info = {key: value for key, value in auth_info.items() if value}
+            if 'configParams' in auth_info and isinstance(auth_info['configParams'], str):
+                auth_info['configParams'] = self.safe_json_parse(auth_info['configParams'])
             carrier_endpoint = {
                 "integrationType": integration_type,
                 "environmentType": each_env,
@@ -101,9 +127,13 @@ class CarrierInformationGenerator(object):
             }
             if auth_info:
                 carrier_endpoint["authorizationInfos"] = auth_info
-            api_request = self.create_api_request(env_df)
+            api_request = self.create_api_request(env_df, product_code)
             if api_request:
                 carrier_endpoint["apiRequests"] = api_request
+            if integration_type == "EZLYNX":
+                carrier_endpoint["configParams"] = {
+                    "feature_toggle_ezlynx_rest_api": True
+                }
             if len(env_df['baseBridgeUrl'].iloc[0]) != 0:
                 carrier_endpoint['baseBridgeUrl'] = env_df['baseBridgeUrl'].iloc[0]
             result.append(carrier_endpoint)
@@ -137,7 +167,7 @@ class CarrierInformationGenerator(object):
                     "_id": "_".join(each_doc),
                     "carrierCode": each_doc[-1],
                     "carrierEndpointConfigs": self.create_carrier_endpoint_config(
-                        auth_df, integration_type, each_doc[-1]),
+                        auth_df, integration_type, each_doc[-1], each_doc[1]),
                     "carrierName": "".join(set(doc_data_frame['carrierName'])),
                     "productType": each_doc[1],
                     "stateConfig": self.create_state_config(doc_data_frame),
