@@ -243,10 +243,6 @@ class DataTransformer(object):
             'Retained_Customers_Count__c',
             'Customer_Retention_Rate__c'
         ]
-            'TotalInitialPremiumThisMonth',
-            'Retained_Customers_Count__c',
-            'Customer_Retention_Rate__c'
-        ]
         
         for col in monthly_columns:
             if col not in data_frame.columns:
@@ -254,21 +250,50 @@ class DataTransformer(object):
         
         return data_frame
 
-    def process_retained_customers(self, data_frame):
-        is_first_day = datetime.now().day == 1
 
-        # Handle empty DataFrame
+    def process_retained_customers(self, data_frame):
+        """
+        Process retained customers and calculate customer retention rate.
+
+        Formulas (calculated on last day of month):
+            Retained Customers = Total Customers (current month) - New Customers (this month)
+            Customer Retention Rate = Retained Customers / Total Active Customers (previous month)
+
+        Timing:
+            - Last day of month: Fresh calculation, stored in Branch_Metric__c
+            - Other days: Reuse stored values from previous calculation
+        """
+
         if data_frame.empty or data_frame.columns.empty:
             return pd.DataFrame(columns=['Branch', 'RetainedCustomers'])
 
-        if is_first_day:
-            data_frame.rename(columns={'RetainedCustomersToday': 'RetainedCustomers'}, inplace=True)
-            data_frame['CustomerRetentionRate'] = self.metric_calculator(data_frame['RetainedCustomers'], data_frame['RetainedCustomersYesterday'], True)
-            data_frame.drop(columns=['Customer_Retention_Rate__c'], inplace=True)
+        # Check if today is last day of month
+        tomorrow = datetime.now() + timedelta(days=1)
+        is_last_day_of_month = tomorrow.day == 1
+    
+        # Fill missing values with 0
+        for col in ['NewCustomersThisMonth', 'Total_Customers__c', 'TotalCustomers']:
+            if col in data_frame.columns:
+                data_frame[col].fillna(0, inplace=True)
+
+        if is_last_day_of_month:
+            data_frame.rename(columns={'Total_Customers__c': 'ActiveCustomersLastMonth'}, inplace=True)
+            data_frame['RetainedCustomers'] = data_frame['TotalCustomers'] - data_frame['NewCustomersThisMonth']
+            data_frame['CustomerRetentionRate'] = self.metric_calculator(
+                data_frame['RetainedCustomers'], 
+                data_frame['ActiveCustomersLastMonth'], 
+                True
+            )
+            data_frame.drop(columns=['ActiveCustomersLastMonth', 'Retained_Customers_Count__c', 'Customer_Retention_Rate__c'], inplace=True)
             return data_frame
         else:
-            data_frame.rename(columns={'Retained_Customers_Count__c': 'RetainedCustomers', 'Customer_Retention_Rate__c': 'CustomerRetentionRate'}, inplace=True)
+            data_frame.rename(columns={
+                'Retained_Customers_Count__c': 'RetainedCustomers', 
+                'Customer_Retention_Rate__c': 'CustomerRetentionRate'
+            }, inplace=True)
+            data_frame.drop(columns=['Total_Customers__c'], inplace=True)
             return data_frame
+
     
     def calculate_metrics(self, data_frame):
         if data_frame.empty:
