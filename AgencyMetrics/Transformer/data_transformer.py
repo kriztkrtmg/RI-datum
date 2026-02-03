@@ -1,5 +1,5 @@
 import pandas as pd
-from datetime import datetime
+from datetime import datetime, timedelta
 from Transformer.mapper_factory import MapperFactory
 class DataTransformer(object):
 
@@ -239,6 +239,10 @@ class DataTransformer(object):
             'LostCustomersThisMonth',
             'ActivePoliciesThisMonth',
             'TotalCustomersThisMonth',
+            'TotalInitialPremiumThisMonth',
+            'Retained_Customers_Count__c',
+            'Customer_Retention_Rate__c'
+        ]
             'TotalInitialPremiumThisMonth',
             'Retained_Customers_Count__c',
             'Customer_Retention_Rate__c'

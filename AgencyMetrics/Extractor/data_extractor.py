@@ -22,7 +22,7 @@ class DataExtractor(object):
                 'customers_with_email': BRANCH_CUSTOMERS_WITH_EMAIL,
                 'department_breakdown': DEPARTMENT_BREAKDOWN,
                 'new_customers': NEW_CUSTOMERS,
-                'retained_customers_today': RETAINED_CUSTOMERS_TODAY,
+                'active_customers_last_month': ACTIVE_CUSTOMERS_LAST_MONTH,
                 'retained_customers_yesterday': RETAINED_CUSTOMERS_YESTERDAY,
                 'lost_customers': LOST_CUSTOMERS,
                 'customer_longevity': CUSTOMER_LONGEVITY,
