@@ -31,10 +31,35 @@ def process_ezlynx_config(data_frame, carrier_list):
     Returns:
         pd.Dataframe: returns dataframe with ezlynx carrierCode configured rows
     """
-    ezlynx_df = data_frame[data_frame['integrationType'] == 'EZLYNX']
-    ezlynx_df['carrierCode'] = [carrier_list for d in ezlynx_df['carrierCode']]
-    ezlynx_df = ezlynx_df.explode('carrierCode')
-    other_df = data_frame[data_frame['integrationType'] != 'EZLYNX']
-    data_frame = pd.concat([other_df, ezlynx_df])
-    data_frame = data_frame.drop_duplicates()
-    return data_frame
+    # Nothing to expand into → keep existing carrierCode as-is.
+    # (This allows carrier-specific rows like carrierCode='X' to generate for X only.)
+    if not carrier_list:
+        return data_frame.drop_duplicates()
+
+    is_ezlynx = data_frame['integrationType'] == 'EZLYNX'
+    ezlynx_df = data_frame[is_ezlynx].copy()
+    if not ezlynx_df.empty:
+        # Expand EZLYNX rows ONLY when carrierCode  placeholder 'EZLYNX_CARRIERS'.
+        carrier_code = ezlynx_df.get('carrierCode')
+        if carrier_code is None:
+            expand_mask = pd.Series([True] * len(ezlynx_df.index), index=ezlynx_df.index)
+        else:
+            carrier_code_str = carrier_code.astype(str).str.strip()
+            expand_mask = (carrier_code_str.str.upper().eq('EZLYNX_CARRIERS'))
+
+        ezlynx_keep = ezlynx_df[~expand_mask].copy()
+        ezlynx_expand = ezlynx_df[expand_mask].copy()
+
+        if not ezlynx_expand.empty:
+            ezlynx_expand['carrierCode'] = pd.Series(
+                [carrier_list] * len(ezlynx_expand.index),
+                index=ezlynx_expand.index,
+                dtype='object',
+            )
+            ezlynx_expand = ezlynx_expand.explode('carrierCode')
+
+        ezlynx_df = pd.concat([ezlynx_keep, ezlynx_expand], ignore_index=True)
+
+    other_df = data_frame[~is_ezlynx]
+    data_frame = pd.concat([other_df, ezlynx_df], ignore_index=True)
+    return data_frame.drop_duplicates()
