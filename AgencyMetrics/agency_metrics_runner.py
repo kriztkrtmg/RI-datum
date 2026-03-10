@@ -40,24 +40,25 @@ if __name__ == "__main__":
         extracted_data = extractor.extract_data()
     
         # Initialize S3Loader and create output folders
-        s3_loader = S3Loader()
-        output_folder, output_folder_extracted, output_folder_transformed = s3_loader.create_output_folders()
-        
-        # Save extracted data immediately (before transformation)
+        s3_loader = S3Loader(dest_env)
+        output_base, output_folder_extracted, output_folder_transformed = s3_loader.create_output_folders()
+
+        # Save extracted data
         s3_loader.save_extracted_data(extracted_data, output_folder_extracted)
-        s3_loader.upload_folder(output_folder_extracted) 
         logger.info(f"Extracted data saved to {output_folder_extracted}")
-        
+
         branch_agency_mapper = extractor.get_branch_agency_mapper()
-        
-        # Data Transformation (if this fails, extracted data is already saved)
+
+        # Data Transformation
         transformer = DataTransformer(dest_org, branch_agency_mapper, test_data_flag)
         transformed_data = transformer.transform_data(extracted_data)
 
-        # Save transformed data only if transformation succeeds
+        # Save transformed data
         s3_loader.save_transformed_data(transformed_data, output_folder_transformed)
-        s3_loader.upload_folder(output_folder_transformed) 
         logger.info(f"Transformed data saved to {output_folder_transformed}")
+
+        # Zip the entire timestamped output folder and upload to S3
+        s3_loader.zip_and_upload_folder(output_base)
         
         # Save transformed data to Excel
         # with pd.ExcelWriter('transformed_data_v2.xlsx') as writer:
