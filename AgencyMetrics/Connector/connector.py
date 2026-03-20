@@ -1,5 +1,5 @@
 import os
-from configparser import ConfigParser
+from configparser import RawConfigParser
 from simple_salesforce import Salesforce
 from supabase import create_client, Client
 
@@ -10,7 +10,7 @@ class Connector(object):
         connector_dir = os.path.dirname(os.path.realpath(__file__))
         root_dir = os.path.dirname(os.path.realpath(connector_dir))
         config_file_path = os.path.join(root_dir, "Config", "agency_config.ini")
-        self.config = ConfigParser()
+        self.config = RawConfigParser()
         self.config.read(config_file_path)
         
         self.src_env = src_env
