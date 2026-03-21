@@ -16,7 +16,7 @@ import argparse
 import pandas as pd
 from datetime import datetime
 from queries_and_configs import *
-from configparser import ConfigParser
+from configparser import RawConfigParser
 from simple_salesforce import Salesforce, SalesforceMalformedRequest
 
 
@@ -61,7 +61,7 @@ records_to_insert_csv_path = os.path.join(output_folder_path, 'records_to_insert
 ###-------------------- GET CSV ----------------------------------------------------------------###
 
 def get_connection(config_file_path, org):
-    CONFIG = ConfigParser()
+    CONFIG = RawConfigParser()
     CONFIG.read(config_file_path)
     if org == "prod":
         return Salesforce(username = CONFIG[org]['UN'], password = CONFIG[org]['PW'], security_token = CONFIG[org]['TKN'])
