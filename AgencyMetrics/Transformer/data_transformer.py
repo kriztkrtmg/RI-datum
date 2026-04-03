@@ -240,6 +240,7 @@ class DataTransformer(object):
             'ActivePoliciesThisMonth',
             'TotalCustomersThisMonth',
             'TotalInitialPremiumThisMonth',
+            'ExpiringPolicies',
             'Retained_Customers_Count__c',
             'Customer_Retention_Rate__c'
         ]
@@ -255,44 +256,49 @@ class DataTransformer(object):
         """
         Process retained customers and calculate customer retention rate.
 
-        Formulas (calculated on last day of month):
-            Retained Customers = Total Customers (current month) - New Customers (this month)
-            Customer Retention Rate = Retained Customers / Total Active Customers (previous month)
+        Formula (calculated on the 15th of each month):
+            Retained Customers = Total Active Customers today - New Customers this month
+            Customer Retention Rate = Retained Customers / Total Active Customers last month * 100
+
+        Note: TotalCustomers - NewCustomersThisMonth is mathematically equivalent to
+        (Last month end customers) - (Lost this month), since:
+            TotalCustomers = LastMonthEnd - LostThisMonth + NewThisMonth
 
         Timing:
-            - Last day of month: Fresh calculation, stored in Branch_Metric__c
-            - Other days: Reuse stored values from previous calculation
+            - 15th of month: Fresh calculation stored in Branch_Metric__c
+            - Other days: Reuse stored values from the most recent 15th Branch_Metric__c snapshot
         """
-
         if data_frame.empty or data_frame.columns.empty:
             return pd.DataFrame(columns=['Branch', 'RetainedCustomers'])
 
-        # Check if today is last day of month
-        tomorrow = datetime.now() + timedelta(days=1)
-        is_last_day_of_month = tomorrow.day == 1
-    
-        # Fill missing values with 0
-        for col in ['NewCustomersThisMonth', 'Total_Customers__c', 'TotalCustomers']:
-            if col in data_frame.columns:
-                data_frame[col].fillna(0, inplace=True)
+        is_15th = datetime.now().day == 15
 
-        if is_last_day_of_month:
+        for col in ['NewCustomersThisMonth', 'TotalCustomers', 'Total_Customers__c']:
+            if col in data_frame.columns:
+                data_frame[col] = data_frame[col].fillna(0)
+
+        if is_15th:
             data_frame.rename(columns={'Total_Customers__c': 'ActiveCustomersLastMonth'}, inplace=True)
-            data_frame['RetainedCustomers'] = data_frame['TotalCustomers'] - data_frame['NewCustomersThisMonth']
+            data_frame['RetainedCustomers'] = (
+                data_frame['TotalCustomers'] - data_frame['NewCustomersThisMonth']
+            ).clip(lower=0)
             data_frame['CustomerRetentionRate'] = self.metric_calculator(
-                data_frame['RetainedCustomers'], 
-                data_frame['ActiveCustomersLastMonth'], 
+                data_frame['RetainedCustomers'],
+                data_frame['ActiveCustomersLastMonth'],
                 True
             )
-            data_frame.drop(columns=['ActiveCustomersLastMonth', 'Retained_Customers_Count__c', 'Customer_Retention_Rate__c'], inplace=True)
-            return data_frame
+            for col in ['ActiveCustomersLastMonth', 'Retained_Customers_Count__c', 'Customer_Retention_Rate__c']:
+                if col in data_frame.columns:
+                    data_frame.drop(columns=[col], inplace=True)
         else:
             data_frame.rename(columns={
-                'Retained_Customers_Count__c': 'RetainedCustomers', 
+                'Retained_Customers_Count__c': 'RetainedCustomers',
                 'Customer_Retention_Rate__c': 'CustomerRetentionRate'
             }, inplace=True)
-            data_frame.drop(columns=['Total_Customers__c'], inplace=True)
-            return data_frame
+            if 'Total_Customers__c' in data_frame.columns:
+                data_frame.drop(columns=['Total_Customers__c'], inplace=True)
+
+        return data_frame
 
     
     def calculate_metrics(self, data_frame):
@@ -309,8 +315,8 @@ class DataTransformer(object):
             data_frame[metric_fields[0]] = self.metric_calculator(data_frame[field], data_frame[metric_fields[1]], True)
 
         data_frame['AveragePoliciesPerCustomer'] = self.metric_calculator(data_frame['TotalActivePolicies'], data_frame['TotalCustomers'], False)
-        data_frame['AveragePremiumPerCustomer'] = self.metric_calculator(data_frame['TotalInitialPremium'], data_frame['TotalCustomers'], False)
-        data_frame['AveragePremiumPerPolicy'] = self.metric_calculator(data_frame['TotalInitialPremium'], data_frame['TotalActivePolicies'], False)
+        data_frame['AveragePremiumPerCustomer'] = self.metric_calculator(data_frame['TotalAnnualizedPremium'], data_frame['TotalCustomers'], False)
+        data_frame['AveragePremiumPerPolicy'] = self.metric_calculator(data_frame['TotalAnnualizedPremium'], data_frame['TotalActivePolicies'], False)
         return data_frame
 
     def process_branch_summary_data(self, query_results):
@@ -320,15 +326,21 @@ class DataTransformer(object):
             df = func(value) if func else value
 
             if isinstance(df, pd.DataFrame) and not df.empty:
-                # Normalize Branch column name - handle variations like Branch_Name__c
-                if 'Branch_Name__c' in df.columns and 'Branch' not in df.columns:
-                    df.rename(columns={'Branch_Name__c': 'Branch'}, inplace=True)
+                # Normalize Branch column name - handle variations like Branch_Name__c, VRNA__Branch__c
+                for branch_col in ('Branch_Name__c', 'VRNA__Branch__c'):
+                    if branch_col in df.columns and 'Branch' not in df.columns:
+                        df.rename(columns={branch_col: 'Branch'}, inplace=True)
+                        break
+                if 'Branch' not in df.columns:
+                    continue
                 data_frame_list.append(df)
 
         if len(data_frame_list) > 1:
             merged_df = data_frame_list[0]
             for data_frame in data_frame_list[1:]:
                 merged_df = pd.merge(merged_df, data_frame, on='Branch', how='outer')
+            if 'TotalCustomers' in merged_df.columns:
+                merged_df = merged_df[merged_df['TotalCustomers'].notna() & (merged_df['TotalCustomers'] > 0)]
             merged_df = self.snapshot_date(merged_df)
             merged_df = self.fill_missing_daily_columns(merged_df)
             merged_df = self.process_retained_customers(merged_df)
@@ -361,6 +373,9 @@ class DataTransformer(object):
             column_mapper = column_mapper_registry.get(key)
             required_columns = list(column_mapper.values())
             data_frame.rename(columns=column_mapper, inplace=True)
+            for col in required_columns:
+                if col not in data_frame.columns:
+                    data_frame[col] = 0
             data_frame = data_frame[required_columns]
             final_data[table_mapper_registry.get(key)] = data_frame
         return final_data
