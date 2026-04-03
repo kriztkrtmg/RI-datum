@@ -16,7 +16,7 @@ class DataExtractor(object):
             "BRANCH_SUMMARY_QUERIES": {
                 'branch_summary': BRANCH_SUMMARY,
                 'branch_summary_this_month': BRANCH_SUMMARY_THIS_MONTH,
-                'new_policies': BRANCH_NEW_POLICIES_THIS_MONTH,
+                'new_policies': BRANCH_NEW_POLICIES,
                 'lost_policies': BRANCH_LOST_POLICIES_THIS_MONTH,
                 'renewed_policies': BRANCH_RENEWED_POLICIES,
                 'rewritten_policies': BRANCH_REWRITTEN_POLICIES,
