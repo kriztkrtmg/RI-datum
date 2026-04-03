@@ -1,6 +1,7 @@
 """SOQL queries for Salesforce data extraction"""
 
 # Branch Summary Queries
+#NOT USED
 LOST_CUSTOMERS = """
 SELECT 
     Branch__c Branch,
@@ -42,7 +43,7 @@ AND CreatedBy.Is_Test_User__c = false
 AND Branch__c != null
 GROUP BY Branch__c
 """
-
+#USER FOR LOST CUSTOMER EVERY MONTH
 LOST_CUSTOMERS_THIS_MONTH = """
 SELECT 
     Branch__c Branch, 
@@ -90,7 +91,7 @@ AND Id NOT IN (
 AND Branch__c != null
 GROUP BY Branch__c
 """
-
+#USED FOR ACTIVE POLICIES, PREMIUM AND CUSTOMERS
 BRANCH_SUMMARY = """
 SELECT 
     VRNA__Branch__c Branch, 
@@ -113,7 +114,7 @@ WHERE CCV_Policy__c = false
     AND CreatedBy.Is_Test_User__c = false 
 GROUP BY VRNA__Branch__c 
 """
-
+#NOT NEEDED
 BRANCH_SUMMARY_THIS_MONTH = """
 SELECT
     VRNA__Branch__c Branch,
@@ -180,6 +181,7 @@ WHERE CCV_Policy__c = false
 GROUP BY VRNA__Branch__c
 """
 
+#LOST POLICIES CALCULTED EVERY MONTH
 BRANCH_LOST_POLICIES_THIS_MONTH="""
     SELECT COUNT(Id) LostPoliciesThisMonth, VRNA__Branch__c Branch
         FROM VRNA__Policy__c  
@@ -196,6 +198,7 @@ BRANCH_LOST_POLICIES_THIS_MONTH="""
     GROUP BY VRNA__Branch__c 
 """
 
+#FOR RETAINED CUSTOMER TO BE CALCULATED ONLY ON 15TH
 BRANCH_LOST_POLICIES_LAST_MONTH = """
     SELECT COUNT(Id) LostPoliciesLastMonth, VRNA__Branch__c Branch
         FROM VRNA__Policy__c  
@@ -289,6 +292,7 @@ GROUP BY VRNA__Branch__c
 """
 
 # Renewed policies per branch
+#NOT USED
 BRANCH_RENEWED_POLICIES = """
 SELECT
     COUNT(Id) RenewedPolicies,
@@ -310,6 +314,7 @@ WHERE VRNA__Branch__c != null
 GROUP BY VRNA__Branch__c
 """
 
+#mapped to the daily cancelled policies__C
 BRANCH_EXPIRING_POLICIES_THIS_MONTH = """SELECT
     COUNT(Id) ExpiringPolicies,
     VRNA__Branch__c Branch
@@ -328,6 +333,7 @@ WHERE CCV_Policy__c = false
     AND CreatedBy.Is_Test_User__c = false 
 GROUP BY VRNA__Branch__c """
 
+#RENEWED POLICIES THIS MONTH
 BRANCH_RENEWED_POLICIES_THIS_MONTH = """
 SELECT
     VRNA__Branch__c Branch,
@@ -392,6 +398,7 @@ GROUP BY VRNA__Branch__c
 """
 
 # New customers per branch
+#NOT USED
 NEW_CUSTOMERS = """
 SELECT 
     VRNA__Branch__c Branch,

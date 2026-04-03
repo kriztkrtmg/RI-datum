@@ -343,14 +343,14 @@ class DataTransformer(object):
                 merged_df = merged_df[merged_df['TotalCustomers'].notna() & (merged_df['TotalCustomers'] > 0)]
             merged_df = self.snapshot_date(merged_df)
             merged_df = self.fill_missing_daily_columns(merged_df)
-            merged_df = self.process_retained_customers(merged_df)
+            # merged_df = self.process_retained_customers(merged_df)
             merged_df = self.calculate_metrics(merged_df)
             return merged_df
 
         single_df = data_frame_list[0]
         single_df = self.snapshot_date(single_df)
         single_df = self.fill_missing_daily_columns(single_df)
-        single_df = self.process_retained_customers(single_df)
+        # single_df = self.process_retained_customers(single_df)
         single_df = self.calculate_metrics(single_df)
         return single_df
 
