@@ -1,4 +1,5 @@
 import pandas as pd
+
 from Extractor.queries_and_configs import *
 from Extractor.agency_and_branch import AgencyAndBranch
 from util.logger_config import logger
@@ -15,8 +16,8 @@ class DataExtractor(object):
             "BRANCH_SUMMARY_QUERIES": {
                 'branch_summary': BRANCH_SUMMARY,
                 'branch_summary_this_month': BRANCH_SUMMARY_THIS_MONTH,
-                'new_policies': BRANCH_NEW_POLICIES,
-                'cancelled_policies': BRANCH_CANCELLED_POLICIES,
+                'new_policies': BRANCH_NEW_POLICIES_THIS_MONTH,
+                'lost_policies': BRANCH_LOST_POLICIES_THIS_MONTH,
                 'renewed_policies': BRANCH_RENEWED_POLICIES,
                 'rewritten_policies': BRANCH_REWRITTEN_POLICIES,
                 'customers_with_email': BRANCH_CUSTOMERS_WITH_EMAIL,
@@ -31,7 +32,7 @@ class DataExtractor(object):
                 'new_policies_this_month': BRANCH_NEW_POLICIES_THIS_MONTH,
                 'rewritten_policies_this_month': BRANCH_REWRITTEN_POLICIES_THIS_MONTH,
                 'renewed_policies_this_month': BRANCH_RENEWED_POLICIES_THIS_MONTH,
-                'cancelled_policies_today': BRANCH_CANCELLED_POLICIES_TODAY,
+                'expiring_policies_this_month': BRANCH_EXPIRING_POLICIES_THIS_MONTH,
                 'cancelled_policies_this_month': BRANCH_CANCELLED_POLICIES_THIS_MONTH
             },
             "DISTRIBUTION_QUERIES": {
