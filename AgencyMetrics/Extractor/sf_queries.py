@@ -315,7 +315,8 @@ GROUP BY VRNA__Branch__c
 """
 
 #mapped to the daily cancelled policies__C
-BRANCH_EXPIRING_POLICIES_THIS_MONTH = """SELECT
+BRANCH_EXPIRING_POLICIES_THIS_MONTH = """
+SELECT
     COUNT(Id) ExpiringPolicies,
     VRNA__Branch__c Branch
 FROM VRNA__Policy__c
@@ -485,9 +486,17 @@ WHERE Snapshot_Date__c = YESTERDAY
 
 # Total Active Customers Last Month
 ACTIVE_CUSTOMERS_LAST_MONTH = """
-SELECT Branch_Name__c, 
+SELECT Branch_Name__c,
     Total_Customers__c
-FROM Branch_Metric__c 
+FROM Branch_Metric__c
+WHERE IsLatestLastMonth__c = true
+"""
+
+# Total Active Policies at end of last month (used for retained customer calculation on 15th)
+ACTIVE_POLICIES_LAST_MONTH_END = """
+SELECT Branch_Name__c,
+    Total_Active_Policies__c
+FROM Branch_Metric__c
 WHERE IsLatestLastMonth__c = true
 """
 

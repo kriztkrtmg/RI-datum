@@ -1,4 +1,5 @@
 import pandas as pd
+from datetime import datetime
 
 from Extractor.queries_and_configs import *
 from Extractor.agency_and_branch import AgencyAndBranch
@@ -16,7 +17,7 @@ class DataExtractor(object):
             "BRANCH_SUMMARY_QUERIES": {
                 'branch_summary': BRANCH_SUMMARY,
                 'branch_summary_this_month': BRANCH_SUMMARY_THIS_MONTH,
-                'new_policies': BRANCH_NEW_POLICIES_THIS_MONTH,
+                'new_policies': BRANCH_NEW_POLICIES,
                 'lost_policies': BRANCH_LOST_POLICIES_THIS_MONTH,
                 'renewed_policies': BRANCH_RENEWED_POLICIES,
                 'rewritten_policies': BRANCH_REWRITTEN_POLICIES,
@@ -41,6 +42,10 @@ class DataExtractor(object):
                 'lob_distribution': LOB_DISTRIBUTION
             }
         }
+
+        if datetime.now().day == 15:
+            self.query_registry['BRANCH_SUMMARY_QUERIES']['lost_policies_last_month'] = BRANCH_LOST_POLICIES_LAST_MONTH
+            self.query_registry['BRANCH_SUMMARY_QUERIES']['active_policies_last_month_end'] = ACTIVE_POLICIES_LAST_MONTH_END
 
     def get_sf_query_result(self, key, query):
         print(f"Getting {key} details...")
