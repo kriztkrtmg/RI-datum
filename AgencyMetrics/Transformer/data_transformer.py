@@ -19,7 +19,8 @@ class DataTransformer(object):
 
         self.function_registry = {
             "department_breakdown" : self.process_department_breakdown,
-            "customer_longevity" : self.process_customer_longevity
+            "customer_longevity" : self.process_customer_longevity,
+            "active_policies_last_month" : self.process_active_policies_last_month
         }
 
     def snapshot_date(self, data_frame):
@@ -240,9 +241,7 @@ class DataTransformer(object):
             'ActivePoliciesThisMonth',
             'TotalCustomersThisMonth',
             'TotalInitialPremiumThisMonth',
-            'ExpiringPolicies',
-            'Retained_Customers_Count__c',
-            'Customer_Retention_Rate__c'
+            'ExpiringPolicies'
         ]
         
         for col in monthly_columns:
@@ -252,51 +251,74 @@ class DataTransformer(object):
         return data_frame
 
 
+    def process_active_policies_last_month(self, data_frame):
+        if data_frame.empty:
+            return data_frame
+        
+        today = datetime.now()
+        first_day_this_month = today.replace(day=1)
+        last_day_last_month = first_day_this_month - timedelta(days=1)
+        first_day_last_month = last_day_last_month.replace(day=1)
+        last_day_month_before_last = first_day_last_month - timedelta(days=1)
+        
+        target_month_str = last_day_month_before_last.strftime('%Y-%m')
+        
+        # Filter where Snapshot_Date__c starts with the target month
+        df_filtered = data_frame[data_frame['Snapshot_Date__c'].astype(str).str.startswith(target_month_str)].copy()
+        
+        if not df_filtered.empty and 'Branch_Name__c' in df_filtered.columns:
+            df_filtered = df_filtered.sort_values('Snapshot_Date__c').drop_duplicates(subset=['Branch_Name__c'], keep='last')
+            
+        df_filtered.rename(columns={'Total_Active_Policies__c': 'TotalActivePoliciesLastMonthEnd'}, inplace=True)
+        df_filtered.drop(columns=['Snapshot_Date__c'], inplace=True, errors='ignore')
+        return df_filtered
+
     def process_retained_customers(self, data_frame):
         """
         Process retained customers and calculate customer retention rate.
-
-        Formula (calculated on the 15th of each month):
-            Retained Customers = Total Active Customers today - New Customers this month
-            Customer Retention Rate = Retained Customers / Total Active Customers last month * 100
-
-        Note: TotalCustomers - NewCustomersThisMonth is mathematically equivalent to
-        (Last month end customers) - (Lost this month), since:
-            TotalCustomers = LastMonthEnd - LostThisMonth + NewThisMonth
-
-        Timing:
-            - 15th of month: Fresh calculation stored in Branch_Metric__c
-            - Other days: Reuse stored values from the most recent 15th Branch_Metric__c snapshot
         """
         if data_frame.empty or data_frame.columns.empty:
             return pd.DataFrame(columns=['Branch', 'RetainedCustomers'])
 
-        is_15th = datetime.now().day == 15
+        current_day = datetime.now().day
 
-        for col in ['NewCustomersThisMonth', 'TotalCustomers', 'Total_Customers__c']:
-            if col in data_frame.columns:
-                data_frame[col] = data_frame[col].fillna(0)
-
-        if is_15th:
-            data_frame.rename(columns={'Total_Customers__c': 'ActiveCustomersLastMonth'}, inplace=True)
-            data_frame['RetainedCustomers'] = (
-                data_frame['TotalCustomers'] - data_frame['NewCustomersThisMonth']
-            ).clip(lower=0)
-            data_frame['CustomerRetentionRate'] = self.metric_calculator(
-                data_frame['RetainedCustomers'],
-                data_frame['ActiveCustomersLastMonth'],
-                True
-            )
-            for col in ['ActiveCustomersLastMonth', 'Retained_Customers_Count__c', 'Customer_Retention_Rate__c']:
-                if col in data_frame.columns:
-                    data_frame.drop(columns=[col], inplace=True)
+        if current_day < 16:
+            # Fresh calculation using TotalActivePoliciesLastMonthEnd (from 2 months ago end) and LostPoliciesLastMonth
+            if 'TotalActivePoliciesLastMonthEnd' in data_frame.columns and 'LostPoliciesLastMonth' in data_frame.columns:
+                data_frame['TotalActivePoliciesLastMonthEnd'] = pd.to_numeric(data_frame['TotalActivePoliciesLastMonthEnd'], errors='coerce').fillna(0)
+                data_frame['LostPoliciesLastMonth'] = pd.to_numeric(data_frame['LostPoliciesLastMonth'], errors='coerce').fillna(0)
+                
+                # retained customers will be Total_Active_Policies__c - LostPoliciesLastMonth
+                data_frame['RetainedPolicies'] = (data_frame['TotalActivePoliciesLastMonthEnd'] - data_frame['LostPoliciesLastMonth']).clip(lower=0)
+                
+                # the calulcation should be first lostpolicieslastmonth/totalactivepolicies of the previous month
+                # retention rate to be calculated as 100%-(LostPoliciesLastMonth/Total_Active_Policies__c)*12
+                annualized_churn = (data_frame['LostPoliciesLastMonth'] / data_frame['TotalActivePoliciesLastMonthEnd'].replace(0, 1)) * 12
+                data_frame['PolicyRetentionRate'] = (1 - annualized_churn) * 100
+                
+                # If total policies is 0, retention rate should be 0
+                data_frame.loc[data_frame['TotalActivePoliciesLastMonthEnd'] == 0, 'PolicyRetentionRate'] = 0.0
+                
+                # Ensure retention rate does not go below 0
+                data_frame['PolicyRetentionRate'] = data_frame['PolicyRetentionRate'].clip(lower=0).round(2)
+                
+                data_frame.drop(columns=['TotalActivePoliciesLastMonthEnd'], inplace=True, errors='ignore')
+            else:
+                data_frame['RetainedPolicies'] = 0
+                data_frame['PolicyRetentionRate'] = 0.0
         else:
-            data_frame.rename(columns={
-                'Retained_Customers_Count__c': 'RetainedCustomers',
-                'Customer_Retention_Rate__c': 'CustomerRetentionRate'
-            }, inplace=True)
-            if 'Total_Customers__c' in data_frame.columns:
-                data_frame.drop(columns=['Total_Customers__c'], inplace=True)
+            # Reuse stored values
+            if 'Retained_Customers_Count__c' in data_frame.columns:
+                data_frame.rename(columns={
+                    'Retained_Customers_Count__c': 'RetainedPolicies',
+                    'Customer_Retention_Rate__c': 'PolicyRetentionRate'
+                }, inplace=True)
+            else:
+                data_frame['RetainedPolicies'] = 0
+                data_frame['PolicyRetentionRate'] = 0.0
+
+        if 'Total_Customers__c' in data_frame.columns:
+            data_frame.drop(columns=['Total_Customers__c'], inplace=True, errors='ignore')
 
         return data_frame
 
@@ -343,14 +365,14 @@ class DataTransformer(object):
                 merged_df = merged_df[merged_df['TotalCustomers'].notna() & (merged_df['TotalCustomers'] > 0)]
             merged_df = self.snapshot_date(merged_df)
             merged_df = self.fill_missing_daily_columns(merged_df)
-            # merged_df = self.process_retained_customers(merged_df)
+            merged_df = self.process_retained_customers(merged_df)
             merged_df = self.calculate_metrics(merged_df)
             return merged_df
 
         single_df = data_frame_list[0]
         single_df = self.snapshot_date(single_df)
         single_df = self.fill_missing_daily_columns(single_df)
-        # single_df = self.process_retained_customers(single_df)
+        single_df = self.process_retained_customers(single_df)
         single_df = self.calculate_metrics(single_df)
         return single_df
 

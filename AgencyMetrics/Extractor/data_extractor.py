@@ -1,4 +1,5 @@
 import pandas as pd
+from datetime import datetime
 
 from Extractor.queries_and_configs import *
 from Extractor.agency_and_branch import AgencyAndBranch
@@ -24,7 +25,6 @@ class DataExtractor(object):
                 'department_breakdown': DEPARTMENT_BREAKDOWN,
                 'new_customers': NEW_CUSTOMERS,
                 'active_customers_last_month': ACTIVE_CUSTOMERS_LAST_MONTH,
-                'retained_customers_yesterday': RETAINED_CUSTOMERS_YESTERDAY,
                 'lost_customers': LOST_CUSTOMERS,
                 'customer_longevity': CUSTOMER_LONGEVITY,
                 'lost_customers_this_month': LOST_CUSTOMERS_THIS_MONTH,
@@ -33,7 +33,9 @@ class DataExtractor(object):
                 'rewritten_policies_this_month': BRANCH_REWRITTEN_POLICIES_THIS_MONTH,
                 'renewed_policies_this_month': BRANCH_RENEWED_POLICIES_THIS_MONTH,
                 'expiring_policies_this_month': BRANCH_EXPIRING_POLICIES_THIS_MONTH,
-                'cancelled_policies_this_month': BRANCH_CANCELLED_POLICIES_THIS_MONTH
+                'cancelled_policies_this_month': BRANCH_CANCELLED_POLICIES_THIS_MONTH,
+                'last_month_lost_policies': BRANCH_LOST_POLICIES_LAST_MONTH,
+                'active_policies_last_month': ACTIVE_POLICIES_LAST_MONTH_END
             },
             "DISTRIBUTION_QUERIES": {
                 'state_distribution': STATE_DISTRIBUTION,
@@ -41,6 +43,9 @@ class DataExtractor(object):
                 'lob_distribution': LOB_DISTRIBUTION
             }
         }
+        
+        if datetime.now().day >= 16:
+            self.query_registry["BRANCH_SUMMARY_QUERIES"]['retained_customers_yesterday'] = RETAINED_CUSTOMERS_YESTERDAY
 
     def get_sf_query_result(self, key, query):
         print(f"Getting {key} details...")

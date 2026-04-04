@@ -18,10 +18,10 @@ class MapperFactory:
         'CommercialPremium' : 'Commercial_Premium__c',
         'CommercialSplitPercentage' : 'Commercial_Split_Percentage__c',
         'CustomersWithEmail' : 'Customers_With_Email__c',
-        'CustomerRetentionRate' : 'Customer_Retention_Rate__c',
+        'PolicyRetentionRate' : 'Customer_Retention_Rate__c',
         'CustomerLongevity' : 'Customer_Longevity__c',
         'LostCustomers': 'Lost_Customers_Count__c',
-        'RetainedCustomers': 'Retained_Customers_Count__c',
+        'RetainedPolicies': 'Retained_Customers_Count__c',
         'NewCustomersCount': 'New_Customers_Count__c',
         'NewPolicies' : 'New_Policies_Count__c',
         'PersonalCustomersCount' : 'Personal_Customer__c',
@@ -49,7 +49,8 @@ class MapperFactory:
         'RenewedPoliciesThisMonth' : 'Daily_Renewed_Policies__c',
         'RewrittenPoliciesThisMonth' : 'Daily_Rewritten_Policies__c',
         'IsTestData' : 'Is_TestData__c',
-        'SnapshotDate' : 'Snapshot_Date__c'
+        'SnapshotDate' : 'Snapshot_Date__c',
+        'LostPoliciesLastMonth' : 'LostPoliciesLastMonth__c'
     }
     SALESFORCE_DISTRIBUTION_MAPPING = {
         'Agency' : 'Agency__c',

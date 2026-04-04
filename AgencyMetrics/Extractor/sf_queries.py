@@ -494,9 +494,9 @@ WHERE IsLatestLastMonth__c = true
 # Total Active Policies at end of last month (used for retained customer calculation on 15th)
 ACTIVE_POLICIES_LAST_MONTH_END = """
 SELECT Branch_Name__c,
-    Total_Active_Policies__c
+    Total_Active_Policies__c,Snapshot_Date__c
 FROM Branch_Metric__c
-WHERE IsLatestLastMonth__c = true
+WHERE IsLastDayOfMonth__c  = true 
 """
 
 CUSTOMER_LONGEVITY = """
