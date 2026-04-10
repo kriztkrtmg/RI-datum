@@ -14,7 +14,7 @@ jobs:
         with:
           aws-access-key-id: ${{ secrets.PROD_RI_AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.PROD_RI_AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ secrets.PROD_RI_AWS_DEFAULT_REGION }}
+          aws-region: ${{ vars.PROD_RI_AWS_DEFAULT_REGION }}
 
       - name: Login to Amazon ECR
         id: login-ecr
@@ -23,7 +23,7 @@ jobs:
       - name: Build and Push Docker image to ECR
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-          SF_UN_PROD: ${{ secrets.SF_UN_PROD }}
+          SF_UN_PROD: ${{ vars.SF_UN_PROD }}
           SF_PWD_PROD: ${{ secrets.SF_PWD_PROD }}
           SF_TKN_PROD: ${{ secrets.SF_TKN_PROD }}
         run: |
@@ -51,13 +51,13 @@ jobs:
         with:
           aws-access-key-id: ${{ secrets.PROD_RI_AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.PROD_RI_AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ secrets.PROD_RI_AWS_DEFAULT_REGION }}
+          aws-region: ${{ vars.PROD_RI_AWS_DEFAULT_REGION }}
 
       - name: Run ECS Task - Sync commission data
         run: |
           aws ecs run-task \
-            --cluster ${{ secrets.ECS_CLUSTER }} \
-            --task-definition ${{ secrets.ECS_TASK_DEFINITION }} \
+            --cluster ${{ vars.ECS_CLUSTER }} \
+            --task-definition ${{ vars.ECS_TASK_DEFINITION }} \
             --launch-type FARGATE \
             --count 1 \
             --network-configuration "awsvpcConfiguration={subnets=[${{ secrets.PROD_ECS_PRIVATE_1A }},${{ secrets.PROD_ECS_PRIVATE_1B }}],securityGroups=[${{ secrets.SECURITY_GROUP }}],assignPublicIp=ENABLED}"

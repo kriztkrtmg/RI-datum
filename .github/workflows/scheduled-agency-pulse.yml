@@ -16,7 +16,7 @@ jobs:
         with:
           aws-access-key-id: ${{ secrets.PROD_RI_AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.PROD_RI_AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ secrets.PROD_RI_AWS_DEFAULT_REGION }}
+          aws-region: ${{ vars.PROD_RI_AWS_DEFAULT_REGION }}
 
       - name: Invoke Agency Lambda Function
         run: |
@@ -39,7 +39,7 @@ jobs:
           echo "Payload: $PAYLOAD"
 
           RESPONSE=$(aws lambda invoke \
-            --function-name ${{ secrets.SNAPSHOT_AGENCY_METRICS_FUNCTION }} \
+            --function-name ${{ vars.SNAPSHOT_AGENCY_METRICS_FUNCTION }} \
             --payload "$PAYLOAD" \
             --cli-read-timeout 900 \
             --cli-connect-timeout 60 \
