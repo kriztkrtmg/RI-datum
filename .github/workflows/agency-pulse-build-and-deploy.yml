@@ -1,0 +1,57 @@
+name: Agency Pulse - Build and Update Lambda
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-lambda-docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.PROD_RI_AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.PROD_RI_AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.PROD_RI_AWS_DEFAULT_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and Push Docker image for Lambda
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: |
+          source AgencyMetrics/util/bitbucket-script.sh
+          run_script
+          cat snapshot/Config/agency_config.ini
+          docker build -t $ECR_REGISTRY/agency-metrics-snapshot-lambda:agency-metrics-snapshot-image snapshot/
+          docker push $ECR_REGISTRY/agency-metrics-snapshot-lambda:agency-metrics-snapshot-image
+
+  update-lambda:
+    needs: build-lambda-docker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.PROD_RI_AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.PROD_RI_AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.PROD_RI_AWS_DEFAULT_REGION }}
+
+      - name: Update Lambda Function with New Image
+        run: |
+          echo "Updating Lambda function with new image..."
+          IMAGE_URI="${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.${{ secrets.PROD_RI_AWS_DEFAULT_REGION }}.amazonaws.com/agency-metrics-snapshot-lambda:agency-metrics-snapshot-image"
+          echo "Image URI: $IMAGE_URI"
+
+          aws lambda update-function-code \
+            --function-name ${{ secrets.SNAPSHOT_AGENCY_METRICS_FUNCTION }} \
+            --image-uri "$IMAGE_URI"
+
+          echo "Waiting for Lambda function to update..."
+          aws lambda wait function-updated --function-name ${{ secrets.SNAPSHOT_AGENCY_METRICS_FUNCTION }}
+
+          echo "Lambda function updated successfully with new image!"
