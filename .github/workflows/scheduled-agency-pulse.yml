@@ -37,10 +37,11 @@ jobs:
 
           PAYLOAD="{\"source_env\": \"$SRC_ENV_ARG\", \"destination_env\": \"$DEST_ENV_ARG\", \"destination_org\": \"$DEST_ORG_ARG\", \"test_data_flag\": \"$TEST_DATA_FLAG\"}"
           echo "Payload: $PAYLOAD"
+          ENCODED_PAYLOAD=$(echo -n "$PAYLOAD" | base64)
 
           RESPONSE=$(aws lambda invoke \
             --function-name ${{ vars.SNAPSHOT_AGENCY_METRICS_FUNCTION }} \
-            --payload "$PAYLOAD" \
+            --payload "$ENCODED_PAYLOAD" \
             --cli-read-timeout 900 \
             --cli-connect-timeout 60 \
             response.json)
