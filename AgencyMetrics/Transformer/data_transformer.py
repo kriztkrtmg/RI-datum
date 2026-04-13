@@ -1,6 +1,10 @@
 import pandas as pd
+import time
 from datetime import datetime, timedelta
 from Transformer.mapper_factory import MapperFactory
+from util.logger_config import logger
+
+
 class DataTransformer(object):
 
     def __init__(self, dest_org, branch_agency_mapper, test_data_flag):
@@ -406,13 +410,37 @@ class DataTransformer(object):
         # TODO: Implement column mapping for supabase org
         return transformed_data
 
-    def transform_data(self, extracted_data):
+    def transform_data(self, extracted_data: dict) -> dict:
         transformed_data = {}
-        for query_metric, query_results in extracted_data.items():
+        total_groups = len(extracted_data)
+        logger.info(f"  transform_data() — {total_groups} group(s) to transform: {list(extracted_data.keys())}")
+
+        for g_idx, (query_metric, query_results) in enumerate(extracted_data.items(), start=1):
             transformer_function = self.transformer_registry.get(query_metric)
-            if transformer_function:
-                transformed_data[query_metric] = transformer_function(query_results)
+            if not transformer_function:
+                logger.info(f"  [{g_idx}/{total_groups}] {query_metric} — no transformer registered, skipping.")
+                continue
+
+            input_rows = sum(len(df) for df in query_results.values() if isinstance(df, pd.DataFrame))
+            logger.info(f"  [{g_idx}/{total_groups}] Transforming '{query_metric}'  (input: {len(query_results)} DataFrames, ~{input_rows} total rows)...")
+            t0 = time.time()
+
+            result_df = transformer_function(query_results)
+            transformed_data[query_metric] = result_df
+
+            output_rows = len(result_df) if isinstance(result_df, pd.DataFrame) else 0
+            output_cols = len(result_df.columns) if isinstance(result_df, pd.DataFrame) else 0
+            elapsed = time.time() - t0
+            logger.info(f"  [{g_idx}/{total_groups}] ✓ '{query_metric}' → {output_rows} rows, {output_cols} cols  ({elapsed:.2f}s)")
+
+        logger.info(f"  Applying column/table mapper: {self.mapper_function.__name__}...")
+        t0 = time.time()
         # with pd.ExcelWriter('transformed_data_before_mapping.xlsx') as writer:
         #     for key, df in transformed_data.items():
         #         df.to_excel(writer, sheet_name=key, index=False)
-        return self.mapper_function(transformed_data)
+        mapped_data = self.mapper_function(transformed_data)
+        logger.info(f"  ✓ Mapper complete — {len(mapped_data)} object(s) ready  ({time.time() - t0:.2f}s)")
+        for obj_name, df in mapped_data.items():
+            row_count = len(df) if isinstance(df, pd.DataFrame) else 0
+            logger.info(f"    • {obj_name}: {row_count} rows")
+        return mapped_data
