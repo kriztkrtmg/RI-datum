@@ -331,10 +331,10 @@ class DataTransformer(object):
         if data_frame.empty:
             return data_frame
         field_set = {
-            'PersonalPoliciesCount': ('PersonalSplitPercentage', 'TotalActivePolicies'),
-            'CommercialPoliciesCount': ('CommercialSplitPercentage', 'TotalActivePolicies'),
-            'TruckingPoliciesCount': ('TruckingSplitPercentage', 'TotalActivePolicies'),
-            'BenefitsPoliciesCount': ('BenefitsSplitPercentage', 'TotalActivePolicies')
+            'PersonalPremium': ('PersonalSplitPercentage', 'TotalAnnualizedPremium'),
+            'CommercialPremium': ('CommercialSplitPercentage', 'TotalAnnualizedPremium'),
+            'TruckingPremium': ('TruckingSplitPercentage', 'TotalAnnualizedPremium'),
+            'BenefitsPremium': ('BenefitsSplitPercentage', 'TotalAnnualizedPremium')
         }
 
         for field, metric_fields in field_set.items():

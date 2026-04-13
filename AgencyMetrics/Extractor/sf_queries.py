@@ -46,73 +46,65 @@ GROUP BY Branch__c
 #USER FOR LOST CUSTOMER EVERY MONTH
 LOST_CUSTOMERS_THIS_MONTH = """
 SELECT 
-    Branch__c Branch, 
-    COUNT(Id) LostCustomersThisMonth
-FROM Account 
-WHERE Id IN (
-    SELECT VRNA__Account__c
-    FROM VRNA__Policy__c
-    WHERE CCV_Policy__c = false
-        AND VRNA__Branch__c != null
-        AND (
-            (VRNA__Expiration_Date__c = THIS_MONTH AND VRNA__Expiration_Date__c <= TODAY) 
-            OR 
-            (VRNA__Cancellation_Date__c = THIS_MONTH AND VRNA__Cancellation_Date__c <= TODAY)
-        )
-        AND (
-            VRNA__Superseded_By__c = null
-            OR VRNA__Superseded_By__r.VRNA__Status__c NOT IN (
-                'New', 'Renewal', 'Pending', 'Pending Cancellation',
-                'Non-Renewed', 'Written (Sold)', 'Rewritten'
+    COUNT(Id) LostCustomersThisMonth, Branch__c Branch
+FROM 
+    Account 
+WHERE 
+    Id IN (
+        SELECT 
+            VRNA__Account__c
+        FROM 
+            VRNA__Policy__c
+        WHERE 
+            (
+                (
+                    VRNA__Cancellation_Date__c = THIS_MONTH
+                    AND VRNA__Cancellation_Date__c < TODAY
+                )
+                OR (
+                    VRNA__Expiration_Date__c = THIS_MONTH
+                    AND VRNA__Expiration_Date__c < TODAY
+                )
             )
-        )
-        AND RecordType.DeveloperName LIKE 'Written%'
-        AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
-        AND VRNA__Account_Manager__r.Is_Test_User__c = false 
-        AND Customer_Service_Representative__r.Is_Test_User__c = false
-        AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
-)
-AND Id NOT IN (
-    SELECT VRNA__Account__c 
-    FROM VRNA__Policy__c 
-    WHERE CCV_Policy__c = false
-        AND VRNA__Branch__c != null
-        AND VRNA__Effective_Date__c < TODAY
-        AND VRNA__Expiration_Date__c > TODAY
-        AND (VRNA__Cancellation_Date__c > TODAY OR VRNA__Cancellation_Date__c = null)
-        AND RecordType.DeveloperName LIKE 'Written%'
-        AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
-        AND VRNA__Status__c IN ('Pending Cancellation','Written (Sold)','Renewal','New','Cancelled','Non-Renewed','Pending','Rewritten','')
-        AND VRNA__Account_Manager__r.Is_Test_User__c = false 
-        AND Customer_Service_Representative__r.Is_Test_User__c = false
-        AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
-        AND CreatedBy.Is_Test_User__c = false 
-)
-AND Branch__c != null
-GROUP BY Branch__c
+            AND (
+                VRNA__Superseded_By__r.Active_Policy__c = false 
+                OR VRNA__Superseded_By__c = null
+            )  
+            AND CCV_Policy__c = false 
+    )
+    AND Id NOT IN (
+        SELECT 
+            VRNA__Account__c 
+        FROM 
+            VRNA__Policy__c 
+        WHERE 
+            Active_Policy__c = true
+            AND VRNA__Effective_Date__c <= TODAY
+            AND VRNA__Expiration_Date__c >= TODAY
+    )
+    AND (
+        VRNA__Account_Manager__r.Is_Test_User__c = false
+        AND VRNA__Primary_Producer__r.Is_Test_User__c = false
+        AND Customer_Service_Rep__r.Is_Test_User__c = false
+        AND CreatedBy.Is_Test_User__c = false
+    )
+GROUP BY Branch__c  
 """
 #USED FOR ACTIVE POLICIES, PREMIUM AND CUSTOMERS
 BRANCH_SUMMARY = """
 SELECT 
-    VRNA__Branch__c Branch, 
-    COUNT(Id) TotalActivePolicies, 
-    COUNT_DISTINCT(VRNA__Account__c) TotalCustomers, 
-    SUM(VRNA__Initial_Premium_Amount__c) TotalInitialPremium, 
-    SUM(Calculated_Annualized_Premium__c) TotalAnnualizedPremium 
-FROM VRNA__Policy__c 
-WHERE CCV_Policy__c = false 
-    AND VRNA__Branch__c != null 
-    AND VRNA__Effective_Date__c < TODAY 
-    AND VRNA__Expiration_Date__c >= TODAY 
-    AND (VRNA__Cancellation_Date__c >= TODAY OR VRNA__Cancellation_Date__c = null) 
-    AND RecordType.DeveloperName LIKE 'Written%' 
-    AND VRNA__Package_Type__c IN ('Monoline','Package Parent') 
-    AND VRNA__Status__c IN ('Pending Cancellation','Written (Sold)','Renewal', 'New','Cancelled','Non-Renewed','Pending','Rewritten', '') 
-    AND VRNA__Account_Manager__r.Is_Test_User__c = false 
-    AND Customer_Service_Representative__r.Is_Test_User__c = false 
-    AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
-    AND CreatedBy.Is_Test_User__c = false 
-GROUP BY VRNA__Branch__c 
+       VRNA__Branch__c Branch, 
+       COUNT(Id) TotalActivePolicies, 
+       COUNT_DISTINCT(VRNA__Account__c) TotalCustomers,
+       SUM(VRNA__Initial_Premium_Amount__c) TotalInitialPremium, 
+       SUM(Calculated_Annualized_Premium__c) TotalAnnualizedPremium 
+FROM VRNA__Policy__c
+WHERE Active_Policy__c = true
+AND VRNA__Branch__c != null
+GROUP BY 
+ VRNA__Branch__c
+ORDER BY 
+    VRNA__Branch__c
 """
 #NOT NEEDED
 BRANCH_SUMMARY_THIS_MONTH = """
@@ -159,26 +151,15 @@ WHERE CCV_Policy__c = false
     AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
 GROUP BY VRNA__Branch__c
 """
-#This month total new policies
+#THIS IS USED TO CALCULATED TREND FOR NEW BUSINESS PREMIYM AND NEW POLICIES (FOR THIS MONTH)
 BRANCH_NEW_POLICIES_THIS_MONTH = """
-SELECT
-    COUNT(Id) NewPoliciesThisMonth,
-    VRNA__Branch__c Branch
-FROM VRNA__Policy__c
-WHERE CCV_Policy__c = false
-    AND VRNA__Branch__c != null
-    AND Days_Effective__c > 0
-    AND VRNA__Expiration_Date__c >= TODAY
-    AND VRNA__Effective_Date__c = THIS_MONTH
-    AND VRNA__Agency_Business_Type__c = 'New Business'
-    AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
-    AND RecordType.DeveloperName LIKE 'Written%'
-    AND VRNA__Status__c IN ('New', 'Cancelled', 'Non-Renewed', 'Pending Cancellation')
-    AND VRNA__Account_Manager__r.Is_Test_User__c = false 
-    AND Customer_Service_Representative__r.Is_Test_User__c = false
-    AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
-    AND CreatedBy.Is_Test_User__c = false
-GROUP BY VRNA__Branch__c
+SELECT  
+    COUNT(Id) NewPoliciesThisMonth,  SUM(Calculated_Annualized_Premium__c) NewBusinessPremium, VRNA__Branch__c Branch
+FROM VRNA__Policy__c 
+    WHERE  New_Business_Flag__c = true
+    AND VRNA__Agency_Business_Type__c !='Rewrite' 
+    AND VRNA__Effective_Date__c = THIS_MONTH 
+GROUP BY VRNA__Branch__c 
 """
 
 #LOST POLICIES CALCULTED EVERY MONTH
@@ -220,19 +201,9 @@ SELECT
     COUNT_DISTINCT(VRNA__Account__c) CustomersWithEmail,
     VRNA__Branch__c Branch
 FROM VRNA__Policy__c
-WHERE CCV_Policy__c = false
+WHERE Active_Policy__c = true
     AND VRNA__Branch__c != null
-    AND VRNA__Effective_Date__c < TODAY
-    AND VRNA__Expiration_Date__c >= TODAY
-    AND (VRNA__Cancellation_Date__c >= TODAY OR VRNA__Cancellation_Date__c = null)
-    AND RecordType.DeveloperName LIKE 'Written%'
-    AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
-    AND VRNA__Status__c IN ('Pending Cancellation', 'Written (Sold)' , 'Renewal' , 'New', 'Cancelled', 'Non-Renewed', 'Pending', 'Rewritten', '')
     AND VRNA__Account__r.VRNA__Email__c != null
-    AND VRNA__Account_Manager__r.Is_Test_User__c = false 
-    AND Customer_Service_Representative__r.Is_Test_User__c = false
-    AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
-    AND CreatedBy.Is_Test_User__c = false
 GROUP BY VRNA__Branch__c
 """
 
@@ -274,21 +245,16 @@ GROUP BY VRNA__Branch__c
 
 # Pure Cancelled Policies This month
 BRANCH_CANCELLED_POLICIES_THIS_MONTH = """
-SELECT
+SELECT 
     COUNT(Id) CancelledPoliciesThisMonth,
     VRNA__Branch__c Branch
-FROM VRNA__Policy__c
-WHERE CCV_Policy__c = false
-    AND VRNA__Branch__c != null
-    AND VRNA__Cancellation_Date__c = THIS_MONTH
-    AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
-    AND (NOT (VRNA__Superseded_By__r.RecordType.DeveloperName LIKE '%Written%'))
-    AND VRNA__Status__c = 'Cancelled'
-    AND VRNA__Account_Manager__r.Is_Test_User__c = false
-    AND Customer_Service_Representative__r.Is_Test_User__c = false
-    AND VRNA__Primary_Producer__r.Is_Test_User__c = false
-    AND CreatedBy.Is_Test_User__c = false
-GROUP BY VRNA__Branch__c
+FROM  
+    VRNA__Policy__c 
+WHERE  Cancelled_Flag__c = true
+AND VRNA__Branch__c != null 
+AND VRNA__Cancellation_Date__c = THIS_MONTH 
+GROUP BY  
+    VRNA__Branch__c  
 """
 
 # Renewed policies per branch
@@ -315,44 +281,33 @@ GROUP BY VRNA__Branch__c
 """
 
 #mapped to the daily cancelled policies__C
-BRANCH_EXPIRING_POLICIES_THIS_MONTH = """SELECT
-    COUNT(Id) ExpiringPolicies,
-    VRNA__Branch__c Branch
-FROM VRNA__Policy__c
-WHERE CCV_Policy__c = false
-    AND VRNA__Branch__c != null
-    AND VRNA__Expiration_Date__c != null
-    AND VRNA__Expiration_Date__c = THIS_MONTH
-    AND VRNA__Expiration_Date__c >= TODAY
-    AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
-    AND RecordType.DeveloperName LIKE '%Written%'
-    AND VRNA__Status__c IN ('Written (Sold)', 'Renewal', 'New', 'Pending', 'Rewritten', '')
-    AND VRNA__Account_Manager__r.Is_Test_User__c = false
-    AND Customer_Service_Representative__r.Is_Test_User__c = false
-    AND VRNA__Primary_Producer__r.Is_Test_User__c = false
-    AND CreatedBy.Is_Test_User__c = false 
-GROUP BY VRNA__Branch__c """
+BRANCH_EXPIRING_POLICIES_THIS_MONTH = """
+SELECT 
+    COUNT(Id) ExpiringPolicies, VRNA__Branch__c Branch 
+FROM VRNA__Policy__c  
+WHERE CCV_Policy__c = false  
+      AND VRNA__Branch__c != null  
+      AND VRNA__Expiration_Date__c != null  
+      AND VRNA__Expiration_Date__c = THIS_MONTH  
+      AND VRNA__Package_Type__c IN ('Monoline','Package Parent')  
+      AND RecordType.DeveloperName LIKE '%Written%'  
+      AND VRNA__Status__c IN ('Renewal', 'New', 'Non-Renewed', 'Rewritten', '', 'Pending Cancellation' )  
+      AND VRNA__Account_Manager__r.Is_Test_User__c = false  
+      AND Customer_Service_Representative__r.Is_Test_User__c = false  
+      AND VRNA__Primary_Producer__r.Is_Test_User__c = false  
+      AND CreatedBy.Is_Test_User__c = false 
+GROUP BY VRNA__Branch__c 
+"""
 
 #RENEWED POLICIES THIS MONTH
 BRANCH_RENEWED_POLICIES_THIS_MONTH = """
-SELECT
-    VRNA__Branch__c Branch,
-    COUNT(Id) RenewedPoliciesThisMonth
-FROM VRNA__Policy__c
-WHERE CCV_Policy__c = false
+SELECT 
+    COUNT(Id) RenewedPoliciesThisMonth, VRNA__Branch__c Branch
+FROM VRNA__Policy__c 
+WHERE VRNA__Effective_Date__c = THIS_MONTH 
+    AND ( Renewal_Flag__c = true  OR Rewrite_Flag__c = true ) 
     AND VRNA__Branch__c != null
-    AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
-    AND VRNA__Effective_Date__c = THIS_MONTH 
-    AND VRNA__Effective_Date__c <= TODAY 
-    AND VRNA__Prior_Expired_Policy__c != null
-    AND VRNA__Agency_Business_Type__c = 'Renewal'
-    AND RecordType.DeveloperName LIKE 'Written%'
-    AND VRNA__Status__c IN ('New', 'Renewal', 'Non-Renewed')
-    AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
-    AND VRNA__Account_Manager__r.Is_Test_User__c = false 
-    AND Customer_Service_Representative__r.Is_Test_User__c = false
-    AND CreatedBy.Is_Test_User__c = false 
-GROUP BY VRNA__Branch__c
+    GROUP BY VRNA__Branch__c  
 """
 
 # Rewritten policies per branch
@@ -380,22 +335,15 @@ GROUP BY VRNA__Branch__c
 
 #Cancelled Saved
 BRANCH_REWRITTEN_POLICIES_THIS_MONTH = """
-SELECT
-    COUNT(Id) RewrittenPoliciesThisMonth,
+SELECT 
+    COUNT(Id) RewrittenPoliciesThisMonth, 
     VRNA__Branch__c Branch
-FROM VRNA__Policy__c
-WHERE CCV_Policy__c = false
-    AND VRNA__Branch__c != null
-    AND VRNA__Cancellation_Date__c = THIS_MONTH
-    AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
-    AND (VRNA__Superseded_By__r.RecordType.DeveloperName LIKE '%Written%')
-    AND VRNA__Status__c IN ('Cancelled', 'Flat Cancelled', 'Pending Cancellation')
-    AND VRNA__Account_Manager__r.Is_Test_User__c = false
-    AND Customer_Service_Representative__r.Is_Test_User__c = false
-    AND VRNA__Primary_Producer__r.Is_Test_User__c = false
-    AND CreatedBy.Is_Test_User__c = false
-GROUP BY VRNA__Branch__c
-"""
+FROM VRNA__Policy__c 
+WHERE Cancelled_Flag__c = true
+    AND VRNA__Branch__c != null 
+    AND VRNA__Cancellation_Date__c = THIS_MONTH 
+    AND VRNA__Superseded_By__r.RecordType.DeveloperName LIKE '%Written%'
+GROUP BY VRNA__Branch__c  """
 
 # New customers per branch
 #NOT USED
@@ -452,24 +400,13 @@ GROUP BY VRNA__Branch__c
 
 
 NEW_CUSTOMERS_THIS_MONTH = """
-SELECT 
+SELECT
     VRNA__Branch__c Branch,
     COUNT_DISTINCT(VRNA__Account__c) NewCustomersThisMonth
-FROM VRNA__Policy__c 
-WHERE CCV_Policy__c = false
+FROM VRNA__Policy__c
+WHERE New_Business_Flag__c = true
+    AND VRNA__Effective_Date__c = THIS_MONTH
     AND VRNA__Branch__c != null
-    AND Days_Effective__c > 0
-    AND VRNA__Effective_Date__c = THIS_MONTH 
-    AND VRNA__Expiration_Date__c >= TODAY
-    AND VRNA__Agency_Business_Type__c = 'New Business'
-    AND RecordType.DeveloperName LIKE '%Written%'
-    AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
-    AND VRNA__Status__c IN ('New', 'Cancelled', 'Non-Renewed', 'Pending Cancellation')
-    AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
-    AND VRNA__Account_Manager__r.Is_Test_User__c = false 
-    AND Customer_Service_Representative__r.Is_Test_User__c = false 
-    AND CreatedBy.Is_Test_User__c = false 
-    AND VRNA__Account__r.VRNA__Date_First_Policy_Written__c = THIS_MONTH 
 GROUP BY VRNA__Branch__c
 """
 
@@ -520,7 +457,7 @@ WHERE CCV_Policy__c = false
     AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
 """
 
-# Distribution Queries
+#DEPARTMENT WISE BREAKDOWN
 DEPARTMENT_BREAKDOWN = """
 SELECT 
     VRNA__Branch__c Branch,
@@ -529,22 +466,13 @@ SELECT
     COUNT_DISTINCT(VRNA__Account__c) DeptCustomerCount,
     SUM(Calculated_Annualized_Premium__c) DeptPremium
 FROM VRNA__Policy__c
-WHERE CCV_Policy__c = false
+WHERE Active_Policy__c = true 
     AND VRNA__Branch__c != null
     AND VRNA__Department__c != null
-    AND VRNA__Effective_Date__c < TODAY
-    AND VRNA__Expiration_Date__c >= TODAY
-    AND (VRNA__Cancellation_Date__c >= TODAY OR VRNA__Cancellation_Date__c = null)
-    AND RecordType.DeveloperName LIKE 'Written%'
-    AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
-    AND VRNA__Status__c IN ('Pending Cancellation', 'Written (Sold)' , 'Renewal' , 'New', 'Cancelled', 'Non-Renewed', 'Pending', 'Rewritten', '')
-    AND VRNA__Primary_Producer__r.Is_Test_User__c = false
-    AND VRNA__Account_Manager__r.Is_Test_User__c = false
-    AND Customer_Service_Representative__r.Is_Test_User__c = false
-    AND CreatedBy.Is_Test_User__c = false
-GROUP BY VRNA__Branch__c, VRNA__Department__c
+    GROUP BY VRNA__Branch__c, VRNA__Department__c 
 """
 
+#DISTRIBUTION QUERIES
 STATE_DISTRIBUTION = """
 SELECT
     VRNA__Branch__c Branch,
@@ -554,19 +482,9 @@ SELECT
     SUM(VRNA__Initial_Premium_Amount__c) TotalInitialPremium,
     COUNT_DISTINCT(VRNA__Account__c) TotalCustomers
 FROM VRNA__Policy__c
-WHERE CCV_Policy__c = false
+WHERE Active_Policy__c  = true 
     AND VRNA__Branch__c != null
     AND VRNA__Policy_Issuing_State_picklist__c != null
-    AND VRNA__Effective_Date__c < TODAY
-    AND VRNA__Expiration_Date__c >= TODAY
-    AND (VRNA__Cancellation_Date__c >= TODAY OR VRNA__Cancellation_Date__c = null)
-    AND RecordType.DeveloperName LIKE 'Written%'
-    AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
-    AND VRNA__Status__c IN ('Pending Cancellation', 'Written (Sold)' , 'Renewal' , 'New', 'Cancelled', 'Non-Renewed', 'Pending', 'Rewritten', '')
-    AND VRNA__Account_Manager__r.Is_Test_User__c = false 
-    AND Customer_Service_Representative__r.Is_Test_User__c = false
-    AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
-    AND CreatedBy.Is_Test_User__c = false
 GROUP BY VRNA__Branch__c, VRNA__Policy_Issuing_State_picklist__c
 """
 
@@ -579,19 +497,9 @@ SELECT
     SUM(VRNA__Initial_Premium_Amount__c) TotalInitialPremium,
     COUNT_DISTINCT(VRNA__Account__c) TotalCustomers
 FROM VRNA__Policy__c
-WHERE CCV_Policy__c = false
+WHERE Active_Policy__c  = true 
     AND VRNA__Branch__c != null
     AND VRNA__Billing_Company__r.Name != null
-    AND VRNA__Effective_Date__c < TODAY
-    AND VRNA__Expiration_Date__c >= TODAY
-    AND (VRNA__Cancellation_Date__c >= TODAY OR VRNA__Cancellation_Date__c = null)
-    AND RecordType.DeveloperName LIKE 'Written%'
-    AND VRNA__Status__c IN ('Pending Cancellation', 'Written (Sold)' , 'Renewal' , 'New', 'Cancelled', 'Non-Renewed', 'Pending', 'Rewritten', '')
-    AND VRNA__Package_Type__c IN ('Monoline','Package Parent') 
-    AND VRNA__Account_Manager__r.Is_Test_User__c = false 
-    AND Customer_Service_Representative__r.Is_Test_User__c = false
-    AND VRNA__Primary_Producer__r.Is_Test_User__c = false
-    AND CreatedBy.Is_Test_User__c = false
 GROUP BY VRNA__Branch__c, VRNA__Billing_Company__r.Name
 """
 
@@ -604,18 +512,8 @@ SELECT
     SUM(VRNA__Initial_Premium_Amount__c) TotalInitialPremium,
     COUNT_DISTINCT(VRNA__Account__c) TotalCustomers
 FROM VRNA__Policy__c
-WHERE CCV_Policy__c = false
+WHERE Active_Policy__c  = TRUE
     AND VRNA__Branch__c != null
     AND VRNA__Policy_Type__c != null
-    AND VRNA__Effective_Date__c < TODAY
-    AND VRNA__Expiration_Date__c >= TODAY
-    AND (VRNA__Cancellation_Date__c >= TODAY OR VRNA__Cancellation_Date__c = null)
-    AND RecordType.DeveloperName LIKE 'Written%'
-    AND VRNA__Package_Type__c IN ('Monoline','Package Parent')
-    AND VRNA__Status__c IN ('Pending Cancellation', 'Written (Sold)' , 'Renewal' , 'New', 'Cancelled', 'Non-Renewed', 'Pending', 'Rewritten', '')
-    AND VRNA__Account_Manager__r.Is_Test_User__c = false 
-    AND Customer_Service_Representative__r.Is_Test_User__c = false
-    AND VRNA__Primary_Producer__r.Is_Test_User__c = false 
-    AND CreatedBy.Is_Test_User__c = false
 GROUP BY VRNA__Branch__c, VRNA__Policy_Type__c
 """
