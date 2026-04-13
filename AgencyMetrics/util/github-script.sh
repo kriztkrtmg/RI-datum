@@ -91,3 +91,23 @@ run_script() {
 
     echo "--- github-script.sh: snapshot directory ready ---"
 }
+
+print_masked_config() {
+    # Prints agency_config.ini with sensitive values replaced by ***.
+    # Usernames and URLs (from repository variables) are shown as-is.
+    # Passwords, tokens, and keys (from repository secrets) are masked.
+    CONFIG_FILE="snapshot/Config/agency_config.ini"
+    echo "--- agency_config.ini (sensitive values masked) ---"
+    while IFS= read -r line; do
+        key=$(echo "$line" | cut -d'=' -f1 | tr -d ' ')
+        case "$key" in
+            password|token|key)
+                echo "${key} = ***"
+                ;;
+            *)
+                echo "$line"
+                ;;
+        esac
+    done < "$CONFIG_FILE"
+    echo "--- end agency_config.ini ---"
+}

@@ -44,8 +44,7 @@ jobs:
         run: |
           source AgencyMetrics/util/github-script.sh
           run_script
-          # Mask credentials in log output — show only section headers
-          grep '^\[' snapshot/Config/agency_config.ini
+          print_masked_config
           docker build -t $ECR_REGISTRY/agency-metrics-snapshot-lambda:agency-metrics-snapshot-image snapshot/
           docker push $ECR_REGISTRY/agency-metrics-snapshot-lambda:agency-metrics-snapshot-image
 
