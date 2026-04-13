@@ -23,10 +23,29 @@ jobs:
       - name: Build and Push Docker image for Lambda
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          # Salesforce — usernames are repository variables (not sensitive)
+          #             passwords & tokens are repository secrets
+          SF_UN_PROD:  ${{ vars.SF_UN_PROD }}
+          SF_PWD_PROD: ${{ secrets.SF_PWD_PROD }}
+          SF_TKN_PROD: ${{ secrets.SF_TKN_PROD }}
+          SF_UN_QA:    ${{ vars.SF_UN_QA }}
+          SF_PWD_QA:   ${{ secrets.SF_PWD_QA }}
+          SF_TKN_QA:   ${{ secrets.SF_TKN_QA }}
+          SF_UN_DEV:   ${{ vars.SF_UN_DEV }}
+          SF_PWD_DEV:  ${{ secrets.SF_PWD_DEV }}
+          SF_TKN_DEV:  ${{ secrets.SF_TKN_DEV }}
+          # Supabase — URLs are repository variables, keys are repository secrets
+          SUPABASE_URL_PROD: ${{ vars.SUPABASE_URL_PROD }}
+          SUPABASE_KEY_PROD: ${{ secrets.SUPABASE_KEY_PROD }}
+          SUPABASE_URL_QA:   ${{ vars.SUPABASE_URL_QA }}
+          SUPABASE_KEY_QA:   ${{ secrets.SUPABASE_KEY_QA }}
+          SUPABASE_URL_DEV:  ${{ vars.SUPABASE_URL_DEV }}
+          SUPABASE_KEY_DEV:  ${{ secrets.SUPABASE_KEY_DEV }}
         run: |
-          source AgencyMetrics/util/bitbucket-script.sh
+          source AgencyMetrics/util/github-script.sh
           run_script
-          cat snapshot/Config/agency_config.ini
+          # Mask credentials in log output — show only section headers
+          grep '^\[' snapshot/Config/agency_config.ini
           docker build -t $ECR_REGISTRY/agency-metrics-snapshot-lambda:agency-metrics-snapshot-image snapshot/
           docker push $ECR_REGISTRY/agency-metrics-snapshot-lambda:agency-metrics-snapshot-image
 
