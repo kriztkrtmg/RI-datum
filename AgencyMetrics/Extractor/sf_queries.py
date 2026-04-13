@@ -160,6 +160,7 @@ FROM VRNA__Policy__c
     WHERE  New_Business_Flag__c = true
     AND VRNA__Agency_Business_Type__c !='Rewrite' 
     AND VRNA__Effective_Date__c = THIS_MONTH 
+    AND VRNA__Branch__c != null
 GROUP BY VRNA__Branch__c 
 """
 
