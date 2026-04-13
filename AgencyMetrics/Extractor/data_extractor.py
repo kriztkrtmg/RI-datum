@@ -1,4 +1,5 @@
 import pandas as pd
+import time
 from datetime import datetime
 
 from Extractor.queries_and_configs import *
@@ -47,25 +48,33 @@ class DataExtractor(object):
         if datetime.now().day >= 16:
             self.query_registry["BRANCH_SUMMARY_QUERIES"]['retained_customers_yesterday'] = RETAINED_CUSTOMERS_YESTERDAY
 
-    def get_sf_query_result(self, key, query):
-        print(f"Getting {key} details...")
+    def get_sf_query_result(self, key: str, query: str) -> pd.DataFrame:
+        t0 = time.time()
+        logger.info(f"    [QUERY START] {key}")
         try:
             query_result = self.sf_conn.query_all(query)
             query_df = pd.json_normalize(query_result['records'])
             query_df = query_df[[col for col in query_df.columns if 'attributes' not in col.lower()]]
+            elapsed = time.time() - t0
+            logger.info(f"    [QUERY DONE ] {key:<45} → {len(query_df):>5} rows  ({elapsed:.2f}s)")
             return query_df
         except Exception as e:
-            logger.error(f"Error getting policy details: {e}")
+            elapsed = time.time() - t0
+            logger.error(f"    [QUERY FAIL ] {key} — {type(e).__name__}: {e}  ({elapsed:.2f}s)")
             raise e
 
-    def get_metric_data(self, query_metric, query_group):
+    def get_metric_data(self, query_metric: str, query_group: dict) -> dict:
         all_queried_data = {}
-        for key, value in query_group.items():
+        total = len(query_group)
+        logger.info(f"  Running {total} queries for group '{query_metric}'...")
+        for idx, (key, value) in enumerate(query_group.items(), start=1):
+            logger.info(f"  [{idx}/{total}] Querying: {key}")
             data_frame = self.get_sf_query_result(key, value)
             all_queried_data[key] = data_frame
+        logger.info(f"  Group '{query_metric}' — all {total} queries complete.")
         return all_queried_data
 
-    def extract_data(self):
+    def extract_data(self) -> dict:
         '''
         returns dataframe for each query in query_registry
         extracted_data = {
@@ -75,10 +84,15 @@ class DataExtractor(object):
             }
         '''
         extracted_data = {}
-        for query_metric, query_group in self.query_registry.items():
+        group_count = len(self.query_registry)
+        for g_idx, (query_metric, query_group) in enumerate(self.query_registry.items(), start=1):
+            logger.info(f"--- Query group [{g_idx}/{group_count}]: {query_metric} ---")
             extracted_data[query_metric] = self.get_metric_data(query_metric, query_group)
         return extracted_data
 
-    def get_branch_agency_mapper(self):
-        print("Getting branch agency mapper...")
-        return self.agency_and_branch.get_branch_agency_mapper()
+    def get_branch_agency_mapper(self) -> dict:
+        logger.info("  Fetching branch-agency mapper from Salesforce...")
+        t0 = time.time()
+        result = self.agency_and_branch.get_branch_agency_mapper()
+        logger.info(f"  Branch-agency mapper ready: {len(result)} entries  ({time.time() - t0:.2f}s)")
+        return result
