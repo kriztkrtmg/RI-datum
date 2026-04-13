@@ -88,6 +88,7 @@ WHERE
         AND Customer_Service_Rep__r.Is_Test_User__c = false
         AND CreatedBy.Is_Test_User__c = false
     )
+    AND Branch__c != null
 GROUP BY Branch__c  
 """
 #USED FOR ACTIVE POLICIES, PREMIUM AND CUSTOMERS
