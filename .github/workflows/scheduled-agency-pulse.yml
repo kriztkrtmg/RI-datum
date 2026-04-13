@@ -50,8 +50,14 @@ jobs:
           STATUS_CODE=$(echo $RESPONSE | jq -r '.StatusCode')
           FUNCTION_STATUS=$(cat response.json | jq -r '.statusCode // 200')
 
+          echo "Invocation StatusCode : $STATUS_CODE"
+          echo "Function statusCode   : $FUNCTION_STATUS"
+
           if [ "$STATUS_CODE" != "200" ] || [ "$FUNCTION_STATUS" != "200" ]; then
-            echo "Snapshot Agency Metrics Lambda Function failed to execute"
+            echo "::error::Snapshot Agency Metrics Lambda Function failed to execute"
+            echo "--- Lambda response body ---"
+            cat response.json | jq '.' || cat response.json
+            echo "--- End response body ---"
             exit 1
           fi
           echo "Snapshot Agency Metrics Lambda Function Completed"
