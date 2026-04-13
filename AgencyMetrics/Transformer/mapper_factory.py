@@ -50,7 +50,8 @@ class MapperFactory:
         'RewrittenPoliciesThisMonth' : 'Daily_Rewritten_Policies__c',
         'IsTestData' : 'Is_TestData__c',
         'SnapshotDate' : 'Snapshot_Date__c',
-        'LostPoliciesLastMonth' : 'LostPoliciesLastMonth__c'
+        'LostPoliciesLastMonth' : 'LostPoliciesLastMonth__c',
+        'NewBusinessPremium': 'New_Business_Premium__c'
     }
     SALESFORCE_DISTRIBUTION_MAPPING = {
         'Agency' : 'Agency__c',
