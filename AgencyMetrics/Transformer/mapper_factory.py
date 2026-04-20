@@ -51,7 +51,8 @@ class MapperFactory:
         'IsTestData' : 'Is_TestData__c',
         'SnapshotDate' : 'Snapshot_Date__c',
         'LostPoliciesLastMonth' : 'LostPoliciesLastMonth__c',
-        'NewBusinessPremium': 'New_Business_Premium__c'
+        'NewBusinessPremium': 'New_Business_Premium__c',
+        'CurrentMonthPolicyRetentionRate': 'Current_Month_Retention_Rate__c'
     }
     SALESFORCE_DISTRIBUTION_MAPPING = {
         'Agency' : 'Agency__c',
