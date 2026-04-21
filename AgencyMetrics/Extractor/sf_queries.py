@@ -45,51 +45,49 @@ GROUP BY Branch__c
 """
 #USER FOR LOST CUSTOMER EVERY MONTH
 LOST_CUSTOMERS_THIS_MONTH = """
-SELECT 
-    COUNT(Id) LostCustomersThisMonth, Branch__c Branch
-FROM 
-    Account 
-WHERE 
+SELECT
+    COUNT(Id) LostCustomersThisMonth,
+    Branch__c Branch
+FROM
+    Account
+WHERE
     Id IN (
-        SELECT 
+        SELECT
             VRNA__Account__c
-        FROM 
+        FROM
             VRNA__Policy__c
-        WHERE 
-            (
-                (
-                    VRNA__Cancellation_Date__c = THIS_MONTH
-                    AND VRNA__Cancellation_Date__c < TODAY
-                )
-                OR (
-                    VRNA__Expiration_Date__c = THIS_MONTH
-                    AND VRNA__Expiration_Date__c < TODAY
-                )
+        WHERE
+            CCV_Policy__c = false
+            AND VRNA__Branch__c != null
+            AND VRNA__Superseded_By__c = null
+            AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')
+            AND Lost_Date__c = THIS_MONTH
+            AND RecordType.DeveloperName IN (
+                'Remarket_Basic_Benefits',
+                'Remarket_P_C',
+                'Remarket_PL',
+                'Written_Benefits',
+                'Written_P_and_C',
+                'Written_PL'
             )
-            AND (
-                VRNA__Superseded_By__r.Active_Policy__c = false 
-                OR VRNA__Superseded_By__c = null
-            )  
-            AND CCV_Policy__c = false 
     )
     AND Id NOT IN (
-        SELECT 
-            VRNA__Account__c 
-        FROM 
-            VRNA__Policy__c 
-        WHERE 
+        SELECT
+            VRNA__Account__c
+        FROM
+            VRNA__Policy__c
+        WHERE
             Active_Policy__c = true
             AND VRNA__Effective_Date__c <= TODAY
             AND VRNA__Expiration_Date__c >= TODAY
     )
-    AND (
-        VRNA__Account_Manager__r.Is_Test_User__c = false
-        AND VRNA__Primary_Producer__r.Is_Test_User__c = false
-        AND Customer_Service_Rep__r.Is_Test_User__c = false
-        AND CreatedBy.Is_Test_User__c = false
-    )
+    AND VRNA__Account_Manager__r.Is_Test_User__c = false
+    AND VRNA__Primary_Producer__r.Is_Test_User__c = false
+    AND Customer_Service_Rep__r.Is_Test_User__c = false
+    AND CreatedBy.Is_Test_User__c = false
     AND Branch__c != null
-GROUP BY Branch__c  
+GROUP BY
+    Branch__c
 """
 #USED FOR ACTIVE POLICIES, PREMIUM AND CUSTOMERS
 BRANCH_SUMMARY = """
@@ -107,6 +105,7 @@ GROUP BY
 ORDER BY 
     VRNA__Branch__c
 """
+
 #NOT NEEDED
 BRANCH_SUMMARY_THIS_MONTH = """
 SELECT
