@@ -172,7 +172,7 @@ BRANCH_LOST_POLICIES_THIS_MONTH="""
         AND VRNA__Superseded_By__c = null  
         AND VRNA__Package_Type__c IN ('Monoline', 'Package Parent')  
         AND Lost_Date__c = THIS_MONTH  
-        AND RecordType.DeveloperName IN ( 'Remarket_Basic_Benefits', 'Remarket_P_C', 'Remarket_PL', 'Written_Benefits', 'Written_P_and_C', 'Written_PL' )  
+        AND RecordType.DeveloperName IN ('Remarket_Basic_Benefits', 'Remarket_P_C', 'Remarket_PL', 'Written_Benefits', 'Written_P_and_C', 'Written_PL' )  
         AND VRNA__Account_Manager__r.Is_Test_User__c = false  
         AND Customer_Service_Representative__r.Is_Test_User__c = false  
         AND VRNA__Primary_Producer__r.Is_Test_User__c = false  
@@ -283,21 +283,20 @@ GROUP BY VRNA__Branch__c
 
 #mapped to the daily cancelled policies__C
 BRANCH_EXPIRING_POLICIES_THIS_MONTH = """
-SELECT 
-    COUNT(Id) ExpiringPolicies, VRNA__Branch__c Branch 
+SELECT COUNT(Id) ExpiringPolicies, VRNA__Branch__c Branch 
 FROM VRNA__Policy__c  
-WHERE CCV_Policy__c = false  
-      AND VRNA__Branch__c != null  
-      AND VRNA__Expiration_Date__c != null  
-      AND VRNA__Expiration_Date__c = THIS_MONTH  
-      AND VRNA__Package_Type__c IN ('Monoline','Package Parent')  
-      AND RecordType.DeveloperName LIKE '%Written%'  
-      AND VRNA__Status__c IN ('Renewal', 'New', 'Non-Renewed', 'Rewritten', '', 'Pending Cancellation' )  
-      AND VRNA__Account_Manager__r.Is_Test_User__c = false  
-      AND Customer_Service_Representative__r.Is_Test_User__c = false  
-      AND VRNA__Primary_Producer__r.Is_Test_User__c = false  
-      AND CreatedBy.Is_Test_User__c = false 
-GROUP BY VRNA__Branch__c 
+WHERE  
+    CCV_Policy__c = false  
+    AND VRNA__Branch__c != null  
+    AND VRNA__Expiration_Date__c = THIS_MONTH  
+    AND VRNA__Package_Type__c IN ('Monoline','Package Parent')  
+    AND RecordType.DeveloperName LIKE '%Written%'  
+    AND VRNA__Status__c IN ('Renewal', 'New', 'Non-Renewed', 'Rewritten', 'Pending Cancellation', 'Expired' )  
+    AND VRNA__Account_Manager__r.Is_Test_User__c = false  
+    AND Customer_Service_Representative__r.Is_Test_User__c = false  
+    AND VRNA__Primary_Producer__r.Is_Test_User__c = false  
+    AND CreatedBy.Is_Test_User__c = false 
+    GROUP BY VRNA__Branch__c  
 """
 
 #RENEWED POLICIES THIS MONTH
@@ -407,7 +406,8 @@ SELECT
 FROM VRNA__Policy__c
 WHERE New_Business_Flag__c = true
     AND VRNA__Effective_Date__c = THIS_MONTH
-    AND VRNA__Branch__c != null
+   AND (VRNA__Account__r.VRNA__Date_First_Policy_Written__c = THIS_MONTH OR VRNA__Account__r.VRNA__Date_First_Policy_Written__c= LAST_MONTH )
+   AND VRNA__Branch__c != null
 GROUP BY VRNA__Branch__c
 """
 
