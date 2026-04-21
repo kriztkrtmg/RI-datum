@@ -258,23 +258,35 @@ class DataTransformer(object):
     def process_active_policies_last_month(self, data_frame):
         if data_frame.empty:
             return data_frame
-        
+
         today = datetime.now()
         first_day_this_month = today.replace(day=1)
         last_day_last_month = first_day_this_month - timedelta(days=1)
         first_day_last_month = last_day_last_month.replace(day=1)
         last_day_month_before_last = first_day_last_month - timedelta(days=1)
-        
+
         target_month_str = last_day_month_before_last.strftime('%Y-%m')
-        
-        # Filter where Snapshot_Date__c starts with the target month
+
+        # Filter where Snapshot_Date__c starts with the target month (2 months ago — baseline for last month's retention)
         df_filtered = data_frame[data_frame['Snapshot_Date__c'].astype(str).str.startswith(target_month_str)].copy()
-        
+
         if not df_filtered.empty and 'Branch_Name__c' in df_filtered.columns:
             df_filtered = df_filtered.sort_values('Snapshot_Date__c').drop_duplicates(subset=['Branch_Name__c'], keep='last')
-            
+
         df_filtered.rename(columns={'Total_Active_Policies__c': 'TotalActivePoliciesLastMonthEnd'}, inplace=True)
         df_filtered.drop(columns=['Snapshot_Date__c'], inplace=True, errors='ignore')
+
+        # Also extract last month's end-of-month policies (baseline for current month's running retention)
+        last_month_str = last_day_last_month.strftime('%Y-%m')
+        df_current_baseline = data_frame[data_frame['Snapshot_Date__c'].astype(str).str.startswith(last_month_str)].copy()
+        if not df_current_baseline.empty and 'Branch_Name__c' in df_current_baseline.columns:
+            df_current_baseline = df_current_baseline.sort_values('Snapshot_Date__c').drop_duplicates(subset=['Branch_Name__c'], keep='last')
+            df_current_baseline = df_current_baseline[['Branch_Name__c', 'Total_Active_Policies__c']].rename(
+                columns={'Total_Active_Policies__c': 'TotalActivePoliciesCurrentBaseline'}
+            )
+            if not df_filtered.empty:
+                df_filtered = pd.merge(df_filtered, df_current_baseline, on='Branch_Name__c', how='outer')
+
         return df_filtered
 
     def process_retained_customers(self, data_frame):
@@ -320,6 +332,18 @@ class DataTransformer(object):
             else:
                 data_frame['RetainedPolicies'] = 0
                 data_frame['PolicyRetentionRate'] = 0.0
+
+        # Current month retention rate — always calculated fresh every day
+        if 'TotalActivePoliciesCurrentBaseline' in data_frame.columns and 'LostPoliciesThisMonth' in data_frame.columns:
+            data_frame['TotalActivePoliciesCurrentBaseline'] = pd.to_numeric(data_frame['TotalActivePoliciesCurrentBaseline'], errors='coerce').fillna(0)
+            data_frame['LostPoliciesThisMonth'] = pd.to_numeric(data_frame['LostPoliciesThisMonth'], errors='coerce').fillna(0)
+
+            current_annualized_churn = (data_frame['LostPoliciesThisMonth'] / data_frame['TotalActivePoliciesCurrentBaseline'].replace(0, 1)) * 12
+            data_frame['CurrentMonthPolicyRetentionRate'] = ((1 - current_annualized_churn) * 100).clip(lower=0).round(2)
+            data_frame.loc[data_frame['TotalActivePoliciesCurrentBaseline'] == 0, 'CurrentMonthPolicyRetentionRate'] = 0.0
+            data_frame.drop(columns=['TotalActivePoliciesCurrentBaseline'], inplace=True, errors='ignore')
+        else:
+            data_frame['CurrentMonthPolicyRetentionRate'] = 0.0
 
         if 'Total_Customers__c' in data_frame.columns:
             data_frame.drop(columns=['Total_Customers__c'], inplace=True, errors='ignore')
