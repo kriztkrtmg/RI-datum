@@ -41,9 +41,12 @@ logger.info('Logger Setup Completed')
 BATCH_SIZE = 5000
 MESSAGE_FOR_SNS = []
 root_dir = os.path.dirname(os.path.realpath(__file__))
+# WORK_DIR override exists so the Lambda runtime can redirect writes to /tmp,
+# since /var/task (root_dir under Lambda) is read-only.
+work_dir = os.environ.get('WORK_DIR', root_dir)
 config_ini_file_path = os.path.join(root_dir, 'config.ini')
-source_folder_path = os.path.join(root_dir, 'src_renamed_cols')
-output_folder_path = os.path.join(root_dir, 'output')
+source_folder_path = os.path.join(work_dir, 'src_renamed_cols')
+output_folder_path = os.path.join(work_dir, 'output')
 
 if not os.path.exists(source_folder_path):
     os.makedirs(source_folder_path)
