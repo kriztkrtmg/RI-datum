@@ -1,0 +1,47 @@
+name: Run Commission Data Sync
+
+on:
+  workflow_dispatch:
+
+jobs:
+  invoke-lambda:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.PROD_RI_AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.PROD_RI_AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.PROD_RI_AWS_DEFAULT_REGION }}
+
+      - name: Invoke Commission Data Sync Lambda
+        run: |
+          ENV_ARG="prod"
+          RESET_ARG="y"
+
+          PAYLOAD="{\"environment\": \"$ENV_ARG\", \"reset_folders\": \"$RESET_ARG\"}"
+          echo "Payload: $PAYLOAD"
+          ENCODED_PAYLOAD=$(echo -n "$PAYLOAD" | base64)
+
+          RESPONSE=$(aws lambda invoke \
+            --function-name ${{ vars.CSD_LAMBDA_FUNCTION }} \
+            --payload "$ENCODED_PAYLOAD" \
+            --cli-read-timeout 900 \
+            --cli-connect-timeout 60 \
+            response.json)
+
+          echo "Lambda Response: $RESPONSE"
+          STATUS_CODE=$(echo $RESPONSE | jq -r '.StatusCode')
+          FUNCTION_STATUS=$(cat response.json | jq -r '.statusCode // 200')
+
+          echo "Invocation StatusCode : $STATUS_CODE"
+          echo "Function statusCode   : $FUNCTION_STATUS"
+
+          if [ "$STATUS_CODE" != "200" ] || [ "$FUNCTION_STATUS" != "200" ]; then
+            echo "::error::Commission Data Sync Lambda failed to execute"
+            echo "--- Lambda response body ---"
+            cat response.json | jq '.' || cat response.json
+            echo "--- End response body ---"
+            exit 1
+          fi
+          echo "Commission Data Sync Lambda Completed"
