@@ -1,0 +1,61 @@
+name: Commission - Build and Update Lambda
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-lambda-docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.PROD_RI_AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.PROD_RI_AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.PROD_RI_AWS_DEFAULT_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and Push Docker image for Lambda
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          # Salesforce - username is a repository variable, password/token are secrets
+          SF_UN_PROD:  ${{ vars.SF_UN_PROD }}
+          SF_PWD_PROD: ${{ secrets.SF_PWD_PROD }}
+          SF_TKN_PROD: ${{ secrets.SF_TKN_PROD }}
+        run: |
+          source CommissionStatementDetails/util/github-script.sh
+          run_script
+          print_masked_config
+          docker build -t $ECR_REGISTRY/project-csd-datasync-prod:csd-datasync-image-prod snapshot/
+          docker push $ECR_REGISTRY/project-csd-datasync-prod:csd-datasync-image-prod
+
+  update-lambda:
+    needs: build-lambda-docker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.PROD_RI_AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.PROD_RI_AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.PROD_RI_AWS_DEFAULT_REGION }}
+
+      - name: Update Lambda Function with New Image
+        run: |
+          echo "Updating Lambda function with new image..."
+          IMAGE_URI="${{ vars.AWS_ACCOUNT_ID }}.dkr.ecr.${{ vars.PROD_RI_AWS_DEFAULT_REGION }}.amazonaws.com/project-csd-datasync-prod:csd-datasync-image-prod"
+          echo "Image URI: $IMAGE_URI"
+
+          aws lambda update-function-code \
+            --function-name ${{ vars.CSD_LAMBDA_FUNCTION }} \
+            --image-uri "$IMAGE_URI"
+
+          echo "Waiting for Lambda function to update..."
+          aws lambda wait function-updated --function-name ${{ vars.CSD_LAMBDA_FUNCTION }}
+
+          echo "Lambda function updated successfully with new image!"
