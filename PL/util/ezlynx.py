@@ -50,6 +50,27 @@ def process_ezlynx_config(data_frame, carrier_list):
         ezlynx_keep = ezlynx_df[~expand_mask].copy()
         ezlynx_expand = ezlynx_df[expand_mask].copy()
 
+        # For questionIds that have an EZLYNX_CARRIERS placeholder AND specific-carrier
+        # rows, the placeholder is the source of truth for premiumFactor/mapped/discount.
+        # Overriding here makes specific + expanded rows share the same groupby key
+        # (fullQuote is intentionally left alone) so the same carrier no longer
+        # appears as multiple outer objects.
+        inherited_cols = ['premiumFactor', 'mapped', 'discount']
+        if ('questionId' in ezlynx_expand.columns
+                and 'questionId' in ezlynx_keep.columns
+                and all(c in ezlynx_expand.columns for c in inherited_cols)
+                and all(c in ezlynx_keep.columns for c in inherited_cols)):
+            placeholder_flags = (ezlynx_expand[['questionId'] + inherited_cols]
+                                 .drop_duplicates(subset=['questionId'], keep='first'))
+            ezlynx_keep = ezlynx_keep.merge(
+                placeholder_flags, on='questionId', how='left', suffixes=('', '_ph'))
+            for col in inherited_cols:
+                ph_col = f'{col}_ph'
+                if ph_col in ezlynx_keep.columns:
+                    mask = ezlynx_keep[ph_col].notna()
+                    ezlynx_keep.loc[mask, col] = ezlynx_keep.loc[mask, ph_col]
+                    ezlynx_keep.drop(columns=[ph_col], inplace=True)
+
         if not ezlynx_expand.empty:
             ezlynx_expand['carrierCode'] = pd.Series(
                 [carrier_list] * len(ezlynx_expand.index),
