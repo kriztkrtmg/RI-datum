@@ -40,7 +40,7 @@ class DataExtractor(object):
             },
             "DISTRIBUTION_QUERIES": {
                 'state_distribution': STATE_DISTRIBUTION,
-                'carrier_distribution': CARRIER_DISTRIBUTION,
+                # 'carrier_distribution': CARRIER_DISTRIBUTION,
                 'lob_distribution': LOB_DISTRIBUTION
             }
         }
