@@ -488,7 +488,7 @@ WHERE Active_Policy__c  = true
     AND VRNA__Policy_Issuing_State_picklist__c != null
 GROUP BY VRNA__Branch__c, VRNA__Policy_Issuing_State_picklist__c
 """
-
+#Removing carrier distribution for now as it is not used in the dashboard and has performance issues due to the large number of carriers. Can consider adding it back in the future with some optimizations if needed.
 CARRIER_DISTRIBUTION = """
 SELECT
     VRNA__Branch__c Branch,
