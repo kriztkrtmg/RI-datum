@@ -1,196 +1,164 @@
-# Introduction 
-This repo contains all the scripts used by data team for deployment and migration. It also contains yml files for data pipelines. The following sections describes the usage of each of the pipeline.
+# project-datum
 
-# Project Datum Pipelines
-We have a total of 6 pipelines implemented for deployment and migration. They are named as follows
-1.	**project-datum-deploy-pl-auto**
-2.	**project-datum-deploy-pl-home**
-3.	**project-datum-qa-migration**
-4.	**project-datum-uat-migration**
-5.  **project-datum-migrate-collection**
-6.  **project-datum-migrate-collection-via-query**
+Data engineering toolbox for the Renegade Insurance platform. Contains schema-deployment
+scripts, MongoDB collection-migration pipelines, configuration seeders, and the Agency
+Metrics ETL service — all wired into Azure Pipelines and AWS Lambda.
 
-## project-datum-deploy-pl-auto
-This pipeline is responsible for deploying *questions*, *choices* and *coverages* for Personal Line, **AUTO**. It takes the required csvs form **DataSOT** repo and required scripts from **project-datum** repo, zips them into **datum.zip** and uploads it to S3 bucket for execution. The directory structure for **datum** for this pipeline looks as follows:\
-**Tree**:
- ```
-├── datum
-   ├── appspec.yml
-   ├── coverage.py
-   ├── csv
-   │   ├── AgencyStandards.csv
-   │   ├── Choices.csv
-   │   ├── Coverages.csv
-   │   ├── DEFAULT COVERAGES.csv
-   │   ├── Questions.csv
-   │   └── carrierSpecificFilter.csv
-   ├── pl_schema_generator.py
-   ├── requirements.txt
-   └── scripts
-       ├── deploy.sh
-       ├── install_dependencies.sh
-       ├── mongo_backup.sh
-       └── permission.sh
+---
+
+## Repository Layout
+
 ```
-\
-**Trigger**: *Manual*
-## project-datum-deploy-pl-home
-This pipeline is responsible for deploying *questions*, *choices* and *coverages* for Personal Line, **HOME**. It takes the required csvs form **DataSOT** repo and required scripts from **project-datum** repo, zips them into **datum.zip** and uploads it to S3 bucket for execution. The directory structure for **datum** for this pipeline looks as follows:\
-**Tree**:
- ```
-├── datum
-   ├── appspec.yml
-   ├── coverage.py
-   ├── csv
-   │   ├── AgencyStandards.csv
-   │   ├── Choices.csv
-   │   ├── Coverages.csv
-   │   ├── DEFAULT COVERAGES.csv
-   │   ├── Questions.csv
-   │   └── carrierSpecificFilter.csv
-   ├── pl_schema_generator.py
-   ├── requirements.txt
-   └── scripts
-       ├── deploy.sh
-       ├── install_dependencies.sh
-       ├── mongo_backup.sh
-       └── permission.sh
-```
-\
-**Trigger**: *Manual*
-
-## project-datum-qa-migartion
-This pipeline is responsible for migrating collections from *DEV* environment to *QA* environment. The collections it will migrate has been provided as a dictionary configuration in the script *environment_migration.py*. The collections includes:
-1. *md_choice_api_configurations* -> ['qaPhoenixDB']
-2. *md_carrierInformation* -> ['qaPhoenixDB', 'qaRatingDB']
-3. *md_choice_conditions* -> ['qaPhoenixDB']
-4. *md_choices* -> ['qaPhoenixDB', 'qaRatingDB']
-5. *md_default_coverages* -> ['qaPhoenixDB']
-6. *md_ezlynx_templates* -> ['qaRatingDB']
-7. *md_headers* -> ['qaPhoenixDB']
-8. *md_industry_occupation_mapping* -> ['qaRatingDB']
-9. *md_line_of_business* -> ['qaPhoenixDB']
-10. *md_pl_coverage* -> ['qaPhoenixDB']
-11. *md_questions* -> ['qaPhoenixDB']
-12. *Rating_authorization_config* -> ['qaRatingDB']
-13. *Rating_fetch_quotes_config* -> ['qaRatingDB']
-14. *Rating_post_processing_config* -> ['qaRatingDB']
-15. *Rating_pre_processing_config* -> ['qaRatingDB']
-16. *Rating_template* -> ['qaRatingDB']
-
-It takes the required scripts from **project-datum** repo, zips them into **datum.zip** and uploads it to S3 bucket for execution. The directory structure for **datum** for this pipeline looks as follows:\
-**Tree**:
- ```
-├── datum
-   ├── appspec.yml
-   ├── environment_migration.py
-   ├── requirements.txt
-   └── scripts
-       ├── deploy.sh
-       ├── install_dependencies.sh
-       ├── mongo_backup.sh
-       └── permission.sh
-```
-\
-**Trigger**: *Manual*
-
-## project-datum-uat-migartion
-This pipeline is responsible for migrating collections from *QA* environment to *UAT* environment. The collections it will migrate has been provided as a dictionary configuration in the script *environment_migration.py*. The collections includes:
-1. *md_choice_api_configurations* -> ['uatPhoenixDB']
-2. *md_carrierInformation* -> ['uatPhoenixDB', 'uatRatingDB']
-3. *md_choice_conditions* -> ['uatPhoenixDB']
-4. *md_choices* -> ['uatPhoenixDB', 'uatRatingDB']
-5. *md_default_coverages* -> ['uatPhoenixDB']
-6. *md_ezlynx_templates* -> ['uatRatingDB']
-7. *md_headers* -> ['uatPhoenixDB']
-8. *md_industry_occupation_mapping* -> ['uatRatingDB']
-9. *md_line_of_business* -> ['uatPhoenixDB']
-10. *md_pl_coverage* -> ['uatPhoenixDB']
-11. *md_questions* -> ['uatPhoenixDB']
-12. *Rating_authorization_config* -> ['uatRatingDB']
-13. *Rating_fetch_quotes_config* -> ['uatRatingDB']
-14. *Rating_post_processing_config* -> ['uatRatingDB']
-15. *Rating_pre_processing_config* -> ['uatRatingDB']
-16. *Rating_template* -> ['uatRatingDB']
-
-It takes the required scripts from **project-datum** repo, zips them into **datum.zip** and uploads it to S3 bucket for execution. The directory structure for **datum** for this pipeline looks as follows:\
-**Tree**:
- ```
-├── datum
-   ├── appspec.yml
-   ├── environment_migration.py
-   ├── requirements.txt
-   └── scripts
-       ├── deploy.sh
-       ├── install_dependencies.sh
-       ├── mongo_backup.sh
-       └── permission.sh
-```
-\
-**Trigger**: *Manual*
-
-## project-datum-migrate-collection
-This pipeline is responsible for migrating one or more collections to upper environment. The pipeline has two variables **Environment** (*qa or uat*) and **Collections** (*a space seperated name of collections that is to be migrated*).
-
-It takes the required scripts from **project-datum** repo, zips them into **datum.zip** and uploads it to S3 bucket for execution. The directory structure for **datum** for this pipeline looks as follows:\
-**Tree**:
- ```
-├── datum
-   ├── appspec.yml
-   ├── environment_migration.py
-   ├── requirements.txt
-   └── scripts
-       ├── deploy.sh
-       ├── install_dependencies.sh
-       ├── mongo_backup.sh
-       └── permission.sh
-```
-\
-**Trigger**: *Manual*
-
-## project-datum-migrate-collection-via-query
-This pipeline is responsible for migrating only those documents filtered by a query for only one collection to upper environment. The pipeline has three variables **Environment** (*qa or uat*), **Collection** (*a single collection to be migrated*) and **Query** (*valid escaped json query*).
-
-It takes the required scripts from **project-datum** repo, zips them into **datum.zip** and uploads it to S3 bucket for execution. The directory structure for **datum** for this pipeline looks as follows:\
-**Tree**:
- ```
-├── datum
-   ├── appspec.yml
-   ├── environment_migration.py
-   ├── requirements.txt
-   └── scripts
-       ├── deploy.sh
-       ├── install_dependencies.sh
-       ├── mongo_backup.sh
-       └── permission.sh
-```
-\
-**Trigger**: *Manual*
-
-# Commission Statement Details
-**Make sure to add config.ini within the same path of python scripts under CommissionStatementDetails folder.**
-*Content inside config.ini should be in the below format.*
-```
-[prod]
-UN = username
-PW = password
-TKN = security token
-
-[qa]
-UN = username
-PW = password
-TKN = token
+project-datum/
+├── AgencyMetrics/          # Salesforce → Salesforce/Supabase ETL (AWS Lambda)
+│   ├── Connector/          # Salesforce + Supabase auth wrappers (config.ini)
+│   ├── Extractor/          # SOQL queries, branch-agency mapper
+│   ├── Transformer/        # Pandas transform pipeline, mapper factory
+│   ├── Loader/             # DataLoader (SF bulk upsert) + S3Loader
+│   ├── lambda_handler.py   # Lambda entry point — streams subprocess output to CloudWatch
+│   └── agency_metrics_runner.py  # 4-phase ETL orchestrator
+├── CL/                     # Commercial Line schema generator (MongoDB)
+│   └── cl_schema_generator.py
+├── PL/                     # Personal Line schema generator (MongoDB)
+│   └── pl_schema_generator.py
+├── CommissionStatementDetails/   # Commission Statement Details sync (AWS Lambda)
+│   ├── lambda_handler.py
+│   └── csd_for_pipeline_run_v4.py
+├── Configurations/         # MongoDB config seeder (md_carrierInformation, etc.)
+│   └── deploy_configurations.py
+├── DataMigration/          # Cross-environment MongoDB collection migrator
+│   └── environment_migration.py
+├── mongo_scripts/          # Ad-hoc indexing and backup utilities
+├── scripts/                # Shell helpers: deploy, backup, install_dependencies
+├── requirements.txt        # Root-level deps (pandas, pymongo, openpyxl, …)
+└── azure-pipelines-*.yml   # CI/CD pipeline definitions
 ```
 
-# Make sure to select same org for one complete operation
+---
 
-**After config.ini file creation, run csv_commission_statement_details.py to generate csv metadata for Commission_Statement_Details__c object**
-```
-python3 csv_commission_statement_details.py -env prod
+## Pipelines
+
+| Pipeline | Trigger | Purpose |
+|---|---|---|
+| `project-datum-deploy-pl-auto` | Manual | Deploy PL AUTO questions/choices/coverages to MongoDB |
+| `project-datum-deploy-pl-home` | Manual | Deploy PL HOME questions/choices/coverages to MongoDB |
+| `project-datum-qa-migration` | Manual | Migrate MongoDB collections DEV → QA |
+| `project-datum-uat-migration` | Manual | Migrate MongoDB collections QA → UAT |
+| `project-datum-migrate-collection` | Manual | Migrate named collection(s) to QA or UAT |
+| `project-datum-migrate-collection-via-query` | Manual | Migrate filtered documents (single collection) to QA or UAT |
+
+All pipelines assemble a `datum.zip` from this repo plus source-of-truth CSVs from
+**DataSOT**, upload to S3, and execute via AWS CodeDeploy.
+
+---
+
+## Agency Metrics ETL
+
+Runs as an **AWS Lambda** function. Extracts agency/retention metrics from Salesforce
+(source org), transforms via a Pandas pipeline, and loads into a destination Salesforce
+org or Supabase.
+
+**Event payload:**
+
+```json
+{
+  "source_env":      "prod | qa",
+  "destination_env": "prod | qa | dev",
+  "destination_org": "salesforce | supabase",
+  "test_data_flag":  "true | false"
+}
 ```
 
-**Generated csv metadata will be inserted to Commission_Statement_Details__c object by running dml_commission_statement_details.py**
+Environment variables `SRC_ENV_ARG`, `DEST_ENV_ARG`, `DEST_ORG_ARG`, `TEST_DATA_FLAG`
+serve as fallbacks when not passed in the event.
+
+**Runtime config:** `AgencyMetrics/Config/agency_config.ini` (gitignored). Required
+sections: `SF-PROD`, `SF-QA`, `SF-DEV`, `SUPABASE-PROD`, `SUPABASE-QA`, `SUPABASE-DEV`.
+
+**Dependencies** (`AgencyMetrics/requirements.txt`):
+`simple-salesforce`, `pandas`, `supabase`, `boto3`
+
+---
+
+## Commission Statement Details
+
+Runs as an **AWS Lambda** function. Syncs Commission Statement Detail records from
+Salesforce into the target environment.
+
+**Event payload:**
+
+```json
+{
+  "environment":   "prod | qa",
+  "reset_folders": "y | n"
+}
 ```
-python3 dml_commission_statement_details.py -env prod
+
+**Runtime config:** `CommissionStatementDetails/` — reads credentials via `config.ini`
+(gitignored). See legacy local-run scripts for format reference.
+
+---
+
+## Schema Generators (PL / CL)
+
+Deploy MongoDB documents for questions, choices, and coverages. Run manually or via
+Azure Pipelines. Source CSVs come from the **DataSOT** repo (checked out at pipeline
+time).
+
+```bash
+# Personal / Commercial Line — example flags
+python3 pl_schema_generator.py --questions --choices --coverages
+python3 cl_schema_generator.py -q -c -co
 ```
-*This script will first deletes all existing records and then inserts csv metadata generated by csv_commission_statement_details.py.*
+
+---
+
+## Configuration Seeder
+
+Seeds reference MongoDB collections (`md_carrierInformation`, `md_ezlynx_templates`,
+`md_line_of_business`) across dev/qa/prod environments.
+
+```bash
+python3 deploy_configurations.py -env qa --carrierInformation --lineOfBusiness
+```
+
+Requires `DEV_MONGO`, `QA_MONGO`, `PROD_MONGO` in `.env` (gitignored).
+
+---
+
+## Environment Migration
+
+Copies named MongoDB collections between environments.
+
+```bash
+# Migrate specific collections to QA
+python3 environment_migration.py -d qa -c md_choices md_questions
+
+# Migrate filtered documents to UAT
+python3 environment_migration.py -d uat -c md_choices -q '{"active": true}'
+```
+
+Connection strings are loaded from `.env` (gitignored).
+
+---
+
+## Local Setup
+
+```bash
+pip install -r requirements.txt          # root deps (PL/CL/DataMigration)
+pip install -r AgencyMetrics/requirements.txt
+pip install -r CommissionStatementDetails/requirements.txt
+
+# Copy and fill the relevant config.ini / .env for the module you're running
+cp AgencyMetrics/Config/agency_config.ini.example AgencyMetrics/Config/agency_config.ini
+```
+
+> **Note:** `.ini` and `.env` files are gitignored. Never commit credentials.
+
+---
+
+## Contributing
+
+- Branch from `master`; open a PR against `master`
+- CI pipelines are Azure Pipelines — check `azure-pipelines-*.yml`
+- No test suite currently — TBD
